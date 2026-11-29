@@ -1,0 +1,6 @@
+2026-11-29T16:29:08.451Z	INFO	main_sequence.r1	query summary	{"uqid": 25, "client": "127.0.0.1", "qname": "developer.huawei.com.", "qtype": 28, "qclass": 1, "rcode": 0, "elapsed": "6.107551ms"}
+2026-11-29T16:29:08.453Z	INFO	main_sequence.r1	query summary	{"uqid": 48, "client": "127.0.0.1", "qname": "www.huawei.com.", "qtype": 28, "qclass": 1, "rcode": 0, "elapsed": "6.460744ms"}
+2026-11-29T16:29:09.201Z	INFO	main_sequence.r1	query summary	{"uqid": 15, "client": "127.0.0.1", "qname": "www.huawei.com.", "qtype": 1, "qclass": 1, "rcode": 0, "elapsed": "756.379331ms"}
+2026-11-29T16:29:09.202Z	INFO	main_sequence.r1	query summary	{"uqid": 48, "client": "127.0.0.1", "qname": "www.huawei.com.", "qtype": 1, "qclass": 1, "rcode": 0, "elapsed": "755.400348ms"}
+2026-11-29T16:29:09.201Z	INFO	main_sequence.r1	query summary	{"uqid": 10, "client": "127.0.0.1", "qname": "developer.huawei.com.", "qtype": 1, "qclass": 1, "rcode": 0, "elapsed": "756.609928ms"}
+2026-11-29T16:29:09.202Z	INFO	main_sequence.r1	query summary	{"uqid": 25, "client": "127.0.0.1", "qname": "developer.huawei.com.", "qtype": 1, "qclass": 1, "rcode": 0, "elapsed": "756.246996ms"}

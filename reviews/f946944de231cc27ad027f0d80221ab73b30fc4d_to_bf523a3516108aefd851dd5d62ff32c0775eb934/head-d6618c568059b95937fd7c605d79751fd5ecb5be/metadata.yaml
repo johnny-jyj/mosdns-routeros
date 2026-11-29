@@ -1,0 +1,215 @@
+schema_version: 2
+kind: incident_fix
+project: mosdns-routeros
+repository: ../../..
+plan: ../../../../prefer_probe_plugin.plan.md
+investigation_notes: ../../../../notes/prefer-probe-reference-a-resend.md   # the open issue only
+previous_record: ../../f946944de231cc27ad027f0d80221ab73b30fc4d_to_7d9df6523dfe79aa6fbbeec23a008daafe3b58b9/head-89c782351bd80ca260ec826efeb8273b7b6a72b3
+
+incident:
+  title: prefer_ipv4's decision waits for $ros and times out; AAAA replies reach the client
+  severity: medium   # high for clients with IPv6
+  first_observed: 2026-11-29
+  symptom: >-
+    On the first cold lookup most names get their AAAA reply passed through
+    after 500ms instead of an empty reply. A client with IPv6 then uses IPv6
+    and bypasses the routes this fork installs, and caches the AAAA for the
+    TTL the sequence sets.
+  trigger:
+    - prefer_ipv4 (or prefer_ipv6) on top of the main sequence
+    - a plugin after the forward that holds the response ($ros with wait true)
+    - cold pool and cold cache
+    - enough names resolved at once for the route writes to queue for more than 500ms
+  root_cause: >-
+    dual_selector learns whether a name has the preferred type only when its
+    reference query has run the rest of the sequence, and gives up after a
+    fixed 500ms. The answer is final when the upstream reply arrives; the
+    sequence ends only when $ros has installed the /32.
+  introduced_by: >-
+    present since the first routeros commit (wait true has always held the
+    query that issued the add); made the common case by 89c7823, which holds
+    every reference query
+  missed_because:
+    - dual_selector is upstream code and upstream has no plugin that holds a response
+    - no test combined prefer_ipv4 with a holding plugin
+    - the device scripts looked at A latency and TLS, never at the AAAA reply
+    - the test machine has no global IPv6 address, so a passed AAAA changed nothing it measured
+
+defect_range:
+  range_expression: f946944de231cc27ad027f0d80221ab73b30fc4d^..bf523a3516108aefd851dd5d62ff32c0775eb934
+  first_inclusive: f946944de231cc27ad027f0d80221ab73b30fc4d
+  last_defective_head: bf523a3516108aefd851dd5d62ff32c0775eb934
+  focus: plugin/executable/dual_selector together with plugin/executable/routeros
+
+resolution:
+  status: fixed
+  fix_commit: d6618c568059b95937fd7c605d79751fd5ecb5be
+  implementation_diff_command: git diff bf523a3 d6618c5 | sha256sum
+  implementation_diff_sha256: 3fbadbb9a06f12dd05f9bc807d2c6db7ba0d9fd69d1e6a574d405537cfb85e2e
+  changed_paths:
+    - plugin/executable/prefer_probe/prefer_probe.go        # new
+    - plugin/executable/prefer_probe/prefer_probe_test.go   # new
+    - plugin/enabled_plugins.go                             # one import
+    - plugin/executable/dual_selector/dual_selector.go      # comment removed; now identical to upstream
+    - README.md
+  requires_configuration_change: true   # prefer_ipv4 -> prefer_probe ipv4, probe_done after each forward
+  regression_test: TestDecidesAtProbeDone
+  open_issues: 1
+  adjacent_upstream_behaviours_not_handled: 1
+
+reproduction:
+  script: repro/burst_dns.py
+  hosts: 25
+  distinct_ipv4: 41
+  cold_starts: 5
+  before:   # ranges over the 5 cold starts, 2026-11-29 UTC
+    aaaa_median_ms: [502.2, 503.2]
+    aaaa_max_ms: [505.4, 506.7]
+    names_waiting_out_the_timeout: 19
+    names_passed_with_aaaa_records: [4, 5]
+    a_median_ms: [579.0, 608.7]
+    a_max_ms: [771.3, 794.0]
+
+verification:
+  go_version: go1.27.3
+  ci_go_version_not_run_locally: "1.26"
+  go_build_and_vet_all: passed
+  go_test_race_all: passed
+  go_test_race_prefer_probe_repetitions: 20
+  go_test_race_prefer_probe: passed
+  go_test_race_prefer_probe_single_cpu_repetitions: 3
+  go_test_race_prefer_probe_single_cpu: passed
+  tests_in_package: 23
+  mutations_tried: 23
+  mutations_detected: 23
+  benchmark_median_ns_per_op:   # prefer_ipv4 / prefer_probe, 10 runs each
+    preferred_type_query: [495.4, 497.4]
+    preferred_type_query_parallel: [298.6, 299.4]
+    known_name_query: [409.7, 408.4]
+    unknown_name_query: [4701.5, 4848.5]
+    probe_done_ordinary_query: 2.3
+  benchmark_allocs_per_op:      # prefer_ipv4 / prefer_probe
+    preferred_type_query: [12, 12]
+    known_name_query: [10, 10]
+    unknown_name_query: [45, 47]
+    probe_done_ordinary_query: 0
+  whole_binary_qps_median:      # prefer_ipv4 / prefer_probe, 8 process starts each, cached paths, log level info
+    a: [232126, 234937]
+    aaaa_known: [273910, 273972]
+    mixed: [246322, 248904]
+  routeros_e2e_date: 2026-11-29
+  routeros_e2e_after:           # prefer_probe + probe_done, 6 cold starts of the normal build
+    aaaa_median_ms: [1.8, 6.1]
+    aaaa_max_ms: [4.9, 85.7]
+    names_waiting_out_the_timeout: 0
+    names_passed_with_aaaa_records: 0
+    a_median_ms: [547.1, 658.5]
+    a_max_ms: [720.3, 856.7]
+  routeros_e2e_tls_burst_wall_ms:
+    before: 1524
+    after: [1430, 1532]
+    tls_timeouts_after: 0
+    retransmits_after: 0
+  routeros_e2e_without_probe_done:
+    aaaa_median_ms: 501.9
+    names_waiting_out_the_timeout: 19
+    names_passed_with_aaaa_records: 5
+  race_build_cold_starts: 3
+  race_build_data_races: 0
+  routeros_default_route_before_and_after: 0.0.0.0/0 via 192.168.5.1
+  routeros_test_comment: mosdns-tmp-analyze
+  routeros_test_routes_after_cleanup: 0
+
+known_impact:
+  - id: needs-configuration-change
+    status: expected
+    summary: the fix takes effect only where prefer_ipv4 is replaced and probe_done is placed
+  - id: aaaa-empty-reply-before-a
+    status: expected
+    summary: the empty AAAA reply now arrives before the A reply, which still waits for the route
+  - id: reference-a-answered-only-after-udp-resend
+    status: open
+    summary: >-
+      when the first UDP packet of a reference A goes unanswered, mosdns
+      resends after 1s; the default 500ms timeout has run out and the AAAA
+      reply is passed
+    cold_bursts: 22
+    bursts_affected: 2
+    names_affected: 3
+    names_leaked_with_aaaa_records: 1
+    bursts_affected_race_build: "2 of 3"
+    bursts_affected_normal_build: "0 of 19"
+    cause: unknown; the correlation with the -race build points at timing in mosdns's UDP transport
+    workaround: prefer_probe ipv4 1500ms
+    follow_up: find the cause and fix it at the source rather than in prefer_probe
+  - id: upstream-formerr-on-duplicate-a
+    status: not_handled
+    summary: one of two identical A queries arriving together sometimes gets FORMERR from the upstream resolver; seen with prefer_ipv4 and without mosdns as well
+
+not_covered:
+  - prefer_probe ipv6 on the device (unit tests only)
+  - the fallback plugin on the device (unit tests with the real plugin only)
+  - runs of hours
+  - load on the unknown-name path against the real upstream and switch
+  - a client that has IPv6 actually taking the IPv6 path
+  - the CI toolchain (Go 1.26)
+
+attachments:
+  repro:
+    - repro/burst_dns.py
+    - repro/huawei_hosts.txt
+    - repro/e2e_cycle.sh
+    - repro/config-excerpt.yaml
+    - repro/check_config_validation.sh
+    - repro/check_query_deadline.sh
+    - repro/load_matrix.sh
+    - repro/dnsload/main.go
+    - repro/dnsload/go.mod
+    - repro/mutate.py
+    - repro/upstream_dup_probe.py
+    - repro/upstream_same_socket_probe.py
+  evidence:
+    - evidence/before-prefer_ipv4-burst_dns-1.txt
+    - evidence/before-prefer_ipv4-burst_dns-2.txt
+    - evidence/before-prefer_ipv4-burst_dns-3.txt
+    - evidence/before-prefer_ipv4-burst_dns-4.txt
+    - evidence/before-prefer_ipv4-burst_dns-5.txt
+    - evidence/before-prefer_ipv4-query-summary-1.log
+    - evidence/before-prefer_ipv4-burst_hosts.txt
+    - evidence/after-prefer_probe-burst_dns-1.txt
+    - evidence/after-prefer_probe-burst_dns-2.txt
+    - evidence/after-prefer_probe-burst_dns-3.txt
+    - evidence/after-prefer_probe-burst_dns-4.txt
+    - evidence/after-prefer_probe-burst_dns-5.txt
+    - evidence/after-prefer_probe-burst_dns-6.txt
+    - evidence/after-prefer_probe-burst_dns-warm.txt
+    - evidence/after-prefer_probe-query-summary-1.log
+    - evidence/after-prefer_probe-burst_hosts-1.txt
+    - evidence/after-prefer_probe-burst_hosts-2.txt
+    - evidence/after-prefer_probe-burst_hosts-3.txt
+    - evidence/after-prefer_probe-burst_hosts-4.txt
+    - evidence/after-prefer_probe-without-probe_done-burst_dns.txt
+    - evidence/after-prefer_probe-1500ms-burst_dns.txt
+    - evidence/after-prefer_probe-decision-table-checks.txt
+    - evidence/race-build-burst_dns-1-resend.txt
+    - evidence/race-build-burst_dns-1-resend-query-summary.log
+    - evidence/race-build-burst_dns-2.txt
+    - evidence/race-build-burst_dns-3-resend-leak.txt
+    - evidence/race-build-burst_dns-3-resend-leak-query-summary.txt
+    - evidence/race-build-load.txt
+    - evidence/after-prefer_probe-formerr-query-summary.log
+    - evidence/after-prefer_probe-burst_hosts-formerr.txt
+    - evidence/upstream-direct-formerr.txt
+    - evidence/upstream-direct-latency.txt
+    - evidence/upstream-direct-same-socket.txt
+    - evidence/bench-prefer_probe-vs-prefer_ipv4.txt
+    - evidence/load-matrix-log-info.txt
+    - evidence/load-matrix-log-warn.txt
+    - evidence/load-on-device-prefer_probe.txt
+    - evidence/load-on-device-prefer_ipv4.txt
+    - evidence/config-validation.txt
+    - evidence/query-deadline.txt
+    - evidence/go-test-and-vet.txt
+    - evidence/mutation-run.txt
+
+archived_at: 2026-11-30T04:40:00+08:00

@@ -1,0 +1,34 @@
+# at d6618c568059b95937fd7c605d79751fd5ecb5be, go version go1.27.3 linux/amd64
+$ go build ./... && go vet ./...
+exit 0
+$ go test -race -count=1 ./...   (packages without tests omitted)
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/cache	1.264s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/concurrent_lru	1.024s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/concurrent_map	1.026s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/dnsutils	1.014s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/hosts	1.012s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/list	1.012s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/lru	1.016s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/matcher/domain	1.020s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/matcher/netlist	1.014s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/nftset_utils	1.010s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/rate_limiter	1.011s [no tests to run]
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/upstream	1.218s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/upstream/transport	1.490s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/utils	1.014s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/zone_file	1.012s
+ok  	github.com/IrineSistiana/mosdns/v5/plugin	1.018s
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/cache	1.037s
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/dual_selector	2.029s
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/ipset	1.014s
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/prefer_probe	21.414s
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros	1.626s
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/sequence	1.027s
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/matcher/string_exp	1.015s
+exit 0
+$ go test -race -count=20 ./plugin/executable/prefer_probe/
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/prefer_probe	408.863s
+exit 0
+$ taskset -c 0 go test -race -count=3 ./plugin/executable/prefer_probe/   (one CPU)
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/prefer_probe	62.427s
+exit 0

@@ -1,0 +1,14 @@
+# id1.cloud.huawei.com in race-build-burst_dns-3-resend-leak.txt.
+#
+# The mosdns log of that run was deleted before it was archived. These four
+# lines are what was extracted from its `query summary` lines at the time
+# (time UTC, query id, qtype, rcode, elapsed since the query arrived), not the
+# raw log.
+#
+# uqid 33 is the client's AAAA query: qtype 28 is its original sub query,
+# qtype 1 its reference A. uqid 24 is the client's own A query. uqid 73 is the
+# A of the warm burst that followed.
+19:00:54.246 uqid=33 qtype=28 rcode=0 elapsed=2.049999ms
+19:00:54.624 uqid=24 qtype=1 rcode=0 elapsed=380.574496ms
+19:00:55.220 uqid=73 qtype=1 rcode=0 elapsed=40.895µs
+19:00:55.246 uqid=33 qtype=1 rcode=0 elapsed=1.002197717s

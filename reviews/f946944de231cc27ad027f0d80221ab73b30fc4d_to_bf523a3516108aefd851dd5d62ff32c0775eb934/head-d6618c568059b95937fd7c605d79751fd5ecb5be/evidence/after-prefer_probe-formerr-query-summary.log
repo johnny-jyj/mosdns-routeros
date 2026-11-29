@@ -1,0 +1,3 @@
+2026-11-29T16:29:45.680Z	INFO	main_sequence.r1	query summary	{"uqid": 3, "client": "127.0.0.1", "qname": "bsupport.huawei.com.", "qtype": 1, "qclass": 1, "rcode": 1, "elapsed": "4.218743ms"}
+2026-11-29T16:29:45.728Z	INFO	main_sequence.r1	query summary	{"uqid": 6, "client": "127.0.0.1", "qname": "bsupport.huawei.com.", "qtype": 28, "qclass": 1, "rcode": 0, "elapsed": "51.770792ms"}
+2026-11-29T16:29:46.420Z	INFO	main_sequence.r1	query summary	{"uqid": 6, "client": "127.0.0.1", "qname": "bsupport.huawei.com.", "qtype": 1, "qclass": 1, "rcode": 0, "elapsed": "743.608289ms"}

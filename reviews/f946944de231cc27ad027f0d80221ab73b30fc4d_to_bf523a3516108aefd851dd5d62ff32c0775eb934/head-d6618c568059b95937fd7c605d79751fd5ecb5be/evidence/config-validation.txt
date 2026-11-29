@@ -1,0 +1,15 @@
+ok1    LOADED   exit=124 [prefer_probe ipv4]
+ok2    LOADED   exit=124 [prefer_probe ipv6 300ms]
+ok3    LOADED   exit=124 ["prefer_probe   ipv4   1.5s  "]
+ok4    LOADED   exit=124 [prefer_probe ipv4 4999ms]
+ok5    LOADED   exit=124 [prefer_probe ipv4 2s]
+bad1   REFUSED  exit=1   [prefer_probe]                   prefer_probe wants `<ipv4|ipv6> [timeout]`, got ""
+bad2   REFUSED  exit=1   [prefer_probe ipv5]              prefer_probe: address family must be ipv4 or ipv6, got "ipv5"
+bad3   REFUSED  exit=1   [prefer_probe ipv4 500]          prefer_probe: invalid timeout "500": time: missing unit in duration "500"
+bad4   REFUSED  exit=1   [prefer_probe ipv4 0s]           prefer_probe: timeout must be positive, got "0s"
+bad5   REFUSED  exit=1   [prefer_probe ipv4 1s 2s]        prefer_probe wants `<ipv4|ipv6> [timeout]`, got "ipv4 1s 2s"
+bad6   REFUSED  exit=1   [probe_done now]                 probe_done takes no argument, got "now"
+bad7   REFUSED  exit=1   [prefer_probe IPv4]              prefer_probe: address family must be ipv4 or ipv6, got "IPv4"
+bad8   REFUSED  exit=1   [prefer_probe ipv4 5s]           prefer_probe: timeout "5s" can never run out: mosdns gives a query 5s in total, and the timeout only starts once a reply is ready; it must be less than 5s
+bad9   REFUSED  exit=1   [prefer_probe ipv4 10s]          prefer_probe: timeout "10s" can never run out: mosdns gives a query 5s in total, and the timeout only starts once a reply is ready; it must be less than 5s
+bad10  REFUSED  exit=1   [prefer_probe ipv6 1h]           prefer_probe: timeout "1h" can never run out: mosdns gives a query 5s in total, and the timeout only starts once a reply is ready; it must be less than 5s

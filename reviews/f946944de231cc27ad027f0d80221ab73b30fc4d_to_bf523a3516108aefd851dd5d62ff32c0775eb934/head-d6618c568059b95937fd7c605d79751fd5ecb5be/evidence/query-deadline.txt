@@ -1,0 +1,4 @@
+config        selector                   AAAA ready after   reply     after
+probe_2900ms  prefer_probe ipv4 2900ms   2000 ms            NOERROR   4.91s
+probe_4s      prefer_probe ipv4 4s       2000 ms            SERVFAIL  5.02s
+prefer_ipv4   prefer_ipv4                4700 ms            SERVFAIL  5.02s

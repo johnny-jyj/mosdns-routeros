@@ -1,0 +1,123 @@
+# Excerpt of the mosdns configuration used for the reproduction and for the
+# verification runs. Only the parts that matter for this defect are kept; the
+# domain_set plugins, the other forward plugins and their sequences are left
+# out. Values in <...> are site specific.
+#
+# What the defect needs:
+#   - prefer_ipv4 (or prefer_ipv6) on top of the main sequence
+#   - a plugin after the forward that holds the response: here `$ros` with
+#     wait: true, which answers only once the /32 of every answer IP is written
+#   - a cold pool and several names resolved at once, so that the writes queue
+#     up behind each other for more than prefer_ipv4's 500ms
+#
+# The lines marked BEFORE / AFTER are the whole difference between the
+# configuration that shows the defect and the one that has the fix.
+#
+# Variants used in the verification:
+#   - AFTER without the three probe_done lines: behaves like BEFORE
+#   - `prefer_probe ipv4 1500ms` instead of `prefer_probe ipv4`
+
+log:
+  level: debug
+  production: false
+
+api:
+  http: "127.0.0.1:19191"          # /debug/pprof is used to count goroutines
+
+plugins:
+  - tag: "ros"
+    type: routeros
+    args:
+      address: <router>:8728
+      username: <api user>
+      password: "<password>"
+      timeout: 2s
+      gateway: <default route next hop>      # only used by a bare `$ros`
+      comment: mosdns-tmp-analyze            # a comment no other instance uses
+      max_routes: 40000
+      conflict: keep
+      wait: true
+      on_exit: clean
+      on_start: adopt
+
+  - tag: "163_forward"                       # names that get no route
+    type: forward
+    args:
+      concurrent: 1
+      bind_to_device: <lan interface>
+      upstreams:
+        - addr: "udp://<upstream resolver 1>"
+
+  - tag: "9929_forward"                      # names that get a /32
+    type: forward
+    args:
+      concurrent: 1
+      bind_to_device: <lan interface>
+      upstreams:
+        - addr: "udp://<upstream resolver 2>"
+
+  - tag: "frequent_cn_domain_2"              # contains the Huawei domain lists
+    type: domain_set
+    args:
+      files:
+        - "<...>/huawei.txt"
+        - "<...>/huawei-dev.txt"
+        - "<...>/huaweicloud.txt"
+
+  - tag: "cache"
+    type: cache
+    args:
+      size: 65536
+      lazy_cache_ttl: 259200
+
+  - tag: "ttl_sequence"
+    type: sequence
+    args:
+      - exec: ttl 3600-14400                 # a reply that gets through is cached by the client for 1-4h
+      - exec: accept
+
+  - tag: "9929_ros"
+    type: sequence
+    args:
+      - exec: $ros <gateway that is not the default route>
+      - exec: goto ttl_sequence
+
+  - tag: "163_dns_query"
+    type: sequence
+    args:
+      - exec: $163_forward
+      - exec: probe_done                     # AFTER only
+      - exec: goto ttl_sequence
+
+  - tag: "9929_dns_query"
+    type: sequence
+    args:
+      - exec: $9929_forward
+      - exec: probe_done                     # AFTER only
+      - exec: goto 9929_ros
+
+  - tag: "main_sequence"
+    type: sequence
+    args:
+      - exec: prefer_ipv4                    # BEFORE
+      # - exec: prefer_probe ipv4            # AFTER, instead of the line above
+      - exec: query_summary
+      - exec: $cache
+      - matches: has_resp
+        exec: accept
+      - matches: qname $frequent_cn_domain_2
+        exec: goto 9929_dns_query
+      # ... other domain sets ...
+      - exec: goto 163_dns_query
+
+  - tag: "udp_server"
+    type: udp_server
+    args:
+      entry: main_sequence
+      listen: 127.0.0.1:5353
+
+  - tag: "tcp_server"
+    type: tcp_server
+    args:
+      entry: main_sequence
+      listen: 127.0.0.1:5353

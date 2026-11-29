@@ -1,0 +1,4 @@
+server 192.168.6.1  hosts 25  per host ['A#1', 'A#2', 'AAAA']  rounds 90
+total  NOERROR=6750
+replies that were not NOERROR: 0 of 6750
+NOERROR latency ms: p50 1.6  p99 4.9  p99.9 59.6  max 88.0   slower than 400 ms: 0

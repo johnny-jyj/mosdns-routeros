@@ -1,0 +1,26 @@
+server 192.168.6.1  hosts 25  per host ['A#1', 'A#2', 'AAAA']  rounds 20
+round  1 16:32:14  NOERROR=75
+round  2 16:32:15  NOERROR=75
+round  3 16:32:17  NOERROR=75
+round  4 16:32:19  NOERROR=75
+round  5 16:32:20  NOERROR=75
+round  6 16:32:22  NOERROR=75
+round  7 16:32:24  NOERROR=75
+round  8 16:32:26  NOERROR=75
+round  9 16:32:27  NOERROR=75
+round 10 16:32:29  NOERROR=75
+round 11 16:32:31  NOERROR=75
+round 12 16:32:32  FORMERR=1  NOERROR=74
+    FORMERR  A#1       4.9 ms  carrier.huawei.com
+      same host, same round: A#2   NOERROR answers=7    77.5 ms
+      same host, same round: AAAA  NOERROR answers=3    86.7 ms
+round 13 16:32:34  NOERROR=75
+round 14 16:32:36  NOERROR=75
+round 15 16:32:38  NOERROR=75
+round 16 16:32:39  NOERROR=75
+round 17 16:32:41  NOERROR=75
+round 18 16:32:43  NOERROR=75
+round 19 16:32:44  NOERROR=75
+round 20 16:32:46  NOERROR=75
+total  FORMERR=1  NOERROR=1499
+replies that were not NOERROR: 1 of 1500

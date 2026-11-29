@@ -1,0 +1,2 @@
+server 192.168.6.1  one socket for all  per host ['A#1', 'A#2', 'AAAA']  rounds 40
+total  sent=3000  answered within 1s=3000  answered after 1s=0  no reply=0  rcode != 0=0
