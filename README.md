@@ -40,7 +40,7 @@ plugins:
       # --- 动态路由池 ---
       max_routes: 40000            # 动态 /32 上限，超过按近似 LRU 淘汰（CRS504 host 表 64K，与 ARP 邻居共用）
       conflict: keep               # 同 IP 不同 gateway：keep 保留旧的 / replace 改为新 gateway；都打 warning
-      wait: true                   # true：等路由器确认 add 再返回 DNS 应答（超时则直接返回）；false：后台队列异步下发
+      wait: true                   # true：等应答里每个 IP 的路由都写完再返回 DNS 应答（超时则直接返回）；false：后台队列异步下发
       on_exit: clean               # clean：退出时删除本插件的全部路由（含 static）；keep：留在路由器上
       on_start: adopt              # adopt：接管路由器上带标记的残留路由；clean：删除非 static 的残留
       # api_token: "change-me"     # 配置后管理 API 要求 Authorization: Bearer；不配置则只接受 loopback
@@ -159,6 +159,14 @@ $ros 执行 ──① API add，RouterOS 提交配置──▶ 路由出现在 /
 真实页面（`www.cloudflare.com` 等 10 个域名并发，上游 223.5.5.5 本身约 300 ms）：`wait: true` 首次 p50 620 ms / max 844 ms，`wait: false` 首次 p50 296 ms / max 967 ms（max 来自上游 CNAME 链，与插件无关）。第二次两者都约 300 ms。
 
 是否可感知：首次打开一个全新站点时，`wait: true` 让各域名的 DNS 应答多等 20–350 ms（取决于同时有多少新 IP），之后不再有；浏览器通常并行请求，整体多花的时间约等于最后一条的等待（几百毫秒），一般可感知但不明显。`wait: false` 则 DNS 零延迟，但第一个连接的首包在路由就位前（约 25–50 ms）会按默认路由走，若默认路由和目标 gateway 不是同一个出口，这条连接可能在中途换路径。
+
+`wait: true` 等待的单位是 IP，不是查询。一条应答要等到它里面每个正在写入的 IP 都落定，不论这条 `/32` 是它自己发起的，还是另一条查询先发起的（另一个域名解析到同一个 IP，或 `prefer_ipv4` 为同一个名字补发的参考 A）。否则先放出去的那条应答会让客户端按默认路由建连，随后 `/32` 生效，把还活着的连接换到新下一跳；TLS 握手较慢的远端站点会在中途断流，表现为首次打开卡到客户端超时。
+
+- 代价：共用 IP 的域名首次解析也要排队，耗时等于该 IP 写完的时刻。
+- 只依赖其中部分 IP 的应答在那几个 IP 写完时就返回，不等别的查询整批写完。
+- 等待仍以 `timeout` 为上限，超时照常应答。
+
+和 `prefer_ipv4` 一起用时要知道它的参考查询超时：它等参考 A 最多 500 ms（`plugin/executable/dual_selector/dual_selector.go` 的 `referenceWaitTimeout`），超时就把 AAAA 应答原样放行。冷启动突发里排队超过 500 ms 的名字，第一次查询的 AAAA 会到达客户端；客户端有 IPv6 时会走 IPv6，绕开本插件的路由。该名字之后的 AAAA 会被正常屏蔽。
 
 建议：
 

@@ -507,7 +507,9 @@ func (r *RouterOS) exec(_ context.Context, qCtx *query_context.Context, gw uint8
 		r.queue <- func() {
 			defer r.opsWG.Done()
 			defer func() { <-r.queueSlots }()
-			acts, removeIDs, active := r.pool.beginLearn(ips, gw)
+			// wait:false never holds a response, so it collects no completion
+			// channels.
+			acts, removeIDs, active := r.pool.beginLearn(ips, gw, nil)
 			if !active {
 				return
 			}
@@ -518,29 +520,43 @@ func (r *RouterOS) exec(_ context.Context, qCtx *query_context.Context, gw uint8
 		return nil
 	}
 
-	acts, removeIDs, active := r.pool.beginLearn(ips, gw)
-	if !active {
-		r.lifeMu.RUnlock()
+	// wait:true. The unit of waiting is the IP, not this query: waits has one
+	// channel per answer IP whose /32 is being written right now, whether by
+	// the actions issued here or by another query that got there first (a
+	// second name with the same address, or prefer_ipv4's reference A). The
+	// response is held until every one of them has settled, so the client
+	// never connects over the old path and gets re-routed mid-connection.
+	var waits []chan struct{}
+	acts, removeIDs, active := r.pool.beginLearn(ips, gw, &waits)
+	if active {
+		r.opsWG.Add(1)
+		go func() {
+			defer r.opsWG.Done()
+			defer r.pool.endLearn()
+			r.pool.Apply(acts, removeIDs)
+		}()
+	}
+	r.lifeMu.RUnlock()
+	if len(waits) == 0 {
 		return nil
 	}
-	r.opsWG.Add(1)
-	done := make(chan struct{})
-	go func() {
-		defer r.opsWG.Done()
-		defer r.pool.endLearn()
-		r.pool.Apply(acts, removeIDs)
-		close(done)
-	}()
-	r.lifeMu.RUnlock()
+	// Waiting holds no lock and is not part of opsWG: Flush and Close only
+	// wait for the Apply goroutines, which close every channel.
 	t := time.NewTimer(r.timeout)
 	defer t.Stop()
-	select {
-	case <-done:
-	case <-t.C:
-		// The command stays in flight and the entry is updated when the router
-		// answers; we just stop holding the DNS response.
-		if r.warnWait.allow() {
-			r.logger.Warn("routeros did not confirm route within timeout; answering anyway", zap.Duration("timeout", r.timeout))
+	// Channels are only ever closed, so the order does not affect when this
+	// returns. Apply writes an answer's IPs in order, so the last one usually
+	// settles last; starting there means a single park in the common case.
+	for i := len(waits) - 1; i >= 0; i-- {
+		select {
+		case <-waits[i]:
+		case <-t.C:
+			// The commands stay in flight and the entries are updated when
+			// the router answers; we just stop holding the DNS response.
+			if r.warnWait.allow() {
+				r.logger.Warn("routeros did not confirm route within timeout; answering anyway", zap.Duration("timeout", r.timeout))
+			}
+			return nil
 		}
 	}
 	return nil

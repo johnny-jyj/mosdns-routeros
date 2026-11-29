@@ -96,6 +96,13 @@ type pool struct {
 	table    string
 	distance int
 	closed   bool
+	// flights holds one completion channel per IP whose add/set was issued by
+	// Learn and has not been settled by Apply yet. Guarded by mu. An entry is
+	// registered in the critical section that sets stateInflight and removed
+	// (and its channel closed) in the critical section that leaves it, so a
+	// query that sees stateInflight under mu always gets a channel that will
+	// be closed. FastHit never touches it.
+	flights map[uint32]chan struct{}
 	// opMu keeps a complete Learn+Apply miss transaction from crossing a
 	// reconciliation snapshot. FastHit deliberately bypasses it.
 	opMu      sync.RWMutex
@@ -132,6 +139,7 @@ func newPool(be backend, logger *zap.Logger, cfg poolConfig) *pool {
 		gwIdx:       make(map[netip.Addr]uint8),
 		staticExact: make(map[netip.Prefix]int),
 		dyn:         make(map[uint32]*dynEntry),
+		flights:     make(map[uint32]chan struct{}),
 		maxDyn:      cfg.maxDyn,
 		replace:     cfg.replace,
 		table:       cfg.routingTable,
@@ -223,6 +231,9 @@ type action struct {
 	gw     netip.Addr
 	oldGw  uint8 // for actSet rollback
 	oldSyn bool
+	// done is closed by Apply when this IP's route has settled on the router
+	// (installed, rejected, left offline or orphaned). See pool.flights.
+	done chan struct{}
 }
 
 const (
@@ -251,10 +262,22 @@ func (p *pool) FastHit(ips []netip.Addr, gi uint8) bool {
 	return true
 }
 
-// Learn is the hot path: make sure every ip in ips has a route via gateway gi.
+// Learn is learn for callers that do not hold the DNS response until the
+// routes have settled.
+func (p *pool) Learn(ips []netip.Addr, gi uint8) (acts []action, removeIDs []uint32) {
+	return p.learn(ips, gi, nil)
+}
+
+// learn is the hot path: make sure every ip in ips has a route via gateway gi.
 // It returns the pending actions (API calls) the caller must run via Apply.
 // removeIDs are routes evicted to stay under max_routes.
-func (p *pool) Learn(ips []netip.Addr, gi uint8) (acts []action, removeIDs []uint32) {
+//
+// If waits is not nil, one channel is appended to it per ip whose route is
+// being written right now, by this call's actions or by another query's. Each
+// is closed when that /32 has settled on the router, so a caller that wants
+// the route in place before it answers waits for all of them. The same
+// channel may be appended more than once.
+func (p *pool) learn(ips []netip.Addr, gi uint8, waits *[]chan struct{}) (acts []action, removeIDs []uint32) {
 	for _, addr := range ips {
 		if !addr.Is4() {
 			continue
@@ -309,7 +332,7 @@ func (p *pool) Learn(ips []netip.Addr, gi uint8) (acts []action, removeIDs []uin
 			p.insertLocked(e)
 			if p.be.Connected() {
 				e.state = stateInflight
-				acts = append(acts, action{kind: actAdd, e: e, gw: p.gwAddr(gi)})
+				acts = p.startFlightLocked(acts, waits, action{kind: actAdd, e: e, gw: p.gwAddr(gi)})
 			} else {
 				e.state = stateOffline
 				if p.warnOffline.allow() {
@@ -317,19 +340,26 @@ func (p *pool) Learn(ips []netip.Addr, gi uint8) (acts []action, removeIDs []uin
 				}
 			}
 		case e.gw == gi:
-			// Same gateway. Inflight: someone else is adding, nothing to do.
-			// Offline (a previous add/set failed on transport, or learned while
-			// disconnected): retry now if the API is back.
+			// Same gateway. Inflight: someone else is writing it; issue nothing
+			// and hand out its completion channel. Offline (a previous add/set
+			// failed on transport, or learned while disconnected): retry now
+			// if the API is back.
 			e.ref.Store(true)
-			if e.state == stateOffline && p.be.Connected() {
+			switch {
+			case e.state == stateInflight:
+				p.joinFlightLocked(waits, ip)
+			case e.state == stateOffline && p.be.Connected():
 				e.state = stateInflight
-				acts = append(acts, p.retryAction(e))
+				acts = p.startFlightLocked(acts, waits, p.retryAction(e))
 			}
 		case e.state == stateInflight:
 			if p.warnConflict.allow() {
 				p.logger.Warn("gateway conflict while add in flight; ignored",
 					zap.Stringer("ip", addr), zap.Stringer("existing", p.gwAddr(e.gw)), zap.Stringer("requested", p.gwAddr(gi)))
 			}
+			// The requested gateway is ignored, but this IP's route is still
+			// about to change under the client: wait for it like any other.
+			p.joinFlightLocked(waits, ip)
 		default: // synced or offline with a different gateway
 			if p.warnConflict.allow() {
 				p.logger.Warn("gateway conflict",
@@ -345,10 +375,10 @@ func (p *pool) Learn(ips []netip.Addr, gi uint8) (acts []action, removeIDs []uin
 					e.state = stateOffline // fixed by the reconnect sync
 				} else if wasSynced {
 					e.state = stateInflight
-					acts = append(acts, action{kind: actSet, e: e, gw: p.gwAddr(gi), oldGw: old, oldSyn: true})
+					acts = p.startFlightLocked(acts, waits, action{kind: actSet, e: e, gw: p.gwAddr(gi), oldGw: old, oldSyn: true})
 				} else {
 					e.state = stateInflight
-					acts = append(acts, p.retryAction(e))
+					acts = p.startFlightLocked(acts, waits, p.retryAction(e))
 				}
 			}
 		}
@@ -357,11 +387,61 @@ func (p *pool) Learn(ips []netip.Addr, gi uint8) (acts []action, removeIDs []uin
 	return acts, removeIDs
 }
 
+// startFlightLocked registers the completion channel of a new add/set and
+// appends the action, and its channel if the caller collects them. The
+// channel is registered even when this caller does not wait, so that every
+// entry Learn puts in flight can be joined. Caller holds mu and has just set
+// a.e.state = stateInflight.
+func (p *pool) startFlightLocked(acts []action, waits *[]chan struct{}, a action) []action {
+	a.done = make(chan struct{})
+	p.flights[a.e.ip] = a.done
+	if waits != nil {
+		*waits = append(*waits, a.done)
+	}
+	return append(acts, a)
+}
+
+// joinFlightLocked appends the completion channel of the add/set in flight
+// for ip. Caller holds mu. An inflight entry without a registered channel
+// belongs to Sync, which Learn cannot overlap in production (opMu); it is
+// skipped because receiving from a nil channel would block forever.
+func (p *pool) joinFlightLocked(waits *[]chan struct{}, ip uint32) {
+	if waits == nil {
+		return
+	}
+	if ch := p.flights[ip]; ch != nil {
+		*waits = append(*waits, ch)
+	}
+}
+
+// settleLocked closes the completion channel of a. It must run in the same
+// mu critical section that moves a.e out of stateInflight (or finds it
+// orphaned): a query that sees stateInflight under mu must always find the
+// channel still registered. Caller holds mu.
+func (p *pool) settleLocked(a action) {
+	if a.done == nil {
+		return
+	}
+	// After Flush orphaned this entry a newer one for the same IP may have
+	// registered its own channel; leave that one alone.
+	if p.flights[a.e.ip] == a.done {
+		delete(p.flights, a.e.ip)
+	}
+	// Every close happens here under mu, so this check cannot race. A second
+	// close would panic the whole server; ignoring it costs nothing.
+	select {
+	case <-a.done:
+	default:
+		close(a.done)
+	}
+}
+
 // beginLearn starts a miss transaction that remains visible as one unit to
-// Sync. The common FastHit path never calls this method.
-func (p *pool) beginLearn(ips []netip.Addr, gi uint8) (acts []action, removeIDs []uint32, active bool) {
+// Sync. The common FastHit path never calls this method. waits is described
+// at learn; a caller that only got channels (active == false) holds nothing.
+func (p *pool) beginLearn(ips []netip.Addr, gi uint8, waits *[]chan struct{}) (acts []action, removeIDs []uint32, active bool) {
 	p.opMu.RLock()
-	acts, removeIDs = p.Learn(ips, gi)
+	acts, removeIDs = p.learn(ips, gi, waits)
 	if len(acts) == 0 && len(removeIDs) == 0 {
 		p.opMu.RUnlock()
 		return acts, removeIDs, false
@@ -442,7 +522,9 @@ func (p *pool) evictLocked(removeIDs []uint32) []uint32 {
 }
 
 // Apply executes the actions produced by Learn and updates entry state when
-// the router replies. It must be called outside the lock.
+// the router replies. Each action's completion channel is closed as soon as
+// its own route has settled, not when the whole batch returns. It must be
+// called outside the lock.
 func (p *pool) Apply(acts []action, removeIDs []uint32) {
 	for _, a := range acts {
 		switch a.kind {
@@ -464,6 +546,7 @@ func (p *pool) Apply(acts []action, removeIDs []uint32) {
 				// was running. Reclaim the late route immediately.
 				orphan = true
 			}
+			p.settleLocked(a)
 			p.mu.Unlock()
 			if orphan {
 				if rmErr := p.be.RemoveRoutes([]uint32{id}); rmErr != nil {
@@ -498,12 +581,18 @@ func (p *pool) Apply(acts []action, removeIDs []uint32) {
 					a.e.state = stateOffline
 				}
 			}
+			// Outside the if: an orphaned set settles too. On readd the entry
+			// stays inflight and the channel is handed to the add below, which
+			// closes it when the route has really settled.
+			if !readd {
+				p.settleLocked(a)
+			}
 			p.mu.Unlock()
 			if err != nil {
 				p.logger.Warn("set gateway failed", zap.Stringer("ip", ipFromU32(a.e.ip)), zap.Stringer("gateway", a.gw), zap.Error(err))
 			}
 			if readd {
-				p.Apply([]action{{kind: actAdd, e: a.e, gw: a.gw}}, nil)
+				p.Apply([]action{{kind: actAdd, e: a.e, gw: a.gw, done: a.done}}, nil)
 			}
 		}
 	}

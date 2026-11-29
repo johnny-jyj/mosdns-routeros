@@ -2,6 +2,7 @@ package routeros
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
@@ -13,6 +14,7 @@ import (
 	"time"
 
 	"github.com/IrineSistiana/mosdns/v5/pkg/query_context"
+	"github.com/IrineSistiana/mosdns/v5/plugin/executable/sequence"
 	"github.com/miekg/dns"
 	"go.uber.org/zap"
 )
@@ -444,17 +446,393 @@ func TestFlushWaitsForInflightApply(t *testing.T) {
 }
 
 func queryWithA(ip byte) *query_context.Context {
+	return queryWithAs(ip)
+}
+
+// queryWithAs builds a query whose response has one A record 1.1.1.<ip> per
+// argument, in that order.
+func queryWithAs(ips ...byte) *query_context.Context {
+	as := make([]netip.Addr, len(ips))
+	for i, ip := range ips {
+		as[i] = netip.AddrFrom4([4]byte{1, 1, 1, ip})
+	}
+	return queryWithAddrs(as)
+}
+
+func queryWithAddrs(as []netip.Addr) *query_context.Context {
 	q := new(dns.Msg)
 	q.SetQuestion("example.com.", dns.TypeA)
 	resp := new(dns.Msg)
 	resp.SetReply(q)
-	resp.Answer = []dns.RR{&dns.A{
-		Hdr: dns.RR_Header{Name: "example.com.", Rrtype: dns.TypeA, Class: dns.ClassINET},
-		A:   []byte{1, 1, 1, ip},
-	}}
+	for _, a := range as {
+		resp.Answer = append(resp.Answer, &dns.A{
+			Hdr: dns.RR_Header{Name: "example.com.", Rrtype: dns.TypeA, Class: dns.ClassINET},
+			A:   a.AsSlice(),
+		})
+	}
 	qc := query_context.NewContext(q)
 	qc.SetResponse(resp)
 	return qc
+}
+
+// contendedAnswer is the answer of worker w in round i of the stress tests:
+// 1..4 addresses out of a window that moves with the round, so every worker
+// keeps asking for addresses the others are writing at that very moment, in
+// varying record order. wrap bounds the address space (0 = unbounded).
+func contendedAnswer(w, i, wrap int) []netip.Addr {
+	n := 1 + (w+i)%4
+	as := make([]netip.Addr, n)
+	for k := range as {
+		v := i*3 + (w+k*5)%6
+		if wrap > 0 {
+			v %= wrap
+		}
+		as[k] = netip.AddrFrom4([4]byte{10, 9, byte(v >> 8), byte(v)})
+	}
+	if (w+i)%2 == 1 {
+		for l, h := 0, n-1; l < h; l, h = l+1, h-1 {
+			as[l], as[h] = as[h], as[l]
+		}
+	}
+	return as
+}
+
+// execAsync runs one Exec in its own goroutine; the channel is closed when it
+// returns, i.e. when the DNS response would be sent.
+func execAsync(t *testing.T, ex sequence.Executable, qc *query_context.Context) chan struct{} {
+	t.Helper()
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		if err := ex.Exec(context.Background(), qc); err != nil {
+			t.Errorf("Exec: %v", err)
+		}
+	}()
+	return done
+}
+
+func mustBlock(t *testing.T, ch chan struct{}, what string) {
+	t.Helper()
+	select {
+	case <-ch:
+		t.Fatalf("%s returned early", what)
+	case <-time.After(20 * time.Millisecond):
+	}
+}
+
+func newWaitRouterOS(p *pool, gw uint8, timeout time.Duration) *RouterOS {
+	return &RouterOS{
+		logger: zap.NewNop(), cl: newClient(clientConfig{}, zap.NewNop()), pool: p,
+		defGw: gw, wait: true, timeout: timeout, onExit: "keep",
+	}
+}
+
+// Regression test for the early release described in
+// notes/routeros-wait-inflight.md: a query whose IP is being written by an
+// earlier query must not be answered before that route is in place.
+func TestWaitModeJoinsInflightAdd(t *testing.T) {
+	be := newGate()
+	p, a, _ := newTestPool(t, be, 100, false)
+	p.finishStatic()
+	r := newWaitRouterOS(p, a, 5*time.Second)
+
+	owner := execAsync(t, r, queryWithA(1))
+	be.awaitAdd(t, "1.1.1.1/32")
+	joiner := execAsync(t, r, queryWithA(1))
+	mustBlock(t, joiner, "query joining an inflight add")
+	mustBlock(t, owner, "owner")
+
+	be.pass(1)
+	mustClose(t, owner, "owner")
+	mustClose(t, joiner, "joiner")
+	if be.adds != 1 || be.count() != 1 {
+		t.Fatalf("adds=%d routes=%d", be.adds, be.count())
+	}
+	if !p.FastHit(addrs("1.1.1.1"), a) {
+		t.Fatal("route not synced after both queries were answered")
+	}
+}
+
+// A query waits for exactly the IPs in its own answer: one that only needs
+// the first IP of someone else's batch is released as soon as that /32 is in.
+func TestWaitModePartialOverlapReleasesEarly(t *testing.T) {
+	be := newGate()
+	p, a, _ := newTestPool(t, be, 100, false)
+	p.finishStatic()
+	r := newWaitRouterOS(p, a, 5*time.Second)
+
+	owner := execAsync(t, r, queryWithAs(1, 2))
+	be.awaitAdd(t, "1.1.1.1/32")
+	first := execAsync(t, r, queryWithA(1))
+	both := execAsync(t, r, queryWithAs(2, 1)) // other record order
+	mustBlock(t, first, "query for the first ip")
+	mustBlock(t, both, "query for both ips")
+
+	be.pass(1)
+	mustClose(t, first, "query for the first ip")
+	be.awaitAdd(t, "1.1.1.2/32")
+	mustBlock(t, owner, "owner with one ip still in flight")
+	mustBlock(t, both, "query for both ips with one still in flight")
+
+	be.pass(1)
+	mustClose(t, owner, "owner")
+	mustClose(t, both, "query for both ips")
+	if be.adds != 2 {
+		t.Fatalf("adds=%d", be.adds)
+	}
+}
+
+// The owner is answered when its own IPs have settled. The batched removal of
+// routes evicted to make room concerns other addresses and is not waited for,
+// but it is still part of the operation Close waits for.
+func TestWaitModeOwnerDoesNotWaitForEvictionRemove(t *testing.T) {
+	be := newGate()
+	be.rmGate = make(chan struct{})
+	p, a, _ := newTestPool(t, be, 1, false)
+	p.finishStatic()
+	r := newWaitRouterOS(p, a, 5*time.Second)
+
+	be.pass(2)
+	mustClose(t, execAsync(t, r, queryWithA(1)), "first query")
+	owner := execAsync(t, r, queryWithA(2)) // evicts 1.1.1.1
+	mustClose(t, owner, "owner while the eviction remove is still running")
+	select {
+	case <-be.rmEntered:
+	case <-time.After(2 * time.Second):
+		t.Fatal("eviction remove was never issued")
+	}
+
+	closed := make(chan struct{})
+	go func() {
+		_ = r.Close()
+		close(closed)
+	}()
+	mustBlock(t, closed, "Close with the eviction remove in flight")
+	close(be.rmGate)
+	mustClose(t, closed, "Close")
+	if _, ok := be.find("1.1.1.1/32"); ok || be.count() != 1 {
+		t.Fatalf("evicted route still present, routes=%d", be.count())
+	}
+}
+
+func TestWaitModeJoinTimesOut(t *testing.T) {
+	be := newGate()
+	p, a, _ := newTestPool(t, be, 100, false)
+	p.finishStatic()
+	r := newWaitRouterOS(p, a, 5*time.Millisecond)
+
+	owner := execAsync(t, r, queryWithA(1))
+	be.awaitAdd(t, "1.1.1.1/32")
+	mustClose(t, owner, "owner after timeout")
+	start := time.Now()
+	mustClose(t, execAsync(t, r, queryWithA(1)), "joiner after timeout")
+	if d := time.Since(start); d < 5*time.Millisecond {
+		t.Fatalf("joiner returned after %v, before the timeout", d)
+	}
+	if be.adds != 0 {
+		t.Fatalf("adds=%d while the only add is still blocked", be.adds)
+	}
+	be.pass(1)
+	r.opsWG.Wait()
+	if be.adds != 1 || be.count() != 1 || len(p.flights) != 0 {
+		t.Fatalf("adds=%d routes=%d flights=%d", be.adds, be.count(), len(p.flights))
+	}
+}
+
+func TestAsyncModeDoesNotWaitForInflight(t *testing.T) {
+	be := newGate()
+	p, a, _ := newTestPool(t, be, 100, false)
+	p.finishStatic()
+	r := &RouterOS{
+		logger: zap.NewNop(), cl: newClient(clientConfig{}, zap.NewNop()),
+		pool: p, defGw: a, wait: false, timeout: 5 * time.Second, onExit: "keep",
+		queue: make(chan func(), 4), queueSlots: make(chan struct{}, 4),
+	}
+	r.workerWG.Add(1)
+	go r.worker()
+
+	mustClose(t, execAsync(t, r, queryWithA(1)), "first async query")
+	be.awaitAdd(t, "1.1.1.1/32") // the worker is now blocked in the add
+	mustClose(t, execAsync(t, r, queryWithA(1)), "async query for an inflight ip")
+	be.pass(1)
+	if err := r.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if be.adds != 1 || len(p.flights) != 0 {
+		t.Fatalf("adds=%d flights=%d", be.adds, len(p.flights))
+	}
+}
+
+// Queries waiting on someone else's flight hold no lock and are not counted
+// as operations, so Flush and Close only wait for the owner's Apply.
+func TestFlushAndCloseWithOwnerAndJoinerBlocked(t *testing.T) {
+	be := newGate()
+	p, a, _ := newTestPool(t, be, 100, false)
+	p.finishStatic()
+	r := newWaitRouterOS(p, a, 5*time.Second)
+
+	owner := execAsync(t, r, queryWithA(1))
+	be.awaitAdd(t, "1.1.1.1/32")
+	joiner := execAsync(t, r, queryWithA(1))
+	mustBlock(t, joiner, "joiner")
+	flushed := make(chan struct{})
+	go func() {
+		r.flush()
+		close(flushed)
+	}()
+	mustBlock(t, flushed, "flush with an add in flight")
+	be.pass(1)
+	mustClose(t, owner, "owner")
+	mustClose(t, joiner, "joiner")
+	mustClose(t, flushed, "flush")
+	if be.count() != 0 || p.Stats().Dynamic != 0 || len(p.flights) != 0 {
+		t.Fatalf("after flush: routes=%d pool=%+v flights=%d", be.count(), p.Stats(), len(p.flights))
+	}
+
+	owner = execAsync(t, r, queryWithA(2))
+	be.awaitAdd(t, "1.1.1.2/32")
+	joiner = execAsync(t, r, queryWithA(2))
+	mustBlock(t, joiner, "joiner")
+	closed := make(chan struct{})
+	go func() {
+		_ = r.Close()
+		close(closed)
+	}()
+	mustBlock(t, closed, "Close with an add in flight")
+	be.pass(1)
+	mustClose(t, owner, "owner")
+	mustClose(t, joiner, "joiner")
+	mustClose(t, closed, "Close")
+	if len(p.flights) != 0 {
+		t.Fatalf("flights=%d after close", len(p.flights))
+	}
+}
+
+// slowBackend widens the window in which a route is in flight.
+type slowBackend struct {
+	*fakeBackend
+	delay time.Duration
+}
+
+func (b *slowBackend) AddRoute(dst netip.Prefix, gw netip.Addr) (uint32, error) {
+	time.Sleep(b.delay)
+	return b.fakeBackend.AddRoute(dst, gw)
+}
+
+func (b *slowBackend) SetRoute(id uint32, gw netip.Addr) error {
+	time.Sleep(b.delay)
+	return b.fakeBackend.SetRoute(id, gw)
+}
+
+// The property the fix is about, under contention: whenever Exec returns,
+// every IP of its answer has its route installed. Answers overlap, arrive in
+// different record orders and race for ownership of the same addresses.
+func TestWaitModeRouteInPlaceWhenExecReturns(t *testing.T) {
+	be := &slowBackend{fakeBackend: newFake(), delay: 50 * time.Microsecond}
+	p, a, _ := newTestPool(t, be, 10000, false)
+	p.finishStatic()
+	r := newWaitRouterOS(p, a, 30*time.Second)
+
+	const workers, rounds = 16, 300
+	var wg sync.WaitGroup
+	for w := 0; w < workers; w++ {
+		wg.Add(1)
+		go func(w int) {
+			defer wg.Done()
+			for i := 0; i < rounds; i++ {
+				want := contendedAnswer(w, i, 0)
+				start := time.Now()
+				if err := r.Exec(context.Background(), queryWithAddrs(want)); err != nil {
+					t.Errorf("Exec: %v", err)
+					return
+				}
+				if d := time.Since(start); d > 10*time.Second {
+					t.Errorf("Exec held for %v: a wake-up was lost", d)
+					return
+				}
+				if !p.FastHit(want, a) {
+					t.Errorf("Exec returned before every route of %v was installed", want)
+					return
+				}
+			}
+		}(w)
+	}
+	wg.Wait()
+	r.opsWG.Wait()
+	st := p.Stats()
+	if st.Inflight != 0 || st.Offline != 0 || len(p.flights) != 0 {
+		t.Fatalf("stats=%+v flights=%d", st, len(p.flights))
+	}
+	// One add per distinct address: joining never duplicates a route.
+	if be.adds != st.Dynamic || be.count() != st.Dynamic {
+		t.Fatalf("adds=%d routes=%d pool=%d", be.adds, be.count(), st.Dynamic)
+	}
+}
+
+// Same contention with everything that can go wrong at once: adds and sets
+// failing by trap or transport, two gateways replacing each other, and Flush
+// running in between. Nothing here asserts on routes; it asserts that no
+// query is ever left waiting on a channel nobody closes, and that the server
+// does not panic.
+func TestWaitModeNoLostWakeupUnderFailuresAndFlush(t *testing.T) {
+	be := &slowBackend{fakeBackend: newFake(), delay: 20 * time.Microsecond}
+	p, a, b := newTestPool(t, be, 24, true) // small cap: eviction runs too
+	p.finishStatic()
+	r := newWaitRouterOS(p, a, 30*time.Second)
+	viaB := &gwExec{r: r, gw: b}
+
+	stop := make(chan struct{})
+	var chaos sync.WaitGroup
+	chaos.Add(1)
+	go func() {
+		defer chaos.Done()
+		errs := []error{nil, deviceErr("failure: nope"), nil, errors.New("transport"), nil, deviceErr("no such item")}
+		for i := 0; ; i++ {
+			select {
+			case <-stop:
+				return
+			case <-time.After(300 * time.Microsecond):
+			}
+			be.mu.Lock()
+			be.addErr = errs[i%len(errs)]
+			be.setErr = errs[(i+3)%len(errs)]
+			be.mu.Unlock()
+			if i%7 == 0 {
+				r.flush()
+			}
+		}
+	}()
+
+	const workers, rounds, space = 16, 300, 48
+	var wg sync.WaitGroup
+	for w := 0; w < workers; w++ {
+		wg.Add(1)
+		go func(w int) {
+			defer wg.Done()
+			var ex sequence.Executable = r
+			if w%3 == 0 {
+				ex = viaB
+			}
+			for i := 0; i < rounds; i++ {
+				start := time.Now()
+				if err := ex.Exec(context.Background(), queryWithAddrs(contendedAnswer(w, i, space))); err != nil {
+					t.Errorf("Exec: %v", err)
+					return
+				}
+				if d := time.Since(start); d > 10*time.Second {
+					t.Errorf("Exec held for %v: a wake-up was lost", d)
+					return
+				}
+			}
+		}(w)
+	}
+	wg.Wait()
+	close(stop)
+	chaos.Wait()
+	r.opsWG.Wait()
+	if st := p.Stats(); st.Inflight != 0 || len(p.flights) != 0 {
+		t.Fatalf("stats=%+v flights=%d", st, len(p.flights))
+	}
 }
 
 func TestRouterOSAPIAuthorization(t *testing.T) {

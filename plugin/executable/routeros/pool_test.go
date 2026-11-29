@@ -208,18 +208,441 @@ func TestInflightDedup(t *testing.T) {
 	p.finishStatic()
 
 	ip := []netip.Addr{netip.MustParseAddr("1.1.1.1")}
-	acts1, _ := p.Learn(ip, a) // inflight now
+	acts1, _, w1 := learnW(p, ip, a) // inflight now
 	if len(acts1) != 1 {
 		t.Fatal("expected add")
 	}
-	acts2, _ := p.Learn(ip, a) // same gw while inflight -> nothing
-	acts3, _ := p.Learn(ip, b) // different gw while inflight -> ignored even with replace
+	if len(w1) != 1 || w1[0] != acts1[0].done {
+		t.Fatalf("owner must wait on its own flight: waits=%d", len(w1))
+	}
+	acts2, _, w2 := learnW(p, ip, a) // same gw while inflight -> nothing
+	acts3, _, w3 := learnW(p, ip, b) // different gw while inflight -> ignored even with replace
 	if len(acts2) != 0 || len(acts3) != 0 {
 		t.Fatalf("expected no actions while inflight: %d %d", len(acts2), len(acts3))
+	}
+	// ... but both are handed the flight of the query that is writing the IP.
+	if len(w2) != 1 || w2[0] != w1[0] || len(w3) != 1 || w3[0] != w1[0] {
+		t.Fatalf("later queries did not join the flight: %d %d", len(w2), len(w3))
+	}
+	if chanClosed(w1[0]) {
+		t.Fatal("flight closed before Apply")
 	}
 	p.Apply(acts1, nil)
 	if f.adds != 1 {
 		t.Fatalf("adds=%d", f.adds)
+	}
+	if !chanClosed(w1[0]) || len(p.flights) != 0 {
+		t.Fatalf("flight not settled: closed=%v flights=%d", chanClosed(w1[0]), len(p.flights))
+	}
+	// Settled: nothing to do and nothing to wait for.
+	if acts, rm, w := learnW(p, ip, a); len(acts) != 0 || len(rm) != 0 || len(w) != 0 {
+		t.Fatalf("synced hit returned acts=%d rm=%d waits=%d", len(acts), len(rm), len(w))
+	}
+}
+
+// learnW is learn as a wait:true query calls it: it also returns the
+// completion channels the answer has to wait for.
+func learnW(p *pool, ips []netip.Addr, gi uint8) (acts []action, removeIDs []uint32, waits []chan struct{}) {
+	acts, removeIDs = p.learn(ips, gi, &waits)
+	return acts, removeIDs, waits
+}
+
+func chanClosed(ch chan struct{}) bool {
+	select {
+	case <-ch:
+		return true
+	default:
+		return false
+	}
+}
+
+func mustClose(t *testing.T, ch chan struct{}, what string) {
+	t.Helper()
+	select {
+	case <-ch:
+	case <-time.After(2 * time.Second):
+		t.Fatalf("%s: not closed", what)
+	}
+}
+
+// gateBackend releases AddRoute one call at a time: each call reports its dst
+// on entered and then takes one token from gate. RemoveRoutes blocks until
+// rmGate is closed when rmGate is set.
+type gateBackend struct {
+	*fakeBackend
+	entered   chan netip.Prefix
+	gate      chan struct{}
+	rmEntered chan struct{}
+	rmGate    chan struct{}
+}
+
+func newGate() *gateBackend {
+	return &gateBackend{
+		fakeBackend: newFake(),
+		entered:     make(chan netip.Prefix, 64),
+		gate:        make(chan struct{}, 64),
+		rmEntered:   make(chan struct{}, 64),
+	}
+}
+
+func (b *gateBackend) AddRoute(dst netip.Prefix, gw netip.Addr) (uint32, error) {
+	b.entered <- dst
+	<-b.gate
+	return b.fakeBackend.AddRoute(dst, gw)
+}
+
+func (b *gateBackend) RemoveRoutes(ids []uint32) error {
+	if b.rmGate != nil {
+		b.rmEntered <- struct{}{}
+		<-b.rmGate
+	}
+	return b.fakeBackend.RemoveRoutes(ids)
+}
+
+// pass lets n AddRoute calls through.
+func (b *gateBackend) pass(n int) {
+	for i := 0; i < n; i++ {
+		b.gate <- struct{}{}
+	}
+}
+
+// awaitAdd blocks until the next AddRoute call has been entered.
+func (b *gateBackend) awaitAdd(t *testing.T, want string) {
+	t.Helper()
+	select {
+	case dst := <-b.entered:
+		if dst.String() != want {
+			t.Fatalf("AddRoute entered for %s, want %s", dst, want)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatalf("AddRoute for %s was never called", want)
+	}
+}
+
+func addrs(ips ...string) []netip.Addr {
+	out := make([]netip.Addr, len(ips))
+	for i, s := range ips {
+		out[i] = netip.MustParseAddr(s)
+	}
+	return out
+}
+
+// Every way an action can end must close its flight exactly once and leave
+// nothing registered, otherwise a query waiting on it is held until timeout.
+func TestFlightSettledOnEveryExit(t *testing.T) {
+	const ip = "1.1.1.1"
+	disconnect := func(f *fakeBackend) {
+		f.mu.Lock()
+		f.connected = false
+		f.mu.Unlock()
+	}
+	// replaceSet leaves a synced route via A and returns the set to B.
+	replaceSet := func(t *testing.T, p *pool, a, b uint8) ([]action, []chan struct{}) {
+		learn(p, a, ip)
+		acts, _, waits := learnW(p, addrs(ip), b)
+		if len(acts) != 1 || acts[0].kind != actSet {
+			t.Fatalf("setup: expected one set, got %+v", acts)
+		}
+		return acts, waits
+	}
+	cases := []struct {
+		name  string
+		setup func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{})
+		check func(t *testing.T, p *pool, f *fakeBackend)
+	}{
+		{"add ok", func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
+			acts, _, waits := learnW(p, addrs(ip), a)
+			return acts, waits
+		}, func(t *testing.T, p *pool, f *fakeBackend) {
+			if st := p.Stats(); st.Synced != 1 {
+				t.Fatalf("%+v", st)
+			}
+		}},
+		{"add rejected by trap", func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
+			acts, _, waits := learnW(p, addrs(ip), a)
+			f.addErr = deviceErr("failure: nope")
+			return acts, waits
+		}, func(t *testing.T, p *pool, f *fakeBackend) {
+			if st := p.Stats(); st.Dynamic != 0 {
+				t.Fatalf("%+v", st)
+			}
+		}},
+		{"add transport error", func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
+			acts, _, waits := learnW(p, addrs(ip), a)
+			f.addErr = errors.New("transport")
+			return acts, waits
+		}, func(t *testing.T, p *pool, f *fakeBackend) {
+			if st := p.Stats(); st.Offline != 1 {
+				t.Fatalf("%+v", st)
+			}
+		}},
+		{"add after disconnect", func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
+			acts, _, waits := learnW(p, addrs(ip), a)
+			disconnect(f)
+			return acts, waits
+		}, func(t *testing.T, p *pool, f *fakeBackend) {
+			if st := p.Stats(); st.Offline != 1 {
+				t.Fatalf("%+v", st)
+			}
+		}},
+		{"add orphaned by flush", func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
+			acts, _, waits := learnW(p, addrs(ip), a)
+			p.Flush()
+			return acts, waits
+		}, func(t *testing.T, p *pool, f *fakeBackend) {
+			if st := p.Stats(); st.Dynamic != 0 || f.count() != 0 {
+				t.Fatalf("%+v router=%d", st, f.count())
+			}
+		}},
+		{"set ok", func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
+			return replaceSet(t, p, a, b)
+		}, func(t *testing.T, p *pool, f *fakeBackend) {
+			if r, _ := f.find(ip + "/32"); r.gw != gwB || p.Stats().Synced != 1 {
+				t.Fatalf("route=%+v stats=%+v", r, p.Stats())
+			}
+		}},
+		{"set rejected, rolled back", func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
+			acts, waits := replaceSet(t, p, a, b)
+			f.setErr = deviceErr("failure: nope")
+			return acts, waits
+		}, func(t *testing.T, p *pool, f *fakeBackend) {
+			if r, _ := f.find(ip + "/32"); r.gw != gwA || p.Stats().Synced != 1 {
+				t.Fatalf("route=%+v stats=%+v", r, p.Stats())
+			}
+		}},
+		{"set transport error", func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
+			acts, waits := replaceSet(t, p, a, b)
+			f.setErr = errors.New("transport")
+			return acts, waits
+		}, func(t *testing.T, p *pool, f *fakeBackend) {
+			if st := p.Stats(); st.Offline != 1 {
+				t.Fatalf("%+v", st)
+			}
+		}},
+		{"set orphaned by flush", func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
+			acts, waits := replaceSet(t, p, a, b)
+			p.Flush()
+			return acts, waits
+		}, func(t *testing.T, p *pool, f *fakeBackend) {
+			if st := p.Stats(); st.Dynamic != 0 || f.count() != 0 {
+				t.Fatalf("%+v router=%d", st, f.count())
+			}
+		}},
+		{"set on deleted route re-adds", func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
+			acts, waits := replaceSet(t, p, a, b)
+			r, _ := f.find(ip + "/32")
+			f.mu.Lock()
+			delete(f.routes, r.id)
+			f.mu.Unlock()
+			return acts, waits
+		}, func(t *testing.T, p *pool, f *fakeBackend) {
+			if r, ok := f.find(ip + "/32"); !ok || r.gw != gwB || p.Stats().Synced != 1 || f.adds != 2 {
+				t.Fatalf("route=%+v ok=%v stats=%+v adds=%d", r, ok, p.Stats(), f.adds)
+			}
+		}},
+		{"retry set rejected keeps stale id", func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
+			learn(p, a, ip)
+			p.mu.Lock()
+			p.dyn[0x01010101].state = stateOffline
+			p.mu.Unlock()
+			acts, _, waits := learnW(p, addrs(ip), a)
+			if len(acts) != 1 || acts[0].kind != actSet {
+				t.Fatalf("setup: expected one retry set, got %+v", acts)
+			}
+			f.setErr = deviceErr("not enough permissions")
+			return acts, waits
+		}, func(t *testing.T, p *pool, f *fakeBackend) {
+			if st := p.Stats(); st.Offline != 1 || f.adds != 1 {
+				t.Fatalf("%+v adds=%d", st, f.adds)
+			}
+		}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newFake()
+			p, a, b := newTestPool(t, f, 100, true)
+			p.finishStatic()
+			acts, waits := tc.setup(t, p, f, a, b)
+			if len(waits) != 1 || waits[0] != acts[0].done || chanClosed(waits[0]) {
+				t.Fatalf("setup: waits=%d", len(waits))
+			}
+			if len(p.flights) != 1 {
+				t.Fatalf("setup: flights=%d", len(p.flights))
+			}
+			p.Apply(acts, nil)
+			if !chanClosed(waits[0]) {
+				t.Fatal("flight left open")
+			}
+			if len(p.flights) != 0 {
+				t.Fatalf("flights=%d after settle", len(p.flights))
+			}
+			if st := p.Stats(); st.Inflight != 0 {
+				t.Fatalf("entry left inflight: %+v", st)
+			}
+			tc.check(t, p, f)
+		})
+	}
+}
+
+// A set that finds its route deleted re-adds in the same Apply. The flight
+// must stay open (and registered) until that add has settled.
+func TestFlightStaysOpenAcrossSetReadd(t *testing.T) {
+	be := newGate()
+	p, a, b := newTestPool(t, be, 100, true)
+	p.finishStatic()
+	be.pass(1)
+	learn(p, a, "1.1.1.1")
+	be.awaitAdd(t, "1.1.1.1/32")
+	r, _ := be.find("1.1.1.1/32")
+	be.mu.Lock()
+	delete(be.routes, r.id)
+	be.mu.Unlock()
+
+	acts, _, waits := learnW(p, addrs("1.1.1.1"), b)
+	applied := make(chan struct{})
+	go func() {
+		p.Apply(acts, nil)
+		close(applied)
+	}()
+	be.awaitAdd(t, "1.1.1.1/32") // the set failed with not-found; the re-add is now blocked
+	if chanClosed(waits[0]) {
+		t.Fatal("flight closed before the re-add settled")
+	}
+	// A query arriving now must still be able to join it.
+	if _, _, w := learnW(p, addrs("1.1.1.1"), b); len(w) != 1 || w[0] != waits[0] {
+		t.Fatalf("could not join during re-add: waits=%d", len(w))
+	}
+	be.pass(1)
+	mustClose(t, applied, "Apply")
+	if !chanClosed(waits[0]) || len(p.flights) != 0 {
+		t.Fatalf("closed=%v flights=%d", chanClosed(waits[0]), len(p.flights))
+	}
+	if got, ok := be.find("1.1.1.1/32"); !ok || got.gw != gwB || p.Stats().Synced != 1 {
+		t.Fatalf("route=%+v ok=%v stats=%+v", got, ok, p.Stats())
+	}
+}
+
+// After Flush orphaned an inflight entry, a new entry for the same IP gets its
+// own flight. The late Apply of the old one must not unregister or close it.
+func TestLateOrphanKeepsNewFlight(t *testing.T) {
+	f := newFake()
+	p, a, _ := newTestPool(t, f, 100, false)
+	p.finishStatic()
+	ip := addrs("2.2.2.2")
+	acts1, _, w1 := learnW(p, ip, a)
+	p.Flush()
+	acts2, _, w2 := learnW(p, ip, a)
+	if len(acts2) != 1 || len(w2) != 1 || w2[0] == w1[0] {
+		t.Fatalf("expected a fresh flight: acts=%d waits=%d", len(acts2), len(w2))
+	}
+	p.Apply(acts1, nil) // late add of the orphan
+	if !chanClosed(w1[0]) {
+		t.Fatal("orphan flight left open")
+	}
+	if chanClosed(w2[0]) || p.flights[0x02020202] != w2[0] {
+		t.Fatal("late orphan settled the new entry's flight")
+	}
+	if _, _, w := learnW(p, ip, a); len(w) != 1 || w[0] != w2[0] {
+		t.Fatal("new flight no longer joinable")
+	}
+	p.Apply(acts2, nil)
+	if !chanClosed(w2[0]) || len(p.flights) != 0 {
+		t.Fatalf("closed=%v flights=%d", chanClosed(w2[0]), len(p.flights))
+	}
+	if st := p.Stats(); st.Synced != 1 || f.count() != 1 {
+		t.Fatalf("stats=%+v router=%d", st, f.count())
+	}
+}
+
+func TestLearnWaitsCoverOwnAndJoinedIPs(t *testing.T) {
+	f := newFake()
+	p, a, _ := newTestPool(t, f, 100, false)
+	p.finishStatic()
+	learn(p, a, "3.3.3.3") // already synced: never waited for
+
+	actsO, _, wO := learnW(p, addrs("1.1.1.1"), a) // another query owns 1.1.1.1
+	acts, rm, w := learnW(p, addrs("2.2.2.2", "1.1.1.1", "3.3.3.3"), a)
+	if len(acts) != 1 || len(rm) != 0 {
+		t.Fatalf("acts=%d rm=%d", len(acts), len(rm))
+	}
+	if len(w) != 2 || w[0] != acts[0].done || w[1] != wO[0] {
+		t.Fatalf("waits=%d, want own flight then the joined one", len(w))
+	}
+
+	// The same address twice in one answer: one add, the channel twice.
+	actsD, _, wD := learnW(p, addrs("4.4.4.4", "4.4.4.4"), a)
+	if len(actsD) != 1 || len(wD) != 2 || wD[0] != wD[1] {
+		t.Fatalf("duplicate ip: acts=%d waits=%d", len(actsD), len(wD))
+	}
+
+	p.Apply(actsO, nil)
+	p.Apply(acts, nil)
+	p.Apply(actsD, nil)
+	for i, ch := range append(append(wO, w...), wD...) {
+		if !chanClosed(ch) {
+			t.Fatalf("wait %d left open", i)
+		}
+	}
+	if len(p.flights) != 0 || f.adds != 4 {
+		t.Fatalf("flights=%d adds=%d", len(p.flights), f.adds)
+	}
+}
+
+// An inflight entry without a registered flight (Sync's own writes) must not
+// hand out a nil channel: receiving from nil blocks forever.
+func TestLearnSkipsInflightWithoutFlight(t *testing.T) {
+	f := newFake()
+	p, a, b := newTestPool(t, f, 100, true)
+	p.finishStatic()
+	learn(p, a, "1.1.1.1")
+	p.mu.Lock()
+	p.dyn[0x01010101].state = stateInflight
+	p.mu.Unlock()
+	for _, gw := range []uint8{a, b} {
+		acts, _, w := learnW(p, addrs("1.1.1.1"), gw)
+		if len(acts) != 0 || len(w) != 0 {
+			t.Fatalf("acts=%d waits=%d", len(acts), len(w))
+		}
+	}
+}
+
+// Notification is per IP: each /32 releases its waiters when it settles, not
+// when the owner's whole batch returns.
+func TestFlightPerIPNotification(t *testing.T) {
+	be := newGate()
+	p, a, _ := newTestPool(t, be, 100, false)
+	p.finishStatic()
+	acts, _, waits := learnW(p, addrs("1.1.1.1", "1.1.1.2"), a)
+	if len(acts) != 2 || len(waits) != 2 {
+		t.Fatalf("acts=%d waits=%d", len(acts), len(waits))
+	}
+	applied := make(chan struct{})
+	go func() {
+		p.Apply(acts, nil)
+		close(applied)
+	}()
+	be.awaitAdd(t, "1.1.1.1/32")
+	if chanClosed(waits[0]) || chanClosed(waits[1]) {
+		t.Fatal("flight closed before its add returned")
+	}
+	be.pass(1)
+	mustClose(t, waits[0], "first ip")
+	be.awaitAdd(t, "1.1.1.2/32") // Apply is now blocked on the second add
+	if chanClosed(waits[1]) {
+		t.Fatal("second ip released together with the first")
+	}
+	if !p.FastHit(addrs("1.1.1.1"), a) || p.FastHit(addrs("1.1.1.1", "1.1.1.2"), a) {
+		t.Fatal("pool state does not match settled flights")
+	}
+	// A query for both now only has the second one left to wait for.
+	if _, _, w := learnW(p, addrs("1.1.1.1", "1.1.1.2"), a); len(w) != 1 || w[0] != waits[1] {
+		t.Fatalf("late joiner waits=%d", len(w))
+	}
+	be.pass(1)
+	mustClose(t, waits[1], "second ip")
+	mustClose(t, applied, "Apply")
+	if len(p.flights) != 0 {
+		t.Fatalf("flights=%d", len(p.flights))
 	}
 }
 
@@ -807,7 +1230,7 @@ func TestSyncDoesNotCrossLearnApplyTransaction(t *testing.T) {
 
 	applied := make(chan struct{})
 	go func() {
-		acts, ids, active := p.beginLearn([]netip.Addr{netip.MustParseAddr("1.1.1.1")}, a)
+		acts, ids, active := p.beginLearn([]netip.Addr{netip.MustParseAddr("1.1.1.1")}, a, nil)
 		if active {
 			p.Apply(acts, ids)
 			p.endLearn()
