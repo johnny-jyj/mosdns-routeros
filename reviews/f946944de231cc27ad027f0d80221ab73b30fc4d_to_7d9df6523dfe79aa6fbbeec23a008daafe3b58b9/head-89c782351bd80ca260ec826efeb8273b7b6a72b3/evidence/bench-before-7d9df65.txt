@@ -1,0 +1,26 @@
+goos: linux
+goarch: amd64
+pkg: github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics
+BenchmarkLearnSyncedHit-16    	183782494	         6.528 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLearnSyncedHit-16    	182795227	         6.510 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLearnSyncedHit-16    	184501176	         6.394 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLearnSyncedHit-16    	184243142	         6.435 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLearnSyncedHit-16    	184427235	         6.561 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLearnSyncedHit-16    	184090953	         6.489 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLearnSyncedHit-16    	184879147	         6.495 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLearnSyncedHit-16    	184919654	         6.489 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLearnSyncedHit-16    	182780030	         6.481 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLearnSyncedHit-16    	184808986	         6.392 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16           	222806232	         5.469 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16           	222549841	         5.374 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16           	223241298	         5.374 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16           	219101727	         5.390 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16           	219155779	         5.505 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16           	219737770	         5.381 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16           	222401905	         5.385 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16           	222064866	         5.372 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16           	223309642	         5.472 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16           	222959788	         5.373 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros	36.033s

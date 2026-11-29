@@ -1,0 +1,2 @@
+2026-11-29T12:27:01.047Z	INFO	main_sequence.r0	ref-timeout	{"qname": "developer.huawei.com.", "answers": 6}
+2026-11-29T12:27:01.051Z	INFO	main_sequence.r0	ref-timeout	{"qname": "sgw-cn.c.huawei.com.", "answers": 1}

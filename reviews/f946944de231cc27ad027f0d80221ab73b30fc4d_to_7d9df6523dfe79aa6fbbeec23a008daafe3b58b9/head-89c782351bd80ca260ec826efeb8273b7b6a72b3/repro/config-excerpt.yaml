@@ -1,0 +1,99 @@
+# Excerpt of the mosdns configuration used for the reproduction and for the
+# verification runs. Only the parts that matter for this defect are kept; the
+# domain_set plugins, the other forward plugins and their sequences are left
+# out. Values in <...> are site specific.
+#
+# What the defect needs:
+#   - wait: true
+#   - the gateway written by $ros is NOT the router's default route, so a /32
+#     landing changes the path of a connection that is already open
+#   - two queries reaching $ros for the same IP while its add is in flight:
+#     prefer_ipv4 in front (its reference A duplicates the client's A), or two
+#     names with a common A record
+
+log:
+  level: info
+  production: false
+
+api:
+  http: "127.0.0.1:19191"
+
+plugins:
+  - tag: "ros"
+    type: routeros
+    args:
+      address: <router>:8728
+      username: <api user>
+      password: "<password>"
+      timeout: 2s
+      gateway: <default route next hop>      # only used by a bare `$ros`
+      comment: mosdns-tmp-analyze            # a comment no other instance uses
+      max_routes: 40000
+      conflict: keep
+      wait: true
+      on_exit: clean
+      on_start: adopt
+
+  - tag: "9929_forward"
+    type: forward
+    args:
+      concurrent: 1
+      bind_to_device: <lan interface>
+      upstreams:
+        - addr: "udp://<upstream resolver>"
+
+  - tag: "frequent_cn_domain_2"              # contains the Huawei domain lists
+    type: domain_set
+    args:
+      files:
+        - "<...>/huawei.txt"
+        - "<...>/huawei-dev.txt"
+        - "<...>/huaweicloud.txt"
+
+  - tag: "cache"
+    type: cache
+    args:
+      size: 65536
+      lazy_cache_ttl: 259200
+
+  - tag: "ttl_sequence"
+    type: sequence
+    args:
+      - exec: ttl 3600-14400
+      - exec: accept
+
+  - tag: "9929_ros"
+    type: sequence
+    args:
+      - exec: $ros <gateway that is not the default route>
+      - exec: goto ttl_sequence
+
+  - tag: "9929_dns_query"
+    type: sequence
+    args:
+      - exec: $9929_forward
+      - exec: goto 9929_ros
+
+  - tag: "main_sequence"
+    type: sequence
+    args:
+      - exec: prefer_ipv4
+      - exec: query_summary
+      - exec: $cache
+      - matches: has_resp
+        exec: accept
+      - matches: qname $frequent_cn_domain_2
+        exec: goto 9929_dns_query
+      # ... other domain sets ...
+
+  - tag: "udp_server"
+    type: udp_server
+    args:
+      entry: main_sequence
+      listen: 127.0.0.1:5353
+
+  - tag: "tcp_server"
+    type: tcp_server
+    args:
+      entry: main_sequence
+      listen: 127.0.0.1:5353

@@ -1,0 +1,139 @@
+schema_version: 2
+kind: incident_fix
+project: mosdns-routeros
+repository: ../../..
+plan: ../../../../routeros_inflight_join_35c785dd.plan.md
+investigation_notes: ../../../../notes/routeros-wait-inflight.md
+
+incident:
+  title: wait:true answers a query whose IP is still being written; the live connection is re-routed
+  severity: high
+  first_observed: 2026-11-22
+  symptom: TLS handshakes to distant hosts stall until the client socket timeout on the first cold page load
+  trigger:
+    - wait true
+    - the gateway written by $ros differs from the router default route
+    - cold pool
+    - two queries for one IP reach $ros while its add is in flight (prefer_ipv4 reference A, or names sharing an A record)
+    - handshake outlasts the route write
+  root_cause: >-
+    Waiting was tied to whether a query issued an action. A query that found
+    the entry in stateInflight issued none, so beginLearn returned
+    active=false and exec returned before its wait.
+  introduced_by: original design (plan step 6); present since the first plugin commit
+  missed_because:
+    - the behaviour matched the plan both code reviews were checked against
+    - TestInflightDedup asserted it as correct de-duplication
+    - earlier device tests used single names or nearby servers
+
+defect_range:
+  range_expression: f946944de231cc27ad027f0d80221ab73b30fc4d^..7d9df6523dfe79aa6fbbeec23a008daafe3b58b9
+  first_inclusive: f946944de231cc27ad027f0d80221ab73b30fc4d
+  last_defective_head: 7d9df6523dfe79aa6fbbeec23a008daafe3b58b9
+  focus: plugin/executable/routeros
+
+resolution:
+  status: fixed
+  fix_commit: 89c782351bd80ca260ec826efeb8273b7b6a72b3
+  implementation_diff_command: git diff 7d9df65 89c7823 | sha256sum
+  implementation_diff_sha256: ec391246d0da657a327fb61bedf89174e8c780f79ed6c50860d2d4e57582def9
+  changed_paths:
+    - plugin/executable/routeros/pool.go
+    - plugin/executable/routeros/routeros.go
+    - plugin/executable/routeros/pool_test.go
+    - plugin/executable/routeros/routeros_test.go
+    - plugin/executable/dual_selector/dual_selector.go   # comment only
+    - README.md
+  regression_test: TestWaitModeJoinsInflightAdd
+  open_side_effects: 1
+
+reproduction:
+  script: repro/burst_hosts.py
+  hosts: 25
+  distinct_ipv4: 41
+  before_2026_11_22:
+    wall_ms: 8736
+    tls_timeouts: 3
+    ros_calls_released_early: 29
+    ros_calls_waited: 19
+  before_2026_11_29:
+    wall_ms: 8236
+    tls_timeouts: 1
+    retransmits: 1
+    dns_median_ms: 382
+    dns_max_ms: 735
+    hosts_answered_within_2ms: 9
+
+verification:
+  go_test_race_routeros_repetitions: 50
+  go_test_race_routeros: passed
+  go_test_race_dual_selector_and_sequence: passed
+  go_vet_routeros_and_dual_selector: passed
+  go_test_race_all: not_run
+  go_vet_all: not_run
+  mutations_tried: 5
+  mutations_detected: 5
+  fast_hit_before_ns_per_op_median: 5.383
+  fast_hit_after_ns_per_op_median: 5.393
+  fast_hit_allocs_per_op: 0
+  learn_synced_hit_before_ns_per_op_median: 6.489
+  learn_synced_hit_after_ns_per_op_median: 6.460
+  learn_synced_hit_allocs_per_op: 0
+  routeros_e2e_date: 2026-11-29
+  routeros_e2e_after:
+    wall_ms: 1453
+    tls_timeouts: 0
+    retransmits: 0
+    dns_median_ms: 614
+    dns_max_ms: 781
+    hosts_answered_within_2ms: 0
+    ros_calls_waited: 19
+    ros_calls_joined: 31
+    ros_calls_timed_out: 0
+    ips_settled_synced: 41
+    responses_released_before_route_settled: 0
+  routeros_default_route_before_and_after: 0.0.0.0/0 via 192.168.5.1
+  routeros_test_comment: mosdns-tmp-analyze
+  routeros_test_routes_after_cleanup: 0
+
+known_impact:
+  - id: shared-ip-first-lookup-latency
+    status: expected
+    summary: names sharing an IP now wait for its route on the first cold lookup
+  - id: prefer-ipv4-aaaa-pass-through
+    status: open
+    summary: prefer_ipv4's 500ms reference wait now expires for most names of a cold burst
+    aaaa_passed_before: 2
+    aaaa_passed_after: 19
+    aaaa_passed_after_with_records: 16
+    follow_up: separate fix, archived separately
+  - id: wait-timeout-answers-anyway
+    status: unchanged
+    summary: a wait longer than timeout still answers before the route is in place
+
+not_covered:
+  - real API disconnect while queries are waiting (unit tests only)
+  - bursts whose queue exceeds timeout
+  - max_routes eviction on the device (unit tests only)
+
+attachments:
+  repro:
+    - repro/burst_hosts.py
+    - repro/waterfall.py
+    - repro/huawei_hosts.txt
+    - repro/config-excerpt.yaml
+    - repro/instrumentation-before-7d9df65.patch
+    - repro/instrumentation-after-89c7823.patch
+    - repro/check_alignment.py
+    - repro/mutate.py
+  evidence:
+    - evidence/2026-11-22-before-ros-cost.log
+    - evidence/2026-11-29-before-burst.txt
+    - evidence/2026-11-29-before-ref-timeout.log
+    - evidence/2026-11-29-after-burst.txt
+    - evidence/2026-11-29-after-warm-burst-tail.txt
+    - evidence/2026-11-29-after-ros.log
+    - evidence/bench-before-7d9df65.txt
+    - evidence/bench-after-89c7823.txt
+
+archived_at: 2026-11-29T22:50:00+08:00

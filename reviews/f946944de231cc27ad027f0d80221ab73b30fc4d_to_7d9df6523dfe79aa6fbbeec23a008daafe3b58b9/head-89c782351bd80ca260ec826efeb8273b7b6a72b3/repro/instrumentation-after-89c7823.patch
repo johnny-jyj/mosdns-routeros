@@ -1,0 +1,72 @@
+diff --git a/plugin/executable/dual_selector/dual_selector.go b/plugin/executable/dual_selector/dual_selector.go
+index 92df912..d28ed98 100644
+--- a/plugin/executable/dual_selector/dual_selector.go
++++ b/plugin/executable/dual_selector/dual_selector.go
+@@ -171,6 +171,11 @@ func (s *Selector) Exec(ctx context.Context, qCtx *query_context.Context, next s
+ 		case <-waitTimeoutTimer.C:
+ 			// We have been waiting the reference query for too long.
+ 			// Something may go wrong. We accept the original reply.
++			if r := qCtxOrg.R(); r != nil {
++				s.L().Info("ref-timeout", zap.String("qname", q.Question[0].Name), zap.Int("answers", len(r.Answer)))
++			} else {
++				s.L().Info("ref-timeout", zap.String("qname", q.Question[0].Name), zap.Int("answers", -1))
++			}
+ 			*qCtx = *qCtxOrg
+ 			return err
+ 		}
+diff --git a/plugin/executable/routeros/pool.go b/plugin/executable/routeros/pool.go
+index 273cd02..148a991 100644
+--- a/plugin/executable/routeros/pool.go
++++ b/plugin/executable/routeros/pool.go
+@@ -434,6 +434,7 @@ func (p *pool) settleLocked(a action) {
+ 	default:
+ 		close(a.done)
+ 	}
++	p.logger.Info("ros-settle", zap.Stringer("ip", ipFromU32(a.e.ip)), zap.Uint8("state", a.e.state))
+ }
+ 
+ // beginLearn starts a miss transaction that remains visible as one unit to
+diff --git a/plugin/executable/routeros/routeros.go b/plugin/executable/routeros/routeros.go
+index 064536f..a71af1c 100644
+--- a/plugin/executable/routeros/routeros.go
++++ b/plugin/executable/routeros/routeros.go
+@@ -476,7 +476,15 @@ func (r *RouterOS) exec(_ context.Context, qCtx *query_context.Context, gw uint8
+ 
+ 	// Preserve the original repeated-hit hot path: no lifecycle lock, queue
+ 	// operation or allocation beyond the already extracted answer slice.
++	execStart := time.Now()
++	cost := func(mode string, adds int) {
++		q := qCtx.QQuestion()
++		r.logger.Info("ros-cost", zap.String("qname", q.Name), zap.Uint16("qtype", q.Qtype),
++			zap.String("mode", mode), zap.Int("ips", len(ips)), zap.Int("adds", adds),
++			zap.Duration("held", time.Since(execStart)), zap.Stringers("ip_list", ips))
++	}
+ 	if r.pool.FastHit(ips, gw) {
++		cost("fast-hit", 0)
+ 		return nil
+ 	}
+ 
+@@ -538,6 +546,7 @@ func (r *RouterOS) exec(_ context.Context, qCtx *query_context.Context, gw uint8
+ 	}
+ 	r.lifeMu.RUnlock()
+ 	if len(waits) == 0 {
++		cost("noop", len(acts))
+ 		return nil
+ 	}
+ 	// Waiting holds no lock and is not part of opsWG: Flush and Close only
+@@ -556,9 +565,15 @@ func (r *RouterOS) exec(_ context.Context, qCtx *query_context.Context, gw uint8
+ 			if r.warnWait.allow() {
+ 				r.logger.Warn("routeros did not confirm route within timeout; answering anyway", zap.Duration("timeout", r.timeout))
+ 			}
++			cost("wait-timeout", len(acts))
+ 			return nil
+ 		}
+ 	}
++	if len(acts) > 0 {
++		cost("waited", len(acts))
++	} else {
++		cost("joined", 0)
++	}
+ 	return nil
+ }
+ 

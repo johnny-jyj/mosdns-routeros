@@ -1,0 +1,110 @@
+2026-11-29T12:25:41.907Z	INFO	ros	ros-settle	{"ip": "49.4.34.28", "state": 1}
+2026-11-29T12:25:41.908Z	INFO	ros	ros-settle	{"ip": "114.230.213.76", "state": 1}
+2026-11-29T12:25:41.908Z	INFO	ros	ros-settle	{"ip": "116.205.76.136", "state": 1}
+2026-11-29T12:25:41.908Z	INFO	ros	ros-cost	{"qname": "celia.consumer.huawei.com.", "qtype": 1, "mode": "waited", "ips": 1, "adds": 1, "held": "157.974311ms", "ip_list": ["116.205.76.136"]}
+2026-11-29T12:25:41.908Z	INFO	ros	ros-cost	{"qname": "celia.consumer.huawei.com.", "qtype": 1, "mode": "joined", "ips": 1, "adds": 0, "held": "157.94678ms", "ip_list": ["116.205.76.136"]}
+2026-11-29T12:25:41.978Z	INFO	ros	ros-settle	{"ip": "49.4.19.250", "state": 1}
+2026-11-29T12:25:41.978Z	INFO	ros	ros-settle	{"ip": "101.226.28.198", "state": 1}
+2026-11-29T12:25:41.978Z	INFO	ros	ros-settle	{"ip": "150.138.154.45", "state": 1}
+2026-11-29T12:25:41.978Z	INFO	ros	ros-settle	{"ip": "61.170.56.91", "state": 1}
+2026-11-29T12:25:42.066Z	INFO	ros	ros-settle	{"ip": "180.163.117.53", "state": 1}
+2026-11-29T12:25:42.066Z	INFO	ros	ros-settle	{"ip": "94.74.88.100", "state": 1}
+2026-11-29T12:25:42.066Z	INFO	ros	ros-settle	{"ip": "49.4.18.198", "state": 1}
+2026-11-29T12:25:42.066Z	INFO	ros	ros-cost	{"qname": "metrics-dra.dt.hicloud.com.", "qtype": 1, "mode": "joined", "ips": 1, "adds": 0, "held": "312.722451ms", "ip_list": ["94.74.88.100"]}
+2026-11-29T12:25:42.067Z	INFO	ros	ros-cost	{"qname": "metrics-dra.dt.hicloud.com.", "qtype": 1, "mode": "joined", "ips": 1, "adds": 0, "held": "312.752647ms", "ip_list": ["94.74.88.100"]}
+2026-11-29T12:25:42.067Z	INFO	ros	ros-cost	{"qname": "metrics-dra.dt.dbankcloud.com.", "qtype": 1, "mode": "waited", "ips": 1, "adds": 1, "held": "314.679446ms", "ip_list": ["94.74.88.100"]}
+2026-11-29T12:25:42.067Z	INFO	ros	ros-settle	{"ip": "49.4.19.178", "state": 1}
+2026-11-29T12:25:42.067Z	INFO	ros	ros-cost	{"qname": "id1.cloud.huawei.com.", "qtype": 1, "mode": "joined", "ips": 1, "adds": 0, "held": "315.615204ms", "ip_list": ["49.4.19.178"]}
+2026-11-29T12:25:42.067Z	INFO	ros	ros-cost	{"qname": "id1.cloud.huawei.com.", "qtype": 1, "mode": "waited", "ips": 1, "adds": 1, "held": "315.663534ms", "ip_list": ["49.4.19.178"]}
+2026-11-29T12:25:42.066Z	INFO	ros	ros-cost	{"qname": "metrics-dra.dt.dbankcloud.com.", "qtype": 1, "mode": "joined", "ips": 1, "adds": 0, "held": "314.629282ms", "ip_list": ["94.74.88.100"]}
+2026-11-29T12:25:42.147Z	INFO	ros	ros-settle	{"ip": "171.15.136.21", "state": 1}
+2026-11-29T12:25:42.147Z	INFO	ros	ros-settle	{"ip": "80.158.38.48", "state": 1}
+2026-11-29T12:25:42.147Z	INFO	ros	ros-settle	{"ip": "159.138.203.215", "state": 1}
+2026-11-29T12:25:42.147Z	INFO	ros	ros-cost	{"qname": "metrics5.data.hicloud.com.", "qtype": 1, "mode": "joined", "ips": 1, "adds": 0, "held": "393.30027ms", "ip_list": ["159.138.203.215"]}
+2026-11-29T12:25:42.147Z	INFO	ros	ros-settle	{"ip": "45.249.213.163", "state": 1}
+2026-11-29T12:25:42.147Z	INFO	ros	ros-cost	{"qname": "r.huaweistatic.com.", "qtype": 1, "mode": "joined", "ips": 1, "adds": 0, "held": "393.043724ms", "ip_list": ["45.249.213.163"]}
+2026-11-29T12:25:42.148Z	INFO	ros	ros-cost	{"qname": "r.huaweistatic.com.", "qtype": 1, "mode": "waited", "ips": 1, "adds": 1, "held": "393.107693ms", "ip_list": ["45.249.213.163"]}
+2026-11-29T12:25:42.147Z	INFO	ros	ros-cost	{"qname": "metrics5.data.hicloud.com.", "qtype": 1, "mode": "waited", "ips": 1, "adds": 1, "held": "393.33175ms", "ip_list": ["159.138.203.215"]}
+2026-11-29T12:25:42.208Z	INFO	ros	ros-settle	{"ip": "218.92.141.107", "state": 1}
+2026-11-29T12:25:42.208Z	INFO	ros	ros-settle	{"ip": "116.205.76.13", "state": 1}
+2026-11-29T12:25:42.209Z	INFO	ros	ros-settle	{"ip": "49.4.19.27", "state": 1}
+2026-11-29T12:25:42.209Z	INFO	ros	ros-settle	{"ip": "180.153.168.61", "state": 1}
+2026-11-29T12:25:42.251Z	INFO	main_sequence.r0	ref-timeout	{"qname": "appgallery.huawei.com.", "answers": 2}
+2026-11-29T12:25:42.251Z	INFO	main_sequence.r0	ref-timeout	{"qname": "consumer.huawei.com.", "answers": 3}
+2026-11-29T12:25:42.251Z	INFO	main_sequence.r0	ref-timeout	{"qname": "career.huawei.com.", "answers": 2}
+2026-11-29T12:25:42.251Z	INFO	main_sequence.r0	ref-timeout	{"qname": "cloud.huawei.com.", "answers": 2}
+2026-11-29T12:25:42.251Z	INFO	main_sequence.r0	ref-timeout	{"qname": "consumer-tkb.huawei.com.", "answers": 2}
+2026-11-29T12:25:42.251Z	INFO	main_sequence.r0	ref-timeout	{"qname": "consumer-img.huawei.com.", "answers": 3}
+2026-11-29T12:25:42.251Z	INFO	main_sequence.r0	ref-timeout	{"qname": "developer.huawei.com.", "answers": 6}
+2026-11-29T12:25:42.252Z	INFO	main_sequence.r0	ref-timeout	{"qname": "m.vmall.com.", "answers": 0}
+2026-11-29T12:25:42.252Z	INFO	main_sequence.r0	ref-timeout	{"qname": "e.huawei.com.", "answers": 2}
+2026-11-29T12:25:42.254Z	INFO	main_sequence.r0	ref-timeout	{"qname": "metrics2.data.hicloud.com.", "answers": 0}
+2026-11-29T12:25:42.254Z	INFO	main_sequence.r0	ref-timeout	{"qname": "metrics-drcn.dt.hicloud.com.", "answers": 2}
+2026-11-29T12:25:42.256Z	INFO	main_sequence.r0	ref-timeout	{"qname": "sgw-cn.c.huawei.com.", "answers": 1}
+2026-11-29T12:25:42.256Z	INFO	main_sequence.r0	ref-timeout	{"qname": "www.huawei.com.", "answers": 7}
+2026-11-29T12:25:42.257Z	INFO	main_sequence.r0	ref-timeout	{"qname": "www.vmall.com.", "answers": 0}
+2026-11-29T12:25:42.257Z	INFO	main_sequence.r0	ref-timeout	{"qname": "www.huaweicloud.com.", "answers": 3}
+2026-11-29T12:25:42.289Z	INFO	ros	ros-settle	{"ip": "121.36.119.11", "state": 1}
+2026-11-29T12:25:42.289Z	INFO	ros	ros-cost	{"qname": "appgallery.huawei.com.", "qtype": 1, "mode": "waited", "ips": 2, "adds": 2, "held": "540.166581ms", "ip_list": ["49.4.34.28", "121.36.119.11"]}
+2026-11-29T12:25:42.289Z	INFO	ros	ros-cost	{"qname": "career.huawei.com.", "qtype": 1, "mode": "joined", "ips": 2, "adds": 0, "held": "539.627249ms", "ip_list": ["114.230.213.76", "114.230.213.79"]}
+2026-11-29T12:25:42.289Z	INFO	ros	ros-cost	{"qname": "career.huawei.com.", "qtype": 1, "mode": "waited", "ips": 2, "adds": 2, "held": "539.684836ms", "ip_list": ["114.230.213.76", "114.230.213.79"]}
+2026-11-29T12:25:42.289Z	INFO	ros	ros-settle	{"ip": "114.230.213.79", "state": 1}
+2026-11-29T12:25:42.289Z	INFO	ros	ros-settle	{"ip": "49.4.46.170", "state": 1}
+2026-11-29T12:25:42.289Z	INFO	ros	ros-settle	{"ip": "61.170.56.86", "state": 1}
+2026-11-29T12:25:42.289Z	INFO	ros	ros-cost	{"qname": "appgallery.huawei.com.", "qtype": 1, "mode": "joined", "ips": 2, "adds": 0, "held": "540.112ms", "ip_list": ["49.4.34.28", "121.36.119.11"]}
+2026-11-29T12:25:42.289Z	INFO	ros	ros-cost	{"qname": "cloud.huawei.com.", "qtype": 1, "mode": "joined", "ips": 2, "adds": 0, "held": "539.097365ms", "ip_list": ["49.4.19.250", "49.4.46.170"]}
+2026-11-29T12:25:42.289Z	INFO	ros	ros-cost	{"qname": "cloud.huawei.com.", "qtype": 1, "mode": "waited", "ips": 2, "adds": 2, "held": "539.135856ms", "ip_list": ["49.4.19.250", "49.4.46.170"]}
+2026-11-29T12:25:42.304Z	INFO	main_sequence.r0	ref-timeout	{"qname": "consumer-res.huawei.com.", "answers": 3}
+2026-11-29T12:25:42.305Z	INFO	main_sequence.r0	ref-timeout	{"qname": "bsupport.huawei.com.", "answers": 2}
+2026-11-29T12:25:42.306Z	INFO	main_sequence.r0	ref-timeout	{"qname": "qingyun.huawei.com.", "answers": 2}
+2026-11-29T12:25:42.317Z	INFO	ros	ros-settle	{"ip": "117.66.54.140", "state": 1}
+2026-11-29T12:25:42.317Z	INFO	ros	ros-cost	{"qname": "consumer-tkb.huawei.com.", "qtype": 1, "mode": "waited", "ips": 2, "adds": 2, "held": "566.722525ms", "ip_list": ["150.138.154.45", "117.66.54.140"]}
+2026-11-29T12:25:42.318Z	INFO	ros	ros-settle	{"ip": "101.226.28.193", "state": 1}
+2026-11-29T12:25:42.318Z	INFO	ros	ros-settle	{"ip": "58.220.64.49", "state": 1}
+2026-11-29T12:25:42.318Z	INFO	ros	ros-cost	{"qname": "e.huawei.com.", "qtype": 1, "mode": "waited", "ips": 2, "adds": 2, "held": "566.428287ms", "ip_list": ["180.163.117.53", "58.220.64.49"]}
+2026-11-29T12:25:42.318Z	INFO	ros	ros-cost	{"qname": "e.huawei.com.", "qtype": 1, "mode": "joined", "ips": 2, "adds": 0, "held": "566.432455ms", "ip_list": ["180.163.117.53", "58.220.64.49"]}
+2026-11-29T12:25:42.318Z	INFO	ros	ros-settle	{"ip": "36.99.98.35", "state": 1}
+2026-11-29T12:25:42.318Z	INFO	ros	ros-settle	{"ip": "49.4.45.140", "state": 1}
+2026-11-29T12:25:42.318Z	INFO	ros	ros-cost	{"qname": "m.vmall.com.", "qtype": 1, "mode": "joined", "ips": 2, "adds": 0, "held": "565.705165ms", "ip_list": ["49.4.18.198", "49.4.45.140"]}
+2026-11-29T12:25:42.318Z	INFO	ros	ros-cost	{"qname": "m.vmall.com.", "qtype": 1, "mode": "waited", "ips": 2, "adds": 2, "held": "565.70787ms", "ip_list": ["49.4.18.198", "49.4.45.140"]}
+2026-11-29T12:25:42.318Z	INFO	ros	ros-cost	{"qname": "consumer-tkb.huawei.com.", "qtype": 1, "mode": "joined", "ips": 2, "adds": 0, "held": "566.821228ms", "ip_list": ["150.138.154.45", "117.66.54.140"]}
+2026-11-29T12:25:42.354Z	INFO	main_sequence.r0	ref-timeout	{"qname": "carrier.huawei.com.", "answers": 3}
+2026-11-29T12:25:42.365Z	INFO	ros	ros-settle	{"ip": "80.158.2.190", "state": 1}
+2026-11-29T12:25:42.365Z	INFO	ros	ros-cost	{"qname": "metrics2.data.hicloud.com.", "qtype": 1, "mode": "joined", "ips": 2, "adds": 0, "held": "611.049154ms", "ip_list": ["80.158.38.48", "80.158.2.190"]}
+2026-11-29T12:25:42.365Z	INFO	ros	ros-settle	{"ip": "115.231.230.218", "state": 1}
+2026-11-29T12:25:42.365Z	INFO	ros	ros-cost	{"qname": "www.huaweicloud.com.", "qtype": 1, "mode": "waited", "ips": 2, "adds": 2, "held": "610.503651ms", "ip_list": ["218.92.141.107", "115.231.230.218"]}
+2026-11-29T12:25:42.365Z	INFO	ros	ros-cost	{"qname": "www.huaweicloud.com.", "qtype": 1, "mode": "joined", "ips": 2, "adds": 0, "held": "610.517727ms", "ip_list": ["218.92.141.107", "115.231.230.218"]}
+2026-11-29T12:25:42.365Z	INFO	ros	ros-cost	{"qname": "metrics2.data.hicloud.com.", "qtype": 1, "mode": "waited", "ips": 2, "adds": 2, "held": "611.140503ms", "ip_list": ["80.158.38.48", "80.158.2.190"]}
+2026-11-29T12:25:42.385Z	INFO	ros	ros-settle	{"ip": "116.205.76.4", "state": 1}
+2026-11-29T12:25:42.385Z	INFO	ros	ros-cost	{"qname": "sgw-cn.c.huawei.com.", "qtype": 1, "mode": "waited", "ips": 2, "adds": 2, "held": "630.141585ms", "ip_list": ["116.205.76.13", "116.205.76.4"]}
+2026-11-29T12:25:42.385Z	INFO	ros	ros-cost	{"qname": "sgw-cn.c.huawei.com.", "qtype": 1, "mode": "joined", "ips": 2, "adds": 0, "held": "630.147196ms", "ip_list": ["116.205.76.13", "116.205.76.4"]}
+2026-11-29T12:25:42.385Z	INFO	ros	ros-cost	{"qname": "www.vmall.com.", "qtype": 1, "mode": "waited", "ips": 2, "adds": 2, "held": "629.500835ms", "ip_list": ["49.4.19.27", "49.4.44.1"]}
+2026-11-29T12:25:42.385Z	INFO	ros	ros-cost	{"qname": "www.vmall.com.", "qtype": 1, "mode": "joined", "ips": 2, "adds": 0, "held": "629.537913ms", "ip_list": ["49.4.19.27", "49.4.44.1"]}
+2026-11-29T12:25:42.385Z	INFO	ros	ros-settle	{"ip": "49.4.44.1", "state": 1}
+2026-11-29T12:25:42.385Z	INFO	ros	ros-settle	{"ip": "61.170.56.93", "state": 1}
+2026-11-29T12:25:42.385Z	INFO	ros	ros-settle	{"ip": "114.80.73.62", "state": 1}
+2026-11-29T12:25:42.430Z	INFO	ros	ros-settle	{"ip": "101.226.28.204", "state": 1}
+2026-11-29T12:25:42.432Z	INFO	ros	ros-settle	{"ip": "36.99.98.44", "state": 1}
+2026-11-29T12:25:42.478Z	INFO	ros	ros-settle	{"ip": "101.226.28.191", "state": 1}
+2026-11-29T12:25:42.478Z	INFO	ros	ros-cost	{"qname": "qingyun.huawei.com.", "qtype": 1, "mode": "joined", "ips": 4, "adds": 0, "held": "647.515444ms", "ip_list": ["101.226.28.191", "101.226.28.198", "61.170.56.86", "61.170.56.93"]}
+2026-11-29T12:25:42.478Z	INFO	ros	ros-settle	{"ip": "114.80.73.63", "state": 1}
+2026-11-29T12:25:42.478Z	INFO	ros	ros-cost	{"qname": "qingyun.huawei.com.", "qtype": 1, "mode": "joined", "ips": 4, "adds": 0, "held": "647.518089ms", "ip_list": ["101.226.28.191", "101.226.28.198", "61.170.56.86", "61.170.56.93"]}
+2026-11-29T12:25:42.478Z	INFO	ros	ros-cost	{"qname": "bsupport.huawei.com.", "qtype": 1, "mode": "joined", "ips": 4, "adds": 0, "held": "705.650621ms", "ip_list": ["61.170.56.93", "101.226.28.198", "101.226.28.191", "61.170.56.86"]}
+2026-11-29T12:25:42.478Z	INFO	ros	ros-cost	{"qname": "consumer-img.huawei.com.", "qtype": 1, "mode": "joined", "ips": 4, "adds": 0, "held": "727.851125ms", "ip_list": ["101.226.28.198", "61.170.56.86", "61.170.56.93", "101.226.28.191"]}
+2026-11-29T12:25:42.478Z	INFO	ros	ros-cost	{"qname": "consumer-res.huawei.com.", "qtype": 1, "mode": "joined", "ips": 4, "adds": 0, "held": "675.602751ms", "ip_list": ["61.170.56.86", "101.226.28.198", "101.226.28.191", "61.170.56.93"]}
+2026-11-29T12:25:42.478Z	INFO	ros	ros-cost	{"qname": "consumer.huawei.com.", "qtype": 1, "mode": "joined", "ips": 4, "adds": 0, "held": "727.328984ms", "ip_list": ["61.170.56.93", "101.226.28.198", "61.170.56.86", "101.226.28.191"]}
+2026-11-29T12:25:42.478Z	INFO	ros	ros-cost	{"qname": "consumer.huawei.com.", "qtype": 1, "mode": "joined", "ips": 4, "adds": 0, "held": "727.258373ms", "ip_list": ["61.170.56.93", "101.226.28.198", "61.170.56.86", "101.226.28.191"]}
+2026-11-29T12:25:42.478Z	INFO	ros	ros-cost	{"qname": "consumer-res.huawei.com.", "qtype": 1, "mode": "joined", "ips": 4, "adds": 0, "held": "675.596089ms", "ip_list": ["61.170.56.86", "101.226.28.198", "101.226.28.191", "61.170.56.93"]}
+2026-11-29T12:25:42.478Z	INFO	ros	ros-cost	{"qname": "bsupport.huawei.com.", "qtype": 1, "mode": "joined", "ips": 4, "adds": 0, "held": "705.656271ms", "ip_list": ["61.170.56.93", "101.226.28.198", "101.226.28.191", "61.170.56.86"]}
+2026-11-29T12:25:42.478Z	INFO	ros	ros-cost	{"qname": "consumer-img.huawei.com.", "qtype": 1, "mode": "waited", "ips": 4, "adds": 4, "held": "727.889836ms", "ip_list": ["101.226.28.198", "61.170.56.86", "61.170.56.93", "101.226.28.191"]}
+2026-11-29T12:25:42.493Z	INFO	ros	ros-settle	{"ip": "61.170.56.88", "state": 1}
+2026-11-29T12:25:42.493Z	INFO	ros	ros-cost	{"qname": "developer.huawei.com.", "qtype": 1, "mode": "joined", "ips": 4, "adds": 0, "held": "742.172444ms", "ip_list": ["61.170.56.91", "101.226.28.193", "101.226.28.204", "61.170.56.88"]}
+2026-11-29T12:25:42.493Z	INFO	ros	ros-cost	{"qname": "www.huawei.com.", "qtype": 1, "mode": "joined", "ips": 4, "adds": 0, "held": "738.086224ms", "ip_list": ["101.226.28.204", "61.170.56.88", "61.170.56.91", "101.226.28.193"]}
+2026-11-29T12:25:42.493Z	INFO	ros	ros-cost	{"qname": "developer.huawei.com.", "qtype": 1, "mode": "waited", "ips": 4, "adds": 4, "held": "742.236613ms", "ip_list": ["61.170.56.91", "101.226.28.193", "101.226.28.204", "61.170.56.88"]}
+2026-11-29T12:25:42.493Z	INFO	ros	ros-cost	{"qname": "www.huawei.com.", "qtype": 1, "mode": "joined", "ips": 4, "adds": 0, "held": "738.120868ms", "ip_list": ["101.226.28.204", "61.170.56.88", "61.170.56.91", "101.226.28.193"]}
+2026-11-29T12:25:42.511Z	INFO	ros	ros-settle	{"ip": "36.99.98.229", "state": 1}
+2026-11-29T12:25:42.511Z	INFO	ros	ros-cost	{"qname": "metrics-drcn.dt.hicloud.com.", "qtype": 1, "mode": "waited", "ips": 4, "adds": 4, "held": "756.833243ms", "ip_list": ["171.15.136.21", "36.99.98.35", "36.99.98.44", "36.99.98.229"]}
+2026-11-29T12:25:42.511Z	INFO	ros	ros-cost	{"qname": "metrics-drcn.dt.hicloud.com.", "qtype": 1, "mode": "joined", "ips": 4, "adds": 0, "held": "756.855825ms", "ip_list": ["171.15.136.21", "36.99.98.35", "36.99.98.44", "36.99.98.229"]}
+2026-11-29T12:25:42.526Z	INFO	ros	ros-settle	{"ip": "180.153.168.60", "state": 1}
+2026-11-29T12:25:42.526Z	INFO	ros	ros-cost	{"qname": "carrier.huawei.com.", "qtype": 1, "mode": "joined", "ips": 4, "adds": 0, "held": "719.873758ms", "ip_list": ["180.153.168.61", "114.80.73.62", "114.80.73.63", "180.153.168.60"]}
+2026-11-29T12:25:42.526Z	INFO	ros	ros-cost	{"qname": "carrier.huawei.com.", "qtype": 1, "mode": "waited", "ips": 4, "adds": 4, "held": "719.939971ms", "ip_list": ["180.153.168.61", "114.80.73.62", "114.80.73.63", "180.153.168.60"]}

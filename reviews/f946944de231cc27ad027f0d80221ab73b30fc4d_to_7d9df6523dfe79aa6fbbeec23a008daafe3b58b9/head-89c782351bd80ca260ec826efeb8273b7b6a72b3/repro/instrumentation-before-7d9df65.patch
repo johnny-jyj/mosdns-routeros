@@ -1,0 +1,14 @@
+diff --git a/plugin/executable/dual_selector/dual_selector.go b/plugin/executable/dual_selector/dual_selector.go
+index 86dff33..00d408e 100644
+--- a/plugin/executable/dual_selector/dual_selector.go
++++ b/plugin/executable/dual_selector/dual_selector.go
+@@ -161,6 +161,9 @@ func (s *Selector) Exec(ctx context.Context, qCtx *query_context.Context, next s
+ 		case <-waitTimeoutTimer.C:
+ 			// We have been waiting the reference query for too long.
+ 			// Something may go wrong. We accept the original reply.
++			if r := qCtxOrg.R(); r != nil {
++				s.L().Info("ref-timeout", zap.String("qname", q.Question[0].Name), zap.Int("answers", len(r.Answer)))
++			}
+ 			*qCtx = *qCtxOrg
+ 			return err
+ 		}
