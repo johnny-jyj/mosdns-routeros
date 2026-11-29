@@ -34,16 +34,6 @@ import (
 )
 
 const (
-	// referenceWaitTimeout bounds how long a non-preferred reply (AAAA under
-	// prefer_ipv4) waits for the reference query of the preferred type. After
-	// that the original reply is passed to the client unfiltered.
-	//
-	// The reference query runs the whole remaining sequence, so any blocking
-	// plugin downstream counts against this budget. Known case: routeros with
-	// wait:true holds the reference A until its /32 is installed, which exceeds
-	// 500ms for IPs queued behind a cold-start burst; those names leak their
-	// AAAA on the first lookup. If that matters, change this duration (or make
-	// it configurable) in a separate commit.
 	referenceWaitTimeout     = time.Millisecond * 500
 	defaultSubRoutineTimeout = time.Second * 5
 

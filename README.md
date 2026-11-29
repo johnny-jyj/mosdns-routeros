@@ -2,7 +2,7 @@
 
 基于原版 [mosdns](https://github.com/IrineSistiana/mosdns) 新增一个 `routeros` 插件：把 DNS 解析结果中的 IPv4 地址，通过 RouterOS 二进制 API 以 `/32` 静态路由写入 MikroTik 设备（目标是 CRS504 这类支持 L3 硬件卸载的交换机），下一跳为配置的 gateway。路由由交换芯片硬件转发，DNS 分流即路由分流。
 
-原版 mosdns 的功能、配置方式见 [wiki](https://irine-sistiana.gitbook.io/mosdns-wiki/)。本仓库除 `plugin/executable/routeros/` 与本 README 外不改动上游代码，可直接合并上游更新。
+原版 mosdns 的功能、配置方式见 [wiki](https://irine-sistiana.gitbook.io/mosdns-wiki/)。本仓库除 `plugin/executable/routeros/`、`plugin/executable/prefer_probe/`（见 [prefer_probe](#prefer_probe和-routeros-配套的-aaaaa-首选) 一节）、它们在 `plugin/enabled_plugins.go` 里各一行的注册与本 README 外不改动上游代码，可直接合并上游更新。
 
 ## 工作方式
 
@@ -89,6 +89,167 @@ curl -X POST -H 'Authorization: Bearer change-me' -H 'X-Mosdns-Confirm: flush' \
   http://127.0.0.1:9091/plugins/ros/flush
 ```
 
+## prefer_probe：和 routeros 配套的 A/AAAA 首选
+
+`prefer_probe` 是本仓库新增的另一个插件（`plugin/executable/prefer_probe/`），用来代替 `prefer_ipv4` / `prefer_ipv6`。功能相同：一个名字有首选类型的记录时，另一种类型的查询得到空应答。区别只有一个：**判断在 DNS 答案确定的那一刻做出，不等 sequence 里后面的插件**。
+
+### 为什么配了 routeros 要用它
+
+`prefer_ipv4` 收到 AAAA 时会补发一条参考 A，等参考 A 把后面的整条 sequence 走完，才知道这个名字有没有 A。配了 `$ros` 且 `wait: true` 时，参考 A 要等路由写完才算走完，于是"有没有 A"被绑在了"路由写完没有"上。`prefer_ipv4` 只等 500 ms，到点就把 AAAA 应答原样放行；客户端有 IPv6 时会走 IPv6，绕开本插件写的路由。
+
+"有没有 A"在上游应答回来时就知道了，和路由无关。`prefer_probe` 在那一刻判断。
+
+实测（CRS504-4XQ，冷启动后 25 个名字同时首次解析 A 和 AAAA，同一个二进制，只换配置，每种配置冷启动 3 次）：
+
+| | `prefer_ipv4` | `prefer_probe` + `probe_done` |
+|---|---|---|
+| AAAA 耗时中位数 | 502–503 ms | 1.8–2.7 ms |
+| AAAA 耗时最大 | 505–506 ms | 4.9–6.7 ms |
+| 等满 500 ms 后被原样放行的名字 | 19 个 | 0 |
+| 其中带 AAAA 记录到达客户端的 | 4–5 个 | 0 |
+| A 耗时中位数（等路由，两者相同） | 579–609 ms | 547–659 ms |
+| 25 个主机并行建连的墙钟 | 1.52 s | 1.43–1.53 s，TLS 超时 0，重传 0 |
+
+`prefer_probe` 不加任何 `probe_done` 时，同样的测试结果和 `prefer_ipv4` 相同（AAAA 502 ms，19 个等满，5 个带记录）。
+
+AAAA 的耗时就是上游解析参考 A 的耗时（上游对某个名字慢时观察到过 86 ms、110 ms）。参考 A 的解析比 `timeout` 还慢时，那个名字的 AAAA 仍会等满 `timeout` 后放行；这在测试中出现过，见下面的"已知问题"。
+
+### 写法
+
+sequence 里两个词，不需要新的插件块，也不需要另写一条解析用的 sequence：
+
+- `prefer_probe <ipv4|ipv6> [timeout]`：放在原来 `prefer_ipv4` / `prefer_ipv6` 的位置。
+- `probe_done`：紧跟在每个 forward 之后，表示"DNS 解析到这里结束，答案已经定了"。不带参数。
+
+```yaml
+      - exec: prefer_probe ipv4          # 首选 v4，timeout 用默认的 500ms
+      - exec: prefer_probe ipv4 1s       # 首选 v4，timeout 指定为 1 秒
+      - exec: prefer_probe ipv6 300ms    # 首选 v6，timeout 指定为 300 毫秒
+```
+
+- 类型必填，只能是 `ipv4` 或 `ipv6`。
+- `timeout` 可省，默认 `500ms`。写法是 Go 的时长字符串，带单位，如 `300ms`、`1s`、`1.5s`；必须大于 0、小于 5 秒（原因见下面"`timeout` 和 mosdns 的 5 秒"）。
+- 写错（缺类型、类型拼错、时长不带单位、不是正数或不小于 5 秒、多写了参数，或者 `probe_done` 后面带了参数）在加载配置时报错，mosdns 不启动。
+
+`timeout` 的含义：原始应答（首选 v4 时就是 AAAA）已经回来、但还不知道有没有首选类型的记录时，再等多久。到点就把原始应答放行。
+
+- 调大：首选更严格，A 解析慢的名字不会漏 AAAA；代价是 A 解析丢包时 AAAA 多等同样长的时间。
+- 调小：反过来。
+
+#### `timeout` 和 mosdns 的 5 秒
+
+mosdns 自己给每条查询 5 秒：从收到查询起算，5 秒内没有应答，服务端就结束这条查询，给客户端回 SERVFAIL。这是 mosdns 的限制，不是本插件的；它是代码里的固定值（`pkg/server_handler/entry_handler.go` 的 `defaultQueryTimeout`），**配置文件里没有选项可以改**，对所有插件都一样。
+
+它和 `timeout` 的关系：
+
+- `timeout` 从原始应答回来的那一刻起算，那时这条查询已经用掉了一段时间。所以 `timeout` 写成 5 秒或更大永远等不满。这样的配置在加载时报错，mosdns 不启动；插件不会替你悄悄改成一个小一点的值。
+- `timeout` 写多少就等多少，没有别的隐藏上限。
+- 小于 5 秒的 `timeout` 也可能等不满：原始应答自己回来得很晚时（例如第 4 秒才回来，而 `timeout` 是 `2s`），等到第 5 秒 mosdns 就结束这条查询，客户端收到 SERVFAIL。`prefer_ipv4` 的 500 ms 遇到同样情况也是这个结果。上游应答 3 秒以上才回来时客户端多半已经重试或放弃，所以一般不需要为此调整。
+- 建议范围：`500ms`–`2s`。
+
+### 配套配置
+
+把 `prefer_ipv4` 换成 `prefer_probe ipv4`，每个 forward 后加一行 `probe_done`：
+
+```yaml
+  - tag: remote_query
+    type: sequence
+    args:
+      - exec: $forward_remote
+      - exec: probe_done             # 解析到这里结束
+      - exec: $ros                   # wait: true 时在这里等路由写完
+
+  - tag: local_query
+    type: sequence
+    args:
+      - exec: $forward_local
+      - exec: probe_done             # 后面没有 $ros 也照样加，见下
+
+  - tag: main_sequence
+    type: sequence
+    args:
+      - exec: prefer_probe ipv4      # 原来是 prefer_ipv4
+      - exec: $cache
+      - matches: has_resp
+        exec: accept
+      - matches: qname $remote_site
+        exec: goto remote_query
+      - exec: goto local_query
+```
+
+配套使用时各自负责什么：
+
+- A 查询：照常走主 sequence，`$ros` 在 `wait: true` 下等路由写完再应答。
+- AAAA 查询：参考 A 走到 `probe_done` 时就给出空应答，不等路由。
+- 参考 A 本身继续走完，路由和 cache 照常写。`probe_done` 只上报，不截断。
+
+### 行为
+
+以 `prefer_probe ipv4` 为例（`ipv6` 完全对称）。
+
+| 查询 | 情况 | 结果 |
+|---|---|---|
+| A | 任何 | 直通。返回时应答里有 A 记录就记住这个名字 |
+| AAAA | 名字已被记住有 A | 立即返回空应答 |
+| AAAA | 参考 A 走到 `probe_done`，应答里有 A 记录 | 记住名字，立即返回空应答 |
+| AAAA | 参考 A 走到 `probe_done`，应答里没有 A 记录 | 返回原始 AAAA 应答 |
+| AAAA | 参考 A 没经过 `probe_done` 就走完了 | 按它最终的应答判断（同 `prefer_ipv4`） |
+| AAAA | 参考 A 出错 | 返回原始 AAAA 应答 |
+| AAAA | 原始 AAAA 已返回，还没有判断结果 | 再等最多 `timeout`，超时返回原始 AAAA 应答 |
+| 其他类型、多 question | 任何 | 直通 |
+
+- 参考 A 和原始 AAAA 并行发出，和 `prefer_ipv4` 一样。
+- 名字缓存沿用 `prefer_ipv4` 的参数：64K 条、1 小时。
+- `probe_done` 对不是参考查询的普通查询什么都不做，不改应答。
+
+### probe_done 是什么，加和不加的区别
+
+插件只有一条规则：**参考查询的答案一确定，就判断**。它有两个途径得知答案确定了，哪个先到用哪个：
+
+1. 参考查询走到了一个 `probe_done`。这是你在配置里告诉它"解析到这里结束了"。
+2. 参考查询的 sequence 走完了。走完了答案自然已经定了。
+
+所以加和不加的区别只有一个：**AAAA 的判断要不要把"解析之后的那一段"也等完**。一处都不加时只剩途径 2，行为和 `prefer_ipv4` 完全一样。
+
+| 路径 | 解析之后还有什么 | 不加 `probe_done` | 加 `probe_done` |
+|---|---|---|---|
+| 后面有 `$ros`（`wait: true`） | 等路由写完：冷突发里 0.3–1 s，最长到 `routeros.timeout` | AAAA 等到路由写完才判断；超过 `timeout` 还没结果，AAAA 被放行 | 解析一结束就判断，AAAA 马上得到空应答 |
+| 后面只有 `ttl`、`accept` 之类 | 微秒级 | 解析结束后几微秒 sequence 走完，随即判断 | 早几微秒，观察不到差别 |
+| cache 命中 | `accept` 当场结束 sequence | 当场判断 | 这条路径上没有解析行，放不了也不需要 |
+
+加不加都不变的东西：A 查询的全部行为；参考 A 的副作用（照常写路由、照常填 cache）；判断的结果。变的只是什么时候得出结果，以及因此会不会撞上 `timeout`。
+
+不走 `$ros` 的路径加不加都一样，不是因为插件区别对待了 `routeros`，它不认识 `routeros`。原因是那些路径上"答案确定"和"sequence 走完"是同一时刻。`$ros` 只是会在解析之后挡住应答的一种节点，换成别的会挡应答的插件，道理一样。统一在每个 forward 后都加，以后在后面接别的插件时不用再回头想。
+
+### 放置规则和限制
+
+- 紧跟在 forward 之后。不能放到 `$ros` 之后的公共 sequence 里来代替，那时路由已经等完了，等于没加。
+- 判断依据是 `probe_done` 那一刻的应答。如果 forward 之后还有会删改应答记录的节点，`probe_done` 放到它们后面。`ttl` 只改 TTL 数值，不算。
+- 用了 `fallback` 插件时，把 `fallback` 那一行当作 forward：`probe_done` 紧跟在它后面，不要放进 primary / secondary 的分支里。放在分支里时它上报的是那个分支的答案，即使最后采用的是另一个分支。
+- forward 失败、没有应答时，`probe_done` 不上报，判断退回到途径 2。
+
+### 已知问题（未解决）：参考 A 靠重发才拿到应答时，AAAA 会被放行
+
+- 现象：mosdns 的 UDP 上游在 1 秒内没收到应答时会重发一次（`pkg/upstream/transport/conn_traditional.go`）。参考 A 的第一个包没被应答时，它的结果要约 1.0 秒才回来；默认的 `timeout`（`500ms`）等不到，AAAA 应答被原样放行。
+- 出现频率：测试中 22 次冷启动突发（每次 25 个名字）里有 2 次、共 3 个名字的 A 查询是靠重发才拿到应答的；其中 1 个名字有 AAAA 记录，被放行了一次。这 2 次都出现在用 `go build -race` 编译的测试二进制上（它共跑了 3 次冷启动突发）；正常编译的二进制 19 次里没有出现。
+- 后果：客户端拿到 AAAA，有 IPv6 时可能走 IPv6，绕开本插件写的路由。sequence 里如果用 `ttl` 抬高了 TTL（例如 `ttl 3600-14400`），客户端会按抬高后的 TTL 缓存这份 AAAA。
+- 原因没有查明：第一个包为什么没被应答不清楚，直连上游探测约 1.8 万条查询没有复现。只在 `-race` 二进制（执行慢得多）上出现，说明原因可能在 mosdns 的 UDP 传输对时序敏感的地方，而不一定在 DNS 服务器，但这没有证实。`prefer_ipv4` 在同样情况下也会放行（它固定等 500 ms）。
+- 现在能做的：把 `timeout` 设到能覆盖一次重发，例如 `prefer_probe ipv4 1500ms`。代价是参考 A 完全得不到应答时，AAAA 多等 1 秒才放行。连续两次没被应答（约 2 秒）时仍会放行。默认值没有改。
+
+### 开销
+
+和 `prefer_ipv4` 在同一条 sequence 上对比（`go test -bench . ./plugin/executable/prefer_probe/`，AMD Ryzen 7 7840HS，每项 10 次取中位数，解析节点耗时为 0）：
+
+| 路径 | `prefer_ipv4` | `prefer_probe` |
+|---|---|---|
+| A 查询 | 507 ns，12 次分配 | 507 ns，12 次分配 |
+| AAAA，名字已被记住 | 410 ns，10 次分配 | 411 ns，10 次分配 |
+| AAAA，名字还没被记住 | 4.66 µs，45 次分配 | 4.88 µs，47 次分配 |
+| `probe_done` 经过一条普通查询 | — | 2.3 ns，0 次分配 |
+
+- A 查询和已记住名字的 AAAA 两条路径做的事和 `prefer_ipv4` 相同，耗时相同。整个 mosdns 进程压测也是如此（名字都已在 cache 里，32 路并发，两种配置交替各启动 8 次取中位数）：A 查询 23.5 万 qps 对 `prefer_ipv4` 的 23.2 万，AAAA 27.4 万对 27.3 万。
+- 名字还没被记住时多出的两次分配，是把判断结果挂到参考查询上所需的。这个数字只是插件自己的 CPU 开销；这条路径上客户端等 AAAA 应答的时间在实机上从约 500 ms 降到约 6 ms（见上文实测）。
+
 ## RouterOS 侧准备
 
 ```routeros
@@ -160,13 +321,13 @@ $ros 执行 ──① API add，RouterOS 提交配置──▶ 路由出现在 /
 
 是否可感知：首次打开一个全新站点时，`wait: true` 让各域名的 DNS 应答多等 20–350 ms（取决于同时有多少新 IP），之后不再有；浏览器通常并行请求，整体多花的时间约等于最后一条的等待（几百毫秒），一般可感知但不明显。`wait: false` 则 DNS 零延迟，但第一个连接的首包在路由就位前（约 25–50 ms）会按默认路由走，若默认路由和目标 gateway 不是同一个出口，这条连接可能在中途换路径。
 
-`wait: true` 等待的单位是 IP，不是查询。一条应答要等到它里面每个正在写入的 IP 都落定，不论这条 `/32` 是它自己发起的，还是另一条查询先发起的（另一个域名解析到同一个 IP，或 `prefer_ipv4` 为同一个名字补发的参考 A）。否则先放出去的那条应答会让客户端按默认路由建连，随后 `/32` 生效，把还活着的连接换到新下一跳；TLS 握手较慢的远端站点会在中途断流，表现为首次打开卡到客户端超时。
+`wait: true` 等待的单位是 IP，不是查询。一条应答要等到它里面每个正在写入的 IP 都落定，不论这条 `/32` 是它自己发起的，还是另一条查询先发起的（另一个域名解析到同一个 IP，或 `prefer_ipv4` / `prefer_probe` 为同一个名字补发的参考 A）。否则先放出去的那条应答会让客户端按默认路由建连，随后 `/32` 生效，把还活着的连接换到新下一跳；TLS 握手较慢的远端站点会在中途断流，表现为首次打开卡到客户端超时。
 
 - 代价：共用 IP 的域名首次解析也要排队，耗时等于该 IP 写完的时刻。
 - 只依赖其中部分 IP 的应答在那几个 IP 写完时就返回，不等别的查询整批写完。
 - 等待仍以 `timeout` 为上限，超时照常应答。
 
-和 `prefer_ipv4` 一起用时要知道它的参考查询超时：它等参考 A 最多 500 ms（`plugin/executable/dual_selector/dual_selector.go` 的 `referenceWaitTimeout`），超时就把 AAAA 应答原样放行。冷启动突发里排队超过 500 ms 的名字，第一次查询的 AAAA 会到达客户端；客户端有 IPv6 时会走 IPv6，绕开本插件的路由。该名字之后的 AAAA 会被正常屏蔽。
+`prefer_ipv4` 的参考查询会经过 `$ros`、被路由写入挡住，冷启动突发里排队超过它 500 ms 等待上限的名字，第一次查询的 AAAA 会被原样放行。配了 `routeros` 时用 `prefer_probe` 代替它，见 [prefer_probe：和 routeros 配套的 A/AAAA 首选](#prefer_probe和-routeros-配套的-aaaaa-首选)。
 
 建议：
 
