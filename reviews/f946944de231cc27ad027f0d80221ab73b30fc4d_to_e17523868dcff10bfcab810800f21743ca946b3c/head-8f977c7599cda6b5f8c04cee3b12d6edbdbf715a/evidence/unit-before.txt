@@ -1,0 +1,85 @@
+# before the fix (HEAD e175238) with the tests of the fix, except Test_dnsConn_queue, which calls functions that only exist after it
+# normal build
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits/udp
+    conn_traditional_test.go:396: 
+        	Error Trace:	/tmp/udpfix/src-before/pkg/upstream/transport/conn_traditional_test.go:396
+        	Error:      	Received unexpected error:
+        	            	context deadline exceeded
+        	Test:       	Test_dnsConn_replyBeforeExchangeWaits/udp
+        	Messages:   	query 1: the reply was there before exchange waited for it
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits/tcp
+    conn_traditional_test.go:396: 
+        	Error Trace:	/tmp/udpfix/src-before/pkg/upstream/transport/conn_traditional_test.go:396
+        	Error:      	Received unexpected error:
+        	            	context deadline exceeded
+        	Test:       	Test_dnsConn_replyBeforeExchangeWaits/tcp
+        	Messages:   	query 1: the reply was there before exchange waited for it
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits/udp_answered_twice
+    conn_traditional_test.go:396: 
+        	Error Trace:	/tmp/udpfix/src-before/pkg/upstream/transport/conn_traditional_test.go:396
+        	Error:      	Received unexpected error:
+        	            	context deadline exceeded
+        	Test:       	Test_dnsConn_replyBeforeExchangeWaits/udp_answered_twice
+        	Messages:   	query 1: the reply was there before exchange waited for it
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits/tcp_answered_twice
+    conn_traditional_test.go:396: 
+        	Error Trace:	/tmp/udpfix/src-before/pkg/upstream/transport/conn_traditional_test.go:396
+        	Error:      	Received unexpected error:
+        	            	context deadline exceeded
+        	Test:       	Test_dnsConn_replyBeforeExchangeWaits/tcp_answered_twice
+        	Messages:   	query 1: the reply was there before exchange waited for it
+--- FAIL: Test_dnsConn_replyBeforeExchangeWaits (6.00s)
+    --- FAIL: Test_dnsConn_replyBeforeExchangeWaits/udp (1.50s)
+    --- FAIL: Test_dnsConn_replyBeforeExchangeWaits/tcp (1.50s)
+    --- FAIL: Test_dnsConn_replyBeforeExchangeWaits/udp_answered_twice (1.50s)
+    --- FAIL: Test_dnsConn_replyBeforeExchangeWaits/tcp_answered_twice (1.50s)
+=== RUN   Test_dnsConn_udpFastReply
+    conn_traditional_test.go:483: queries 1024, datagrams at the server 1028, slowest exchange 1.002005385s
+    conn_traditional_test.go:485: 1024 queries reached the server as 1028 datagrams: 4 were resent because their first reply was thrown away
+--- FAIL: Test_dnsConn_udpFastReply (4.01s)
+=== RUN   Test_dnsConn_udpUnclaimedReplies
+--- PASS: Test_dnsConn_udpUnclaimedReplies (0.04s)
+FAIL
+# -race build
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits/udp
+    conn_traditional_test.go:396: 
+        	Error Trace:	/tmp/udpfix/src-before/pkg/upstream/transport/conn_traditional_test.go:396
+        	Error:      	Received unexpected error:
+        	            	context deadline exceeded
+        	Test:       	Test_dnsConn_replyBeforeExchangeWaits/udp
+        	Messages:   	query 1: the reply was there before exchange waited for it
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits/tcp
+    conn_traditional_test.go:396: 
+        	Error Trace:	/tmp/udpfix/src-before/pkg/upstream/transport/conn_traditional_test.go:396
+        	Error:      	Received unexpected error:
+        	            	context deadline exceeded
+        	Test:       	Test_dnsConn_replyBeforeExchangeWaits/tcp
+        	Messages:   	query 1: the reply was there before exchange waited for it
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits/udp_answered_twice
+    conn_traditional_test.go:396: 
+        	Error Trace:	/tmp/udpfix/src-before/pkg/upstream/transport/conn_traditional_test.go:396
+        	Error:      	Received unexpected error:
+        	            	context deadline exceeded
+        	Test:       	Test_dnsConn_replyBeforeExchangeWaits/udp_answered_twice
+        	Messages:   	query 1: the reply was there before exchange waited for it
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits/tcp_answered_twice
+    conn_traditional_test.go:396: 
+        	Error Trace:	/tmp/udpfix/src-before/pkg/upstream/transport/conn_traditional_test.go:396
+        	Error:      	Received unexpected error:
+        	            	context deadline exceeded
+        	Test:       	Test_dnsConn_replyBeforeExchangeWaits/tcp_answered_twice
+        	Messages:   	query 1: the reply was there before exchange waited for it
+--- FAIL: Test_dnsConn_replyBeforeExchangeWaits (6.01s)
+    --- FAIL: Test_dnsConn_replyBeforeExchangeWaits/udp (1.50s)
+    --- FAIL: Test_dnsConn_replyBeforeExchangeWaits/tcp (1.50s)
+    --- FAIL: Test_dnsConn_replyBeforeExchangeWaits/udp_answered_twice (1.50s)
+    --- FAIL: Test_dnsConn_replyBeforeExchangeWaits/tcp_answered_twice (1.50s)
+=== RUN   Test_dnsConn_udpFastReply
+    conn_traditional_test.go:483: queries 1024, datagrams at the server 1028, slowest exchange 1.001272554s
+    conn_traditional_test.go:485: 1024 queries reached the server as 1028 datagrams: 4 were resent because their first reply was thrown away
+--- FAIL: Test_dnsConn_udpFastReply (3.02s)
+=== RUN   Test_dnsConn_udpUnclaimedReplies
+--- PASS: Test_dnsConn_udpUnclaimedReplies (1.08s)
+FAIL

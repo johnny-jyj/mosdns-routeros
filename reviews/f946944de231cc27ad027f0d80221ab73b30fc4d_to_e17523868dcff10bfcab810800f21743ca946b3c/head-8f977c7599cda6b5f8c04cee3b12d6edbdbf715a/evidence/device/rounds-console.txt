@@ -1,0 +1,791 @@
+== d01-before-race: pid 66406, mosdns-before-race, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 610.1 ms  max 781.6 ms
+  [1 burst_dns] AAAA median 7.5 ms  max 113.0 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 74296 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d01-before-race: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d02-before-race: pid 66589, mosdns-before-race, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 522.8 ms  max 733.1 ms
+  [1 burst_dns] AAAA median 3.8 ms  max 7.9 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 74308 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d02-before-race: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d03-after-race: pid 66743, mosdns-after-race, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 568.2 ms  max 760.6 ms
+  [1 burst_dns] AAAA median 4.6 ms  max 5.9 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 75236 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d03-after-race: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d04-after-race: pid 66896, mosdns-after-race, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 595.9 ms  max 742.6 ms
+  [1 burst_dns] AAAA median 2.9 ms  max 4.0 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 73548 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d04-after-race: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d05-before-race: pid 67048, mosdns-before-race, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 587.3 ms  max 723.1 ms
+  [1 burst_dns] AAAA median 4.4 ms  max 5.0 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 73428 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d05-before-race: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d06-after-race: pid 67204, mosdns-after-race, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 596.5 ms  max 749.7 ms
+  [1 burst_dns] AAAA median 4.1 ms  max 5.5 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 73320 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d06-after-race: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d07-after-race: pid 67356, mosdns-after-race, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 543.1 ms  max 749.1 ms
+  [1 burst_dns] AAAA median 4.0 ms  max 4.8 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 73264 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d07-after-race: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d08-before-race: pid 67513, mosdns-before-race, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 604.7 ms  max 739.3 ms
+  [1 burst_dns] AAAA median 3.6 ms  max 6.4 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 74652 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d08-before-race: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d09-after-race: pid 67665, mosdns-after-race, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 599.2 ms  max 739.5 ms
+  [1 burst_dns] AAAA median 5.8 ms  max 8.9 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 74496 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d09-after-race: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d10-after-race: pid 67819, mosdns-after-race, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 619.0 ms  max 760.5 ms
+  [1 burst_dns] AAAA median 5.4 ms  max 7.4 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 73376 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d10-after-race: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d11-before-race: pid 67974, mosdns-before-race, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 615.8 ms  max 780.2 ms
+  [1 burst_dns] AAAA median 4.9 ms  max 6.0 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 74076 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d11-before-race: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d12-after-race: pid 68128, mosdns-after-race, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 566.3 ms  max 728.1 ms
+  [1 burst_dns] AAAA median 5.3 ms  max 6.0 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 74820 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d12-after-race: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d13-after-race: pid 68283, mosdns-after-race, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 619.4 ms  max 777.0 ms
+  [1 burst_dns] AAAA median 3.3 ms  max 4.2 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 72616 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d13-after-race: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d14-before-race: pid 68434, mosdns-before-race, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 594.7 ms  max 779.8 ms
+  [1 burst_dns] AAAA median 4.5 ms  max 6.9 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 73776 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d14-before-race: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d15-after-race: pid 68587, mosdns-after-race, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 623.2 ms  max 781.6 ms
+  [1 burst_dns] AAAA median 3.8 ms  max 4.8 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 73592 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d15-after-race: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d16-after-race: pid 68743, mosdns-after-race, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 541.3 ms  max 716.0 ms
+  [1 burst_dns] AAAA median 4.6 ms  max 5.5 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 73544 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d16-after-race: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d17-before-race: pid 68894, mosdns-before-race, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 597.5 ms  max 742.5 ms
+  [1 burst_dns] AAAA median 5.0 ms  max 6.2 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 74024 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d17-before-race: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d18-after-race: pid 69051, mosdns-after-race, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 617.8 ms  max 764.8 ms
+  [1 burst_dns] AAAA median 3.1 ms  max 6.9 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 73516 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d18-after-race: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d19-after-race: pid 69203, mosdns-after-race, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 574.6 ms  max 731.5 ms
+  [1 burst_dns] AAAA median 4.0 ms  max 4.5 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 72048 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d19-after-race: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d20-before-race: pid 69360, mosdns-before-race, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 604.7 ms  max 759.0 ms
+  [1 burst_dns] AAAA median 4.4 ms  max 5.1 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 74160 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d20-before-race: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d21-after-race: pid 69511, mosdns-after-race, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 534.0 ms  max 746.9 ms
+  [1 burst_dns] AAAA median 4.5 ms  max 7.4 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 73532 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d21-after-race: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d22-after-race: pid 69664, mosdns-after-race, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 584.4 ms  max 747.3 ms
+  [1 burst_dns] AAAA median 4.1 ms  max 6.0 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 74304 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d22-after-race: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d23-before-race: pid 69820, mosdns-before-race, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 572.6 ms  max 740.2 ms
+  [1 burst_dns] AAAA median 5.0 ms  max 6.2 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 74204 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d23-before-race: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d24-after-race: pid 69973, mosdns-after-race, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 596.3 ms  max 763.1 ms
+  [1 burst_dns] AAAA median 2.6 ms  max 3.9 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 71480 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d24-after-race: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d25-after-race: pid 70128, mosdns-after-race, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 570.2 ms  max 754.2 ms
+  [1 burst_dns] AAAA median 4.0 ms  max 4.9 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 73060 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d25-after-race: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d26-before-race-1cpu: pid 70420, pinned-before-race.sh, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 620.1 ms  max 754.6 ms
+  [1 burst_dns] AAAA median 11.0 ms  max 12.0 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 66064 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d26-before-race-1cpu: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d27-before-race-1cpu: pid 70558, pinned-before-race.sh, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 629.8 ms  max 760.2 ms
+  [1 burst_dns] AAAA median 12.6 ms  max 13.4 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 67708 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d27-before-race-1cpu: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d28-before-race-1cpu: pid 70701, pinned-before-race.sh, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 602.7 ms  max 756.7 ms
+  [1 burst_dns] AAAA median 11.6 ms  max 13.2 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 66112 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d28-before-race-1cpu: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d29-before-race-gogc1: pid 70887, gogc1-before-race.sh, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 573.7 ms  max 761.9 ms
+  [1 burst_dns] AAAA median 7.3 ms  max 10.9 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 71400 kB
+  log: queries 75, rcode!=0 1, reference errors 0, DATA RACE 0, panics 0
+      1     rcode 1 qtype 1 bsupport.huawei.com.
+  RESULT d29-before-race-gogc1: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d30-before-race-gogc1: pid 71040, gogc1-before-race.sh, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 558.0 ms  max 761.3 ms
+  [1 burst_dns] AAAA median 6.8 ms  max 8.2 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 70452 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d30-before-race-gogc1: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d31-before-race-gogc1: pid 71194, gogc1-before-race.sh, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 616.1 ms  max 782.1 ms
+  [1 burst_dns] AAAA median 6.7 ms  max 7.7 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 71336 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d31-before-race-gogc1: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d32-before-race-gogc1: pid 71348, gogc1-before-race.sh, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 545.3 ms  max 737.8 ms
+  [1 burst_dns] AAAA median 6.9 ms  max 8.5 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 70136 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d32-before-race-gogc1: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d33-before-instr: pid 74840, instr-before.sh, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 1455.6 ms  max 1618.0 ms
+  [1 burst_dns] AAAA median 506.5 ms  max 580.8 ms
+  [1 burst_dns] AAAA passed (non-empty) 6 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 26876 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d33-before-instr: A answered after >=0.9s: 46   AAAA that waited >=450ms (first burst): 23   AAAA passed with records (first burst): 6
+    slow A: consumer.huawei.com. uqid 27 1.022661354s
+    slow A: consumer-img.huawei.com. uqid 7 1.023904371s
+    slow A: bsupport.huawei.com. uqid 43 1.022447947s
+    slow A: bsupport.huawei.com. uqid 34 1.022861825s
+    slow A: consumer-img.huawei.com. uqid 17 1.023575148s
+    slow A: consumer.huawei.com. uqid 37 1.022564604s
+    slow A: consumer-res.huawei.com. uqid 6 1.023928909s
+    slow A: consumer-res.huawei.com. uqid 5 1.024035386s
+    slow A: celia.consumer.huawei.com. uqid 41 1.168719117s
+    slow A: celia.consumer.huawei.com. uqid 21 1.169738138s
+    slow A: r.huaweistatic.com. uqid 29 1.169582884s
+    slow A: r.huaweistatic.com. uqid 49 1.168533966s
+    slow A: metrics-dra.dt.hicloud.com. uqid 24 1.235135104s
+    slow A: metrics-dra.dt.hicloud.com. uqid 10 1.235640081s
+    slow A: metrics-dra.dt.dbankcloud.com. uqid 48 1.233994267s
+    slow A: metrics-dra.dt.dbankcloud.com. uqid 12 1.235602207s
+    slow A: metrics5.data.hicloud.com. uqid 25 1.402127502s
+    slow A: id1.cloud.huawei.com. uqid 46 1.401101978s
+    slow A: id1.cloud.huawei.com. uqid 23 1.402182699s
+    slow A: metrics5.data.hicloud.com. uqid 42 1.401228617s
+    slow A: metrics2.data.hicloud.com. uqid 47 1.454835083s
+    slow A: cloud.huawei.com. uqid 3 1.456686129s
+    slow A: metrics2.data.hicloud.com. uqid 13 1.456403968s
+    slow A: e.huawei.com. uqid 28 1.455962706s
+    slow A: cloud.huawei.com. uqid 22 1.456063292s
+    slow A: e.huawei.com. uqid 45 1.454931692s
+    slow A: consumer-tkb.huawei.com. uqid 40 1.455110993s
+    slow A: consumer-tkb.huawei.com. uqid 44 1.455008362s
+    slow A: sgw-cn.c.huawei.com. uqid 15 1.523363023s
+    slow A: www.huaweicloud.com. uqid 19 1.523254911s
+    slow A: sgw-cn.c.huawei.com. uqid 39 1.522359463s
+    slow A: appgallery.huawei.com. uqid 2 1.523896995s
+    slow A: www.huaweicloud.com. uqid 36 1.522328833s
+    slow A: appgallery.huawei.com. uqid 4 1.523882898s
+    slow A: career.huawei.com. uqid 1 1.549112349s
+    slow A: career.huawei.com. uqid 38 1.547598994s
+    slow A: www.vmall.com. uqid 31 1.548306535s
+    slow A: m.vmall.com. uqid 20 1.54854996s
+    slow A: www.vmall.com. uqid 32 1.547857588s
+    slow A: m.vmall.com. uqid 8 1.548950423s
+    slow A: developer.huawei.com. uqid 9 1.579783274s
+    slow A: www.huawei.com. uqid 30 1.579280883s
+    slow A: www.huawei.com. uqid 33 1.578806025s
+    slow A: developer.huawei.com. uqid 11 1.57980679s
+    slow A: metrics-drcn.dt.hicloud.com. uqid 26 1.617192943s
+    slow A: metrics-drcn.dt.hicloud.com. uqid 50 1.616076723s
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d34-after-instr: pid 74989, instr-after.sh, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 603.0 ms  max 750.8 ms
+  [1 burst_dns] AAAA median 21.2 ms  max 22.3 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 26324 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d34-after-instr: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d35-before-instr: pid 75136, instr-before.sh, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 1529.2 ms  max 1743.5 ms
+  [1 burst_dns] AAAA median 503.2 ms  max 507.0 ms
+  [1 burst_dns] AAAA passed (non-empty) 6 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 27068 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d35-before-instr: A answered after >=0.9s: 50   AAAA that waited >=450ms (first burst): 25   AAAA passed with records (first burst): 6
+    slow A: metrics-dra.dt.dbankcloud.com. uqid 30 1.163571501s
+    slow A: r.huaweistatic.com. uqid 34 1.163548095s
+    slow A: r.huaweistatic.com. uqid 45 1.163046428s
+    slow A: metrics-dra.dt.hicloud.com. uqid 49 1.162918499s
+    slow A: metrics-dra.dt.hicloud.com. uqid 12 1.163973625s
+    slow A: metrics-dra.dt.dbankcloud.com. uqid 18 1.163869141s
+    slow A: celia.consumer.huawei.com. uqid 6 1.237791733s
+    slow A: celia.consumer.huawei.com. uqid 38 1.23709266s
+    slow A: e.huawei.com. uqid 29 1.237386833s
+    slow A: e.huawei.com. uqid 28 1.237482359s
+    slow A: metrics5.data.hicloud.com. uqid 16 1.312247705s
+    slow A: metrics5.data.hicloud.com. uqid 48 1.311331178s
+    slow A: id1.cloud.huawei.com. uqid 11 1.367039106s
+    slow A: id1.cloud.huawei.com. uqid 13 1.367050078s
+    slow A: metrics2.data.hicloud.com. uqid 31 1.475081543s
+    slow A: consumer-tkb.huawei.com. uqid 39 1.474829914s
+    slow A: consumer-tkb.huawei.com. uqid 4 1.475865461s
+    slow A: appgallery.huawei.com. uqid 25 1.475284169s
+    slow A: appgallery.huawei.com. uqid 3 1.475843969s
+    slow A: metrics2.data.hicloud.com. uqid 9 1.475568613s
+    slow A: www.vmall.com. uqid 19 1.528299689s
+    slow A: career.huawei.com. uqid 24 1.528288456s
+    slow A: www.vmall.com. uqid 50 1.527419282s
+    slow A: www.huaweicloud.com. uqid 15 1.528455252s
+    slow A: career.huawei.com. uqid 36 1.528045783s
+    slow A: www.huaweicloud.com. uqid 44 1.527640163s
+    slow A: m.vmall.com. uqid 14 1.578966162s
+    slow A: sgw-cn.c.huawei.com. uqid 21 1.578823093s
+    slow A: sgw-cn.c.huawei.com. uqid 20 1.578852289s
+    slow A: m.vmall.com. uqid 41 1.578268282s
+    slow A: cloud.huawei.com. uqid 37 1.592389506s
+    slow A: cloud.huawei.com. uqid 43 1.592166121s
+    slow A: qingyun.huawei.com. uqid 33 1.68924126s
+    slow A: consumer.huawei.com. uqid 47 1.688757106s
+    slow A: consumer.huawei.com. uqid 17 1.689671778s
+    slow A: bsupport.huawei.com. uqid 8 1.689890806s
+    slow A: bsupport.huawei.com. uqid 2 1.690154269s
+    slow A: consumer-res.huawei.com. uqid 26 1.689430979s
+    slow A: consumer-res.huawei.com. uqid 7 1.689844014s
+    slow A: qingyun.huawei.com. uqid 32 1.689266178s
+    slow A: consumer-img.huawei.com. uqid 27 1.689545993s
+    slow A: consumer-img.huawei.com. uqid 22 1.689606842s
+    slow A: www.huawei.com. uqid 35 1.704717183s
+    slow A: developer.huawei.com. uqid 40 1.704508647s
+    slow A: developer.huawei.com. uqid 10 1.705245041s
+    slow A: www.huawei.com. uqid 42 1.704373223s
+    slow A: carrier.huawei.com. uqid 5 1.732747565s
+    slow A: carrier.huawei.com. uqid 1 1.732932064s
+    slow A: metrics-drcn.dt.hicloud.com. uqid 46 1.742521356s
+    slow A: metrics-drcn.dt.hicloud.com. uqid 23 1.743276146s
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d36-after-instr: pid 75286, instr-after.sh, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 608.3 ms  max 820.9 ms
+  [1 burst_dns] AAAA median 21.6 ms  max 22.5 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 27148 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d36-after-instr: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d37-before-instr: pid 75434, instr-before.sh, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 1639.5 ms  max 1774.3 ms
+  [1 burst_dns] AAAA median 503.0 ms  max 506.6 ms
+  [1 burst_dns] AAAA passed (non-empty) 6 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 26996 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d37-before-instr: A answered after >=0.9s: 50   AAAA that waited >=450ms (first burst): 25   AAAA passed with records (first burst): 6
+    slow A: metrics5.data.hicloud.com. uqid 34 1.16591001s
+    slow A: metrics-dra.dt.hicloud.com. uqid 33 1.165998973s
+    slow A: metrics5.data.hicloud.com. uqid 30 1.166074479s
+    slow A: metrics-dra.dt.dbankcloud.com. uqid 28 1.166394883s
+    slow A: metrics-dra.dt.dbankcloud.com. uqid 11 1.166901578s
+    slow A: metrics-dra.dt.hicloud.com. uqid 41 1.165517145s
+    slow A: r.huaweistatic.com. uqid 14 1.32059638s
+    slow A: r.huaweistatic.com. uqid 12 1.320643752s
+    slow A: celia.consumer.huawei.com. uqid 15 1.396899648s
+    slow A: consumer-tkb.huawei.com. uqid 48 1.395485116s
+    slow A: consumer-tkb.huawei.com. uqid 6 1.397107663s
+    slow A: celia.consumer.huawei.com. uqid 27 1.396661053s
+    slow A: id1.cloud.huawei.com. uqid 10 1.459180636s
+    slow A: id1.cloud.huawei.com. uqid 37 1.45783119s
+    slow A: e.huawei.com. uqid 7 1.581771077s
+    slow A: www.vmall.com. uqid 19 1.581574124s
+    slow A: www.vmall.com. uqid 42 1.580351576s
+    slow A: metrics2.data.hicloud.com. uqid 50 1.580276901s
+    slow A: metrics2.data.hicloud.com. uqid 20 1.581615635s
+    slow A: e.huawei.com. uqid 46 1.580256191s
+    slow A: career.huawei.com. uqid 21 1.638880537s
+    slow A: appgallery.huawei.com. uqid 4 1.639418614s
+    slow A: m.vmall.com. uqid 16 1.639069685s
+    slow A: career.huawei.com. uqid 26 1.638816222s
+    slow A: sgw-cn.c.huawei.com. uqid 36 1.637995025s
+    slow A: m.vmall.com. uqid 35 1.638101783s
+    slow A: appgallery.huawei.com. uqid 1 1.639578375s
+    slow A: sgw-cn.c.huawei.com. uqid 18 1.638965933s
+    slow A: www.huaweicloud.com. uqid 49 1.684782125s
+    slow A: www.huaweicloud.com. uqid 45 1.684897089s
+    slow A: cloud.huawei.com. uqid 22 1.686103867s
+    slow A: cloud.huawei.com. uqid 44 1.68494905s
+    slow A: carrier.huawei.com. uqid 2 1.739970111s
+    slow A: carrier.huawei.com. uqid 8 1.73969683s
+    slow A: developer.huawei.com. uqid 25 1.74013954s
+    slow A: developer.huawei.com. uqid 29 1.739618657s
+    slow A: www.huawei.com. uqid 38 1.739115939s
+    slow A: www.huawei.com. uqid 17 1.740476155s
+    slow A: consumer.huawei.com. uqid 23 1.756255962s
+    slow A: qingyun.huawei.com. uqid 31 1.755640194s
+    slow A: consumer-res.huawei.com. uqid 5 1.756824658s
+    slow A: qingyun.huawei.com. uqid 39 1.755223884s
+    slow A: consumer-img.huawei.com. uqid 47 1.755048032s
+    slow A: consumer.huawei.com. uqid 9 1.756590162s
+    slow A: consumer-img.huawei.com. uqid 43 1.755137636s
+    slow A: bsupport.huawei.com. uqid 40 1.755238142s
+    slow A: consumer-res.huawei.com. uqid 3 1.756967556s
+    slow A: bsupport.huawei.com. uqid 24 1.75641457s
+    slow A: metrics-drcn.dt.hicloud.com. uqid 32 1.773552497s
+    slow A: metrics-drcn.dt.hicloud.com. uqid 13 1.774549667s
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d38-after-instr: pid 75592, instr-after.sh, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 599.0 ms  max 772.5 ms
+  [1 burst_dns] AAAA median 21.4 ms  max 22.9 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 26664 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d38-after-instr: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d39-after: pid 75783, mosdns-after, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 649.6 ms  max 767.3 ms
+  [1 burst_dns] AAAA median 2.4 ms  max 4.9 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  [2 burst_dns] A    median 0.8 ms  max 2.2 ms
+  [2 burst_dns] AAAA median 0.9 ms  max 2.1 ms
+  [2 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [2 burst_dns] hosts with A whose AAAA was not faster than the A: 10 of 25
+  exit: 1 clean shutdown line(s), rss before exit 27620 kB
+  log: queries 100, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d39-after: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d40-before: pid 75990, mosdns-before, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 584.4 ms  max 772.9 ms
+  [1 burst_dns] AAAA median 2.6 ms  max 5.6 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  [2 burst_dns] A    median 1.1 ms  max 2.1 ms
+  [2 burst_dns] AAAA median 0.9 ms  max 2.1 ms
+  [2 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [2 burst_dns] hosts with A whose AAAA was not faster than the A: 10 of 25
+  exit: 1 clean shutdown line(s), rss before exit 27632 kB
+  log: queries 100, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d40-before: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d41-after: pid 76192, mosdns-after, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 635.4 ms  max 782.4 ms
+  [1 burst_dns] AAAA median 2.1 ms  max 6.2 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 27144 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d41-after: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d42-before: pid 76342, mosdns-before, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 595.9 ms  max 774.0 ms
+  [1 burst_dns] AAAA median 1.9 ms  max 2.9 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 26988 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d42-before: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d43-after: pid 76488, mosdns-after, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 607.9 ms  max 773.6 ms
+  [1 burst_dns] AAAA median 2.3 ms  max 2.9 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 27304 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d43-after: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d44-before: pid 76639, mosdns-before, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 577.7 ms  max 786.0 ms
+  [1 burst_dns] AAAA median 1.6 ms  max 4.9 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 26908 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d44-before: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d45-after: pid 76789, mosdns-after, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 623.8 ms  max 738.7 ms
+  [1 burst_dns] AAAA median 1.7 ms  max 4.9 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 27044 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d45-after: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d46-after: pid 76938, mosdns-after, testjyj_prefer_probe.yaml
+  [1 burst_dns] A    median 629.4 ms  max 757.4 ms
+  [1 burst_dns] AAAA median 2.0 ms  max 3.1 ms
+  [1 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [1 burst_dns] hosts with A whose AAAA was not faster than the A: 0 of 25
+  exit: 1 clean shutdown line(s), rss before exit 27440 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d46-after: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d47-after-tls: pid 77126, mosdns-after, testjyj_prefer_probe.yaml
+  [1 goroutines] goroutine profile: total 16
+  [2 burst_hosts] burst wall 1511 ms
+  [2 burst_hosts] dns max 719  dns median 553  conn max 284  errors 0
+  [2 burst_hosts] total retransmissions 0
+  [3 checks] A    consumer.huawei.com           udp: NOERROR 4
+  [3 checks] AAAA consumer.huawei.com           udp: NOERROR 0
+  [3 checks] A    consumer.huawei.com           tcp: NOERROR 4
+  [3 checks] AAAA consumer.huawei.com           tcp: NOERROR 0
+  [3 checks] MX   huawei.com                    udp: NOERROR 4
+  [3 checks] AAAA no-such-name-zz91.huawei.com  udp: NXDOMAIN 0
+  [3 checks] A    no-such-name-zz91.huawei.com  udp: NXDOMAIN 0
+  [3 checks] AAAA ipv6.test-ipv6.com (AAAA only)  udp: NOERROR 1
+  [3 checks] A    ipv6.test-ipv6.com (AAAA only)  udp: NOERROR 0
+  [3 checks] AAAA ipv6.test-ipv6.com again        udp: NOERROR 1
+  [3 checks] AAAA v6.ipv6-test.com (AAAA only)  udp: NOERROR 1
+  [3 checks] A    v6.ipv6-test.com (AAAA only)  udp: NOERROR 0
+  [3 checks] AAAA v6.ipv6-test.com again        udp: NOERROR 1
+  [3 checks] AAAA ipv4.test-ipv6.com (has A)  udp: NOERROR 0
+  [3 checks] A    ipv4.test-ipv6.com (has A)  udp: NOERROR 1
+  [3 checks] AAAA ds.test-ipv6.com (has A)  udp: NOERROR 0
+  [3 checks] A    ds.test-ipv6.com (has A)  udp: NOERROR 1
+  [4 burst_dns] A    median 0.9 ms  max 2.1 ms
+  [4 burst_dns] AAAA median 0.6 ms  max 2.4 ms
+  [4 burst_dns] AAAA passed (non-empty) 0 of 25   errors 0
+  [4 burst_dns] hosts with A whose AAAA was not faster than the A: 8 of 25
+  [5 goroutines] goroutine profile: total 18
+  exit: 1 clean shutdown line(s), rss before exit 26524 kB
+  log: queries 122, rcode!=0 3, reference errors 0, DATA RACE 0, panics 0
+      2     rcode 3 qtype 1 no-such-name-zz91.huawei.com.
+      1     rcode 3 qtype 28 no-such-name-zz91.huawei.com.
+  RESULT d47-after-tls: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d48-before-tls: pid 77482, mosdns-before, testjyj_prefer_probe.yaml
+  [1 burst_hosts] burst wall 1460 ms
+  [1 burst_hosts] dns max 766  dns median 588  conn max 259  errors 0
+  [1 burst_hosts] total retransmissions 0
+  exit: 1 clean shutdown line(s), rss before exit 25312 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d48-before-tls: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d49-after-tls: pid 77647, mosdns-after, testjyj_prefer_probe.yaml
+  [1 burst_hosts] burst wall 8810 ms
+  [1 burst_hosts]    759     34      0      0 None  4    - metrics-drcn.dt.hicloud.com ERR TimeoutError
+  [1 burst_hosts] dns max 759  dns median 585  conn max 264  errors 1
+  [1 burst_hosts] total retransmissions 0
+  exit: 1 clean shutdown line(s), rss before exit 25616 kB
+  log: queries 75, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d49-after-tls: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d50-after-race-tls: pid 77829, mosdns-after-race, testjyj_prefer_probe.yaml
+  [1 burst_hosts] burst wall 1442 ms
+  [1 burst_hosts] dns max 788  dns median 602  conn max 259  errors 0
+  [1 burst_hosts] total retransmissions 0
+  [2 checks] A    consumer.huawei.com           udp: NOERROR 4
+  [2 checks] AAAA consumer.huawei.com           udp: NOERROR 0
+  [2 checks] A    consumer.huawei.com           tcp: NOERROR 4
+  [2 checks] AAAA consumer.huawei.com           tcp: NOERROR 0
+  [2 checks] MX   huawei.com                    udp: NOERROR 4
+  [2 checks] AAAA no-such-name-zz91.huawei.com  udp: NXDOMAIN 0
+  [2 checks] A    no-such-name-zz91.huawei.com  udp: NXDOMAIN 0
+  [2 checks] AAAA ipv6.test-ipv6.com (AAAA only)  udp: NOERROR 1
+  [2 checks] A    ipv6.test-ipv6.com (AAAA only)  udp: NOERROR 0
+  [2 checks] AAAA ipv6.test-ipv6.com again        udp: NOERROR 1
+  [2 checks] AAAA v6.ipv6-test.com (AAAA only)  udp: NOERROR 1
+  [2 checks] A    v6.ipv6-test.com (AAAA only)  udp: NOERROR 0
+  [2 checks] AAAA v6.ipv6-test.com again        udp: NOERROR 1
+  [2 checks] AAAA ipv4.test-ipv6.com (has A)  udp: NOERROR 0
+  [2 checks] A    ipv4.test-ipv6.com (has A)  udp: NOERROR 1
+  [2 checks] AAAA ds.test-ipv6.com (has A)  udp: NOERROR 0
+  [2 checks] A    ds.test-ipv6.com (has A)  udp: NOERROR 1
+  [3 goroutines] goroutine profile: total 18
+  exit: 1 clean shutdown line(s), rss before exit 71000 kB
+  log: queries 97, rcode!=0 3, reference errors 0, DATA RACE 0, panics 0
+      2     rcode 3 qtype 1 no-such-name-zz91.huawei.com.
+      1     rcode 3 qtype 28 no-such-name-zz91.huawei.com.
+  RESULT d50-after-race-tls: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d51-before-tls: pid 78349, mosdns-before, testjyj_prefer_probe.yaml
+  [1 burst_hosts] burst wall 1447 ms
+  [1 burst_hosts] dns max 761  dns median 568  conn max 260  errors 0
+  [1 burst_hosts] total retransmissions 0
+  [2 burst_hosts] burst wall 1036 ms
+  [2 burst_hosts] dns max 1  dns median 0  conn max 254  errors 0
+  [2 burst_hosts] total retransmissions 0
+  [3 burst_hosts] burst wall 1060 ms
+  [3 burst_hosts] dns max 3  dns median 0  conn max 261  errors 0
+  [3 burst_hosts] total retransmissions 0
+  exit: 1 clean shutdown line(s), rss before exit 25308 kB
+  log: queries 125, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d51-before-tls: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d52-after-tls: pid 78683, mosdns-after, testjyj_prefer_probe.yaml
+  [1 burst_hosts] burst wall 1442 ms
+  [1 burst_hosts] dns max 770  dns median 580  conn max 263  errors 0
+  [1 burst_hosts] total retransmissions 0
+  [2 burst_hosts] burst wall 1052 ms
+  [2 burst_hosts] dns max 2  dns median 0  conn max 259  errors 0
+  [2 burst_hosts] total retransmissions 0
+  [3 burst_hosts] burst wall 1066 ms
+  [3 burst_hosts] dns max 1  dns median 0  conn max 262  errors 0
+  [3 burst_hosts] total retransmissions 0
+  exit: 1 clean shutdown line(s), rss before exit 25396 kB
+  log: queries 125, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d52-after-tls: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d53-before-tls: pid 79012, mosdns-before, testjyj_prefer_probe.yaml
+  [1 burst_hosts] burst wall 1420 ms
+  [1 burst_hosts] dns max 763  dns median 543  conn max 256  errors 0
+  [1 burst_hosts] total retransmissions 0
+  [2 burst_hosts] burst wall 1087 ms
+  [2 burst_hosts] dns max 1  dns median 0  conn max 266  errors 0
+  [2 burst_hosts] total retransmissions 0
+  [3 burst_hosts] burst wall 1068 ms
+  [3 burst_hosts] dns max 2  dns median 1  conn max 263  errors 0
+  [3 burst_hosts] total retransmissions 0
+  exit: 1 clean shutdown line(s), rss before exit 25332 kB
+  log: queries 125, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d53-before-tls: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d54-after-tls: pid 79342, mosdns-after, testjyj_prefer_probe.yaml
+  [1 burst_hosts] burst wall 8816 ms
+  [1 burst_hosts]    763     36      0      0 None  4    - metrics-drcn.dt.hicloud.com ERR TimeoutError
+  [1 burst_hosts] dns max 766  dns median 619  conn max 264  errors 1
+  [1 burst_hosts] total retransmissions 0
+  [2 burst_hosts] burst wall 1098 ms
+  [2 burst_hosts] dns max 1  dns median 1  conn max 269  errors 0
+  [2 burst_hosts] total retransmissions 0
+  [3 burst_hosts] burst wall 1049 ms
+  [3 burst_hosts] dns max 2  dns median 1  conn max 258  errors 0
+  [3 burst_hosts] total retransmissions 0
+  exit: 1 clean shutdown line(s), rss before exit 25336 kB
+  log: queries 125, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d54-after-tls: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d55-before-tls: pid 79684, mosdns-before, testjyj_prefer_probe.yaml
+  [1 burst_hosts] burst wall 8622 ms
+  [1 burst_hosts]    576     26      0      0 None  2    - www.vmall.com ERR TimeoutError
+  [1 burst_hosts] dns max 733  dns median 576  conn max 261  errors 1
+  [1 burst_hosts] total retransmissions 0
+  [2 burst_hosts] burst wall 1054 ms
+  [2 burst_hosts] dns max 2  dns median 1  conn max 258  errors 0
+  [2 burst_hosts] total retransmissions 0
+  [3 burst_hosts] burst wall 1066 ms
+  [3 burst_hosts] dns max 1  dns median 0  conn max 264  errors 0
+  [3 burst_hosts] total retransmissions 0
+  exit: 1 clean shutdown line(s), rss before exit 25372 kB
+  log: queries 125, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d55-before-tls: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d56-after-tls: pid 80028, mosdns-after, testjyj_prefer_probe.yaml
+  [1 burst_hosts] burst wall 1444 ms
+  [1 burst_hosts] dns max 762  dns median 593  conn max 256  errors 0
+  [1 burst_hosts] total retransmissions 0
+  [2 burst_hosts] burst wall 1033 ms
+  [2 burst_hosts] dns max 1  dns median 0  conn max 254  errors 0
+  [2 burst_hosts] total retransmissions 0
+  [3 burst_hosts] burst wall 1044 ms
+  [3 burst_hosts] dns max 2  dns median 1  conn max 257  errors 0
+  [3 burst_hosts] total retransmissions 0
+  exit: 1 clean shutdown line(s), rss before exit 24600 kB
+  log: queries 125, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d56-after-tls: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d57-before-tls: pid 80358, mosdns-before, testjyj_prefer_probe.yaml
+  [1 burst_hosts] burst wall 1439 ms
+  [1 burst_hosts]    735      6      0      0 None  4    - consumer.huawei.com ERR ConnectionResetError
+  [1 burst_hosts]    733      4      0      0 None  4    - qingyun.huawei.com ERR ConnectionResetError
+  [1 burst_hosts] dns max 763  dns median 614  conn max 258  errors 2
+  [1 burst_hosts] total retransmissions 0
+  [2 burst_hosts] burst wall 1053 ms
+  [2 burst_hosts] dns max 2  dns median 0  conn max 259  errors 0
+  [2 burst_hosts] total retransmissions 0
+  [3 burst_hosts] burst wall 1023 ms
+  [3 burst_hosts] dns max 1  dns median 1  conn max 251  errors 0
+  [3 burst_hosts] total retransmissions 0
+  exit: 1 clean shutdown line(s), rss before exit 25492 kB
+  log: queries 125, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d57-before-tls: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d58-after-tls: pid 80689, mosdns-after, testjyj_prefer_probe.yaml
+  [1 burst_hosts] burst wall 1465 ms
+  [1 burst_hosts] dns max 742  dns median 602  conn max 272  errors 0
+  [1 burst_hosts] total retransmissions 0
+  [2 burst_hosts] burst wall 1065 ms
+  [2 burst_hosts] dns max 2  dns median 1  conn max 261  errors 0
+  [2 burst_hosts] total retransmissions 0
+  [3 burst_hosts] burst wall 1049 ms
+  [3 burst_hosts] dns max 2  dns median 0  conn max 257  errors 0
+  [3 burst_hosts] total retransmissions 0
+  exit: 1 clean shutdown line(s), rss before exit 25492 kB
+  log: queries 125, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d58-after-tls: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d59-before-tls: pid 81017, mosdns-before, testjyj_prefer_probe.yaml
+  [1 burst_hosts] burst wall 1420 ms
+  [1 burst_hosts] dns max 761  dns median 600  conn max 256  errors 0
+  [1 burst_hosts] total retransmissions 0
+  [2 burst_hosts] burst wall 1055 ms
+  [2 burst_hosts] dns max 2  dns median 1  conn max 258  errors 0
+  [2 burst_hosts] total retransmissions 0
+  [3 burst_hosts] burst wall 1098 ms
+  [3 burst_hosts] dns max 2  dns median 1  conn max 269  errors 0
+  [3 burst_hosts] total retransmissions 0
+  exit: 1 clean shutdown line(s), rss before exit 25388 kB
+  log: queries 125, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d59-before-tls: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== d60-after-tls: pid 81349, mosdns-after, testjyj_prefer_probe.yaml
+  [1 burst_hosts] burst wall 1439 ms
+  [1 burst_hosts] dns max 746  dns median 582  conn max 270  errors 0
+  [1 burst_hosts] total retransmissions 0
+  [2 burst_hosts] burst wall 1087 ms
+  [2 burst_hosts] dns max 2  dns median 1  conn max 268  errors 0
+  [2 burst_hosts] total retransmissions 0
+  [3 burst_hosts] burst wall 1093 ms
+  [3 burst_hosts] dns max 3  dns median 1  conn max 269  errors 0
+  [3 burst_hosts] total retransmissions 0
+  exit: 1 clean shutdown line(s), rss before exit 25672 kB
+  log: queries 125, rcode!=0 0, reference errors 0, DATA RACE 0, panics 0
+  RESULT d60-after-tls: A answered after >=0.9s: 0   AAAA that waited >=450ms (first burst): 0   AAAA passed with records (first burst): 0
+  router: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 

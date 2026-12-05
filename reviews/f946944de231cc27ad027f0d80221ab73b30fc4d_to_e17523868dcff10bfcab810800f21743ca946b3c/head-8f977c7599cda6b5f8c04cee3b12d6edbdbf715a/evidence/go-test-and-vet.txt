@@ -1,0 +1,70 @@
+# after the fix: working tree on e175238. go version go1.27.3 linux/amd64. 2026-12-05T17:38:41Z
+dcc198c021b8031e405009d4e92009206d706b9ee81144c437f93bdc2ed8a441  pkg/upstream/transport/conn_traditional.go
+b9b91fafdaf228ade6b0c4661f49c5ee65d9af0b13e926b751b512a1b7f962e9  pkg/upstream/transport/conn_traditional_test.go
+## gofmt -l pkg/upstream/transport
+(end of list)
+## go build ./... && go vet ./...
+ok
+## go test -race -count=1 ./...
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/cache	1.212s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/concurrent_lru	1.014s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/concurrent_map	1.030s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/dnsutils	1.013s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/hosts	1.012s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/list	1.011s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/lru	1.010s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/matcher/domain	1.012s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/matcher/netlist	1.012s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/nftset_utils	1.013s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/rate_limiter	1.012s [no tests to run]
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/upstream	1.213s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/upstream/transport	1.587s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/utils	1.012s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/zone_file	1.012s
+ok  	github.com/IrineSistiana/mosdns/v5/plugin	1.017s
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/cache	1.038s
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/dual_selector	2.032s
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/ipset	1.018s
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/prefer_probe	21.459s
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros	1.621s
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/sequence	1.030s
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/matcher/string_exp	1.020s
+## go test -race -count=30 ./pkg/upstream/... 
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/upstream	6.972s
+?   	github.com/IrineSistiana/mosdns/v5/pkg/upstream/bootstrap	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/pkg/upstream/doh	[no test files]
+--- FAIL: Test_dnsConn_exchange (0.24s)
+    --- FAIL: Test_dnsConn_exchange/read_err (0.00s)
+        conn_traditional_test.go:188: 
+            	Error Trace:	/home/telgateway/test_mosdns/mosdns-routeros/pkg/upstream/transport/conn_traditional_test.go:188
+            	Error:      	Not equal: 
+            	            	expected: false
+            	            	actual  : true
+            	Test:       	Test_dnsConn_exchange/read_err
+FAIL
+FAIL	github.com/IrineSistiana/mosdns/v5/pkg/upstream/transport	17.332s
+FAIL
+## GOMAXPROCS=1 go test -race -count=10 ./pkg/upstream/transport/
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/upstream/transport	10.096s
+## taskset -c 0 go test -race -count=5 ./pkg/upstream/transport/
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/upstream/transport	5.581s
+## GOOS/GOARCH=linux/arm64 go build ./...
+ok
+## GOOS/GOARCH=linux/mipsle go build ./...
+ok
+## GOOS/GOARCH=windows/amd64 go build ./...
+go: downloading github.com/inconshreveable/mousetrap v1.1.0
+ok
+## GOOS/GOARCH=darwin/arm64 go build ./...
+ok
+## GOOS/GOARCH=freebsd/amd64 go build ./...
+ok
+
+## note on the FAIL above (Test_dnsConn_exchange/read_err, -count=30): this upstream test asserts that the connection is not closed yet
+## while its fake connection fails every read, so it fails when readLoop gets to close the connection first. It fails as often
+## without the fix, see preexisting-flaky-test.txt.
+
+## go version go1.26.0 linux/amd64: go vet and go test -race -count=3 ./pkg/upstream/... (the CI toolchain line)
+vet ok
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/upstream	1.607s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/upstream/transport	2.841s

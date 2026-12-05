@@ -1,0 +1,17 @@
+A    consumer.huawei.com           udp: NOERROR 4
+AAAA consumer.huawei.com           udp: NOERROR 0
+A    consumer.huawei.com           tcp: NOERROR 4
+AAAA consumer.huawei.com           tcp: NOERROR 0
+MX   huawei.com                    udp: NOERROR 4
+AAAA no-such-name-zz91.huawei.com  udp: NXDOMAIN 0
+A    no-such-name-zz91.huawei.com  udp: NXDOMAIN 0
+AAAA ipv6.test-ipv6.com (AAAA only)  udp: NOERROR 1
+A    ipv6.test-ipv6.com (AAAA only)  udp: NOERROR 0
+AAAA ipv6.test-ipv6.com again        udp: NOERROR 1
+AAAA v6.ipv6-test.com (AAAA only)  udp: NOERROR 1
+A    v6.ipv6-test.com (AAAA only)  udp: NOERROR 0
+AAAA v6.ipv6-test.com again        udp: NOERROR 1
+AAAA ipv4.test-ipv6.com (has A)  udp: NOERROR 0
+A    ipv4.test-ipv6.com (has A)  udp: NOERROR 1
+AAAA ds.test-ipv6.com (has A)  udp: NOERROR 0
+A    ds.test-ipv6.com (has A)  udp: NOERROR 1

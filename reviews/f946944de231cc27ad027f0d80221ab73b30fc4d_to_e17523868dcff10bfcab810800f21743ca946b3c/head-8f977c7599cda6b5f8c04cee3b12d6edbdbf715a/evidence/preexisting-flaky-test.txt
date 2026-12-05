@@ -1,0 +1,4 @@
+Test_dnsConn_exchange/read_err, before the fix, normal build: 94 failures in 10000 runs
+Test_dnsConn_exchange/read_err, before the fix, -race build: 541 failures in 10000 runs
+Test_dnsConn_exchange/read_err, after the fix, normal build: 87 failures in 10000 runs
+Test_dnsConn_exchange/read_err, after the fix, -race build: 552 failures in 10000 runs

@@ -1,0 +1,20 @@
+CAUGHT  1 the notify channel of a query has no buffer (the defect itself)
+        Test_dnsConn_queue, Test_dnsConn_replyBeforeExchangeWaits, Test_dnsConn_udpFastReply
+CAUGHT  2 a query that gives up stays in the queue
+        Test_dnsConn_udpUnclaimedReplies
+CAUGHT  3 a query takes a second reply
+        Test_dnsConn_queue
+CAUGHT  4 a reply to a query that is not in the queue is taken
+        Test_dnsConn_queue, Test_dnsConn_udpUnclaimedReplies
+CAUGHT  5 removing a query leaves it in the queue
+        Test_dnsConn_queue, Test_dnsConn_replyBeforeExchangeWaits, Test_dnsConn_udpUnclaimedReplies
+CAUGHT  6 removing a query does not return its reply
+        Test_dnsConn_exchange, (panic: runtime error: invalid memory address or nil pointer dereference [recovered, rep)
+CAUGHT  7 readLoop stores the reply and does not notify
+        Test_dnsConn_exchange, Test_dnsConn_replyBeforeExchangeWaits, Test_dnsConn_udpFastReply, (test binary timed out)
+CAUGHT  8 readLoop releases a reply it has handed to a query
+        Test_dnsConn_replyBeforeExchangeWaits, Test_dnsConn_udpFastReply, Test_dnsConn_udpUnclaimedReplies, (race detector)
+CAUGHT  9 the reply is stored in a copy of the queue entry only
+        Test_dnsConn_exchange, (panic: runtime error: invalid memory address or nil pointer dereference [recovered, rep)
+9 of 9 caught; file restored
+dcc198c021b8031e405009d4e92009206d706b9ee81144c437f93bdc2ed8a441  pkg/upstream/transport/conn_traditional.go

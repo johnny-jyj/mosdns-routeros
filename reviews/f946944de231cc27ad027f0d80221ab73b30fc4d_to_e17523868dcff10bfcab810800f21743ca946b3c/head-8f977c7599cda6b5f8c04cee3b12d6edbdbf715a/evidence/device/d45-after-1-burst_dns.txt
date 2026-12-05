@@ -1,0 +1,32 @@
+burst start 17:33:33 hosts 25 server 127.0.0.1:5353
+burst wall 740 ms
+   A ms A n  AAAA ms AAAA n rcode  host
+  738.7   4      1.8      0     0  metrics-drcn.dt.hicloud.com
+  738.0   4      2.5      0     0  developer.huawei.com
+  737.4   4      2.1      0     0  www.huawei.com
+  716.8   4      1.8      0     0  consumer-img.huawei.com
+  716.8   4      1.2      0     0  consumer.huawei.com
+  716.7   4      1.9      0     0  bsupport.huawei.com
+  716.7   4      1.4      0     0  consumer-res.huawei.com
+  716.3   4      2.3      0     0  carrier.huawei.com
+  716.0   4      1.5      0     0  qingyun.huawei.com
+  640.4   2      4.9      0     0  career.huawei.com
+  624.2   2      2.5      0     0  m.vmall.com
+  624.2   2      1.7      0     0  www.vmall.com
+  623.8   2      2.4      0     0  cloud.huawei.com
+  623.2   2      1.6      0     0  sgw-cn.c.huawei.com
+  566.4   2      1.6      0     0  www.huaweicloud.com
+  566.3   2      1.4      0     0  metrics2.data.hicloud.com
+  566.3   2      1.9      0     0  consumer-tkb.huawei.com
+  566.2   2      1.2      0     0  e.huawei.com
+  494.3   2      1.4      0     0  appgallery.huawei.com
+  380.4   1      1.7      0     0  metrics5.data.hicloud.com
+  301.7   1      1.5      0     0  r.huaweistatic.com
+  301.1   1      1.5      0     0  id1.cloud.huawei.com
+  223.2   1      1.6      0     0  celia.consumer.huawei.com
+  223.1   1      1.8      0     0  metrics-dra.dt.hicloud.com
+  222.8   1      2.3      0     0  metrics-dra.dt.dbankcloud.com
+A    median 623.8 ms  max 738.7 ms
+AAAA median 1.7 ms  max 4.9 ms
+AAAA passed (non-empty) 0 of 25   errors 0
+hosts with A whose AAAA was not faster than the A: 0 of 25

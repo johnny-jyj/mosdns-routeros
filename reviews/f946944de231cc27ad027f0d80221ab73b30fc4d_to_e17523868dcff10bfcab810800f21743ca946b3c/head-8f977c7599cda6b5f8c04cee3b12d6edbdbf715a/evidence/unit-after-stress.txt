@@ -1,0 +1,15 @@
+# after the fix. go1.27.3. 2026-12-05T17:18:11Z
+## -race, new tests x200
+PASS
+## normal, new tests x500
+PASS
+## -race, GOMAXPROCS=1, new tests x50
+PASS
+## -race, GOMAXPROCS=2, new tests x50
+PASS
+## -race, taskset -c 0 (one CPU, 16 Ps), new tests x30
+PASS
+## -race, whole transport package x20
+PASS
+## normal, whole transport package x20
+PASS

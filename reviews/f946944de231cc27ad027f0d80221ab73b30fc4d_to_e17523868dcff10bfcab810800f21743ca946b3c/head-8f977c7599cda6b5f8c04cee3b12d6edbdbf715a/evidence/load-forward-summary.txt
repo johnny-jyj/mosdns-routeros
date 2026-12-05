@@ -1,0 +1,15 @@
+# A=/tmp/udpfix/mosdns-before B=/tmp/udpfix/mosdns-after clients=32 upstream_sleep_ms=0 front_gomaxprocs=default queries_per_run=300000 2026-12-05T17:52:11Z
+  A A   runs=8 qps median=31702 (min 29018, max 36882)  p50us=45 p99us=193  cpu_ms_per_1000 median=30.55  replies>=1s total=2139  timeouts total=1  errors total=0
+  B A   runs=8 qps median=163862 (min 163258, max 164658)  p50us=160 p99us=582  cpu_ms_per_1000 median=35.22  replies>=1s total=0  timeouts total=0  errors total=0
+  A mix runs=8 qps median=31996 (min 28888, max 35144)  p50us=46 p99us=197  cpu_ms_per_1000 median=30.31  replies>=1s total=2134  timeouts total=1  errors total=0
+  B mix runs=8 qps median=157891 (min 157381, max 158757)  p50us=165 p99us=596  cpu_ms_per_1000 median=36.88  replies>=1s total=0  timeouts total=0  errors total=0
+# A=/tmp/udpfix/mosdns-before B=/tmp/udpfix/mosdns-after clients=128 upstream_sleep_ms=2 front_gomaxprocs=default queries_per_run=400000 2026-12-05T17:56:00Z
+  A A   runs=12 qps median=47756 (min 47506, max 47860)  p50us=2597 p99us=4046  cpu_ms_per_1000 median=41.74  replies>=1s total=0  timeouts total=0  errors total=0
+  B A   runs=12 qps median=47870 (min 47675, max 47946)  p50us=2603 p99us=3993  cpu_ms_per_1000 median=41.13  replies>=1s total=0  timeouts total=0  errors total=0
+  A mix runs=12 qps median=47721 (min 47522, max 47966)  p50us=2593 p99us=4050  cpu_ms_per_1000 median=42.22  replies>=1s total=0  timeouts total=0  errors total=0
+  B mix runs=12 qps median=47852 (min 47603, max 47948)  p50us=2612 p99us=3987  cpu_ms_per_1000 median=41.67  replies>=1s total=0  timeouts total=0  errors total=0
+# A=/tmp/udpfix/mosdns-before B=/tmp/udpfix/mosdns-after clients=32 upstream_sleep_ms=0 front_gomaxprocs=1 queries_per_run=300000 2026-12-05T18:03:47Z
+  A A   runs=12 qps median=76444 (min 75389, max 76843)  p50us=410 p99us=871  cpu_ms_per_1000 median=13.10  replies>=1s total=0  timeouts total=0  errors total=0
+  B A   runs=12 qps median=76578 (min 75365, max 77172)  p50us=411 p99us=863  cpu_ms_per_1000 median=13.07  replies>=1s total=0  timeouts total=0  errors total=0
+  A mix runs=12 qps median=75590 (min 74244, max 76619)  p50us=414 p99us=878  cpu_ms_per_1000 median=13.23  replies>=1s total=0  timeouts total=0  errors total=0
+  B mix runs=12 qps median=75639 (min 73977, max 76858)  p50us=416 p99us=868  cpu_ms_per_1000 median=13.23  replies>=1s total=0  timeouts total=0  errors total=0

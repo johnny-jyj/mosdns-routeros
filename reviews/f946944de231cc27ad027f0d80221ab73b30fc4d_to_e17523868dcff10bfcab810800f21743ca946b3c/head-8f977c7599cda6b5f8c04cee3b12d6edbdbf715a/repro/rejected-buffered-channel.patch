@@ -1,0 +1,64 @@
+--- a/pkg/upstream/transport/conn_traditional.go
++++ b/pkg/upstream/transport/conn_traditional.go
+@@ -103,7 +103,7 @@
+ 	if respChan == nil {
+ 		return nil, ErrTDCTooManyQueries
+ 	}
+-	defer dc.deleteQueueC(assignedQid)
++	defer dc.deleteQueueC(assignedQid, respChan)
+ 
+ 	// Reminder: Set write deadline here is not very useful to avoid dead connections.
+ 	// Typically, a write operation will time out only if its socket buffer is full.
+@@ -191,8 +191,12 @@
+ 		rid := binary.BigEndian.Uint16(*r)
+ 		resChan := dc.getQueueC(rid)
+ 		if resChan != nil {
++			// Must not block: other queries are waiting for this loop.
++			// resChan holds one reply, so this one is kept even if exchange()
++			// is not waiting on resChan yet. Only a second reply to the same
++			// query (e.g. to a resent udp query) is dropped here.
+ 			select {
+-			case resChan <- r: // resChan has buffer
++			case resChan <- r:
+ 			default:
+ 				pool.ReleaseBuf(r)
+ 			}
+@@ -244,7 +248,12 @@
+ // It returns a nil c if queue has too many queries.
+ // Caller must call deleteQueueC to release the qid in queue.
+ func (dc *TraditionalDnsConn) addQueueC() (qid uint16, c chan *[]byte) {
+-	c = make(chan *[]byte)
++	// c must be able to hold a reply. exchange() starts receiving from c only
++	// some time after it wrote the query, and readLoop() does not wait for it.
++	// If c was unbuffered, a reply that arrived in between was dropped: a udp
++	// query then got its answer from the resend one second later, a tcp query
++	// never.
++	c = make(chan *[]byte, 1)
+ 	dc.queueMu.Lock()
+ 	for i := 0; i < 100; i++ {
+ 		qid = dc.nextQid
+@@ -262,10 +271,23 @@
+ 	return 0, nil
+ }
+ 
+-func (dc *TraditionalDnsConn) deleteQueueC(qid uint16) {
++// deleteQueueC releases the qid in queue. c is the channel that addQueueC
++// returned for qid; the caller must not receive from it afterwards.
++func (dc *TraditionalDnsConn) deleteQueueC(qid uint16, c chan *[]byte) {
+ 	dc.queueMu.Lock()
+ 	delete(dc.queue, uint32(qid))
+ 	dc.queueMu.Unlock()
++
++	// A reply may be left in c: the caller gave up while it was already there,
++	// or a second reply arrived after the caller took the first.
++	// (readLoop() looks c up under queueMu but sends to it without, so it can
++	// still put a reply into c after this. That reply is not returned to the
++	// pool, the GC frees it.)
++	select {
++	case r := <-c:
++		pool.ReleaseBuf(r)
++	default:
++	}
+ }
+ 
+ func (dc *TraditionalDnsConn) ReserveNewQuery() (_ ReservedExchanger, closed bool) {

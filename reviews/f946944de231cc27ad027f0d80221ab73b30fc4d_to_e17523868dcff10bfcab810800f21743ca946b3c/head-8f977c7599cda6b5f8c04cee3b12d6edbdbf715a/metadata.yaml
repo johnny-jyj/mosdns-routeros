@@ -1,0 +1,228 @@
+schema_version: 2
+kind: incident_fix
+project: mosdns-routeros
+repository: ../../..
+investigation_notes:
+  - ../../../../notes/prefer-probe-reference-a-resend.md         # the open issue
+  - ../../../../notes/prefer-probe-reference-a-resend-reply.md   # the cause
+previous_record: ../../f946944de231cc27ad027f0d80221ab73b30fc4d_to_bf523a3516108aefd851dd5d62ff32c0775eb934/head-d6618c568059b95937fd7c605d79751fd5ecb5be
+closes: previous_record known_impact reference-a-answered-only-after-udp-resend
+
+incident:
+  title: an upstream connection drops a reply that arrives early; the udp query is answered by the resend 1s later and the AAAA reply is passed
+  severity: medium   # high for clients with IPv6
+  first_observed: 2026-11-29
+  symptom: >-
+    A reference A of prefer_probe (or prefer_ipv4) comes back after 1.00s
+    although the upstream answered at once. The AAAA reply has waited out its
+    500ms by then and reaches the client. Any query forwarded over udp can be
+    a second late the same way; a query forwarded over pipelined tcp or dot
+    can go unanswered.
+  trigger:
+    - an upstream of type udp, or tcp/tls with pipelining (TraditionalDnsConn)
+    - a reply that readLoop handles before exchange has started to receive
+    - with an upstream a few ms away that takes a stall of the goroutine between its write and its select; with an upstream on the same host the normal build hits it steadily
+  root_cause: >-
+    readLoop handed the reply over with a non-blocking send on an unbuffered
+    channel. exchange starts receiving only some instructions after it wrote
+    the query; a reply handled in between was released. The udp resend after
+    1s got the second reply through; tcp has no resend.
+  introduced_by: >-
+    upstream commit 0f784a80f1b46f61e1a30c620eb5cf22047c6922 (2023-10-27),
+    which replaced a pooled make(chan *[]byte, 1) by make(chan *[]byte);
+    still in upstream main on 2026-12-05
+  missed_because:
+    - it is upstream code, outside what this fork reviewed
+    - upstream's fake connection delays every reply by 0-20ms, so no reply is ever early
+    - without an AAAA preference it only looks like a query that is a second late now and then
+
+defect_range:
+  range_expression: f946944de231cc27ad027f0d80221ab73b30fc4d^..e17523868dcff10bfcab810800f21743ca946b3c
+  first_inclusive: f946944de231cc27ad027f0d80221ab73b30fc4d   # the whole history of this fork; the defect came with upstream
+  last_defective_head: e17523868dcff10bfcab810800f21743ca946b3c
+  focus: pkg/upstream/transport/conn_traditional.go
+
+resolution:
+  status: fixed
+  fix_commit: 8f977c7599cda6b5f8c04cee3b12d6edbdbf715a
+  implementation_diff_command: git diff e175238 8f977c7 | sha256sum
+  implementation_diff_sha256: 1d4c7cb10186cc81e48d0d8a90b5c2e4c0497996c92873a25221773a8d33907c
+  changed_paths:
+    - pkg/upstream/transport/conn_traditional.go        # upstream file, now differs from upstream
+    - pkg/upstream/transport/conn_traditional_test.go
+    - README.md
+  requires_configuration_change: false
+  regression_test: Test_dnsConn_replyBeforeExchangeWaits
+  open_issues: 0
+  adjacent_issues_not_handled: 2   # failed connections right after a cold burst; a flaky upstream test
+
+reproduction:
+  deterministic:
+    test: Test_dnsConn_replyBeforeExchangeWaits
+    before: fails for udp and tcp on the first query (context deadline exceeded)
+  loopback_sockets:
+    test: Test_dnsConn_udpFastReply
+    queries: 1024
+    resent_before: [4, 17]     # three runs: 4, 4, 17
+  whole_process_upstream_on_same_host:   # before the fix, 8 process starts x 300k queries per row
+    script: repro/load_forward.sh
+    udp_a: {queries: 2400000, took_1s_or_more: 2139, unanswered: 1, qps_median: 31702}
+    udp_mixed: {queries: 2400000, took_1s_or_more: 2134, unanswered: 1, qps_median: 31996}
+    tcp_pipeline_a: {queries: 2400000, unanswered: 1368, qps_median: 24078}
+    tcp_pipeline_mixed: {queries: 2400000, unanswered: 1417, qps_median: 23660}
+  device_forced_order:   # every udp A query sleeps 20ms between its write and its select
+    patch: repro/instrumentation-delay-after-write.patch
+    script: repro/device_round.sh
+    cold_bursts: 3
+    before:
+      a_queries_of_0_9s_or_more: "146 of 150"
+      aaaa_waiting_out_the_timeout: [23, 25]
+      aaaa_passed_with_records_per_burst: 6
+      a_median_ms: [1455.6, 1639.5]
+  device_natural:
+    before_race_build_cold_bursts: 16
+    before_race_build_occurrences: 0   # not reproduced this time; 2 of 3 in the previous record
+
+verification:
+  date: 2026-12-05
+  go_version: go1.27.3
+  source_sha256_file: evidence/source-sha256.txt   # produced on the working tree before the commit; same files as the commit
+  go_build_and_vet_all: passed
+  go_test_race_all: passed
+  new_tests: 4
+  new_tests_race_repetitions: 200
+  new_tests_normal_repetitions: 500
+  new_tests_race_gomaxprocs_1_and_2_repetitions: 50
+  new_tests_race_single_cpu_repetitions: 30
+  ci_go_version: "1.26"
+  ci_go_version_run: go1.26.0, go vet and go test -race -count=3 ./pkg/upstream/... only
+  mutations_tried: 9
+  mutations_detected: 9
+  race_build_forwarding_load_data_races: 0
+  benchmark_one_exchange_gomaxprocs_1:   # before / after, median of 10 alternating runs
+    mem_ns: [935.2, 937.4]
+    mem_parallel_ns: [931.0, 939.5]
+    udp_loopback_ns: [8500.0, 8503.5]
+    udp_loopback_parallel_ns: [8487.0, 8450.5]
+    mem_allocs: [4, 4]
+    mem_bytes: [360, 360]
+    udp_loopback_allocs: [6, 6]
+    udp_loopback_bytes: [412, 412]
+  whole_process_same_work:   # before / after
+    upstream_2ms_128_clients:   # 12 process starts x 400k queries
+      a_qps: [47756, 47870]
+      a_p50_us: [2597, 2603]
+      a_cpu_ms_per_1000: [41.74, 41.13]
+      mixed_qps: [47721, 47852]
+      mixed_cpu_ms_per_1000: [42.22, 41.67]
+    gomaxprocs_1_32_clients:    # 12 process starts x 300k queries
+      a_qps: [76444, 76578]
+      a_cpu_ms_per_1000: [13.10, 13.07]
+      mixed_qps: [75590, 75639]
+      mixed_cpu_ms_per_1000: [13.23, 13.23]
+  whole_process_upstream_on_same_host_after:   # 8 process starts x 300k queries per row
+    udp_a: {took_1s_or_more: 0, unanswered: 0, qps_median: 163862}
+    udp_mixed: {took_1s_or_more: 0, unanswered: 0, qps_median: 157891}
+    tcp_pipeline_a: {unanswered: 0, qps_median: 96283}
+    tcp_pipeline_mixed: {unanswered: 0, qps_median: 95529}
+  routeros_e2e_date: 2026-12-05
+  routeros_e2e_rounds: 60
+  routeros_e2e_forced_order_after:   # 3 cold bursts
+    a_queries_of_0_9s_or_more: "0 of 150"
+    aaaa_waiting_out_the_timeout: 0
+    aaaa_passed_with_records: 0
+    a_median_ms: [599.0, 608.3]
+    aaaa_median_ms: [21.2, 21.6]    # 20ms of it is the instrumentation
+  routeros_e2e_natural_after:
+    cold_bursts: 29
+    cold_bursts_race_build: 17
+    a_queries_of_0_9s_or_more: 0
+    aaaa_passed_with_records: 0
+  routeros_default_route_before_and_after: 0.0.0.0/0 via 192.168.5.1
+  routeros_test_comment: mosdns-tmp-analyze
+  routeros_test_routes_after_cleanup: 0
+
+rejected_alternative:
+  what: make(chan *[]byte, 1), the capacity upstream had before 0f784a8
+  patch: repro/rejected-buffered-channel.patch
+  fixes_the_defect: true
+  cost:
+    allocations_per_query: "+1 (8 bytes)"
+    benchmark_one_exchange_mem_ns: [910.2, 933.0]
+    whole_process_cpu_ms_per_1000_same_binary: [[41.36, 42.05], [41.97, 42.74]]   # capacity 0 / 1; A, mixed
+    gc_cycles_same_load: [[2169, 2151], [2305, 2321]]                              # capacity 0 / 1
+  evidence: evidence/rejected-buffered-channel/
+
+known_impact:
+  - id: upstream-file-now-differs
+    status: expected
+    summary: pkg/upstream/transport/conn_traditional.go differs from upstream; merging upstream may conflict there
+  - id: resend-after-real-packet-loss
+    status: unchanged
+    summary: a packet that is really lost still costs the 1s resend, and the AAAA reply is passed under the default timeout
+  - id: failed-connections-right-after-cold-burst
+    status: not_handled
+    summary: >-
+      connecting to the hosts as soon as their A arrives, a cold burst now
+      and then has a TLS timeout or a reset connection: 2 of 6 cold bursts
+      with the binary before the fix, 2 of 8 with the one after, 0 of 20
+      once the routes are in place. Not caused by this fix. Looks like the
+      gap between the API add returning and the route reaching the switch
+      chip; not confirmed.
+    notes: ../../../../notes/routeros-wait-hardware-window.md
+  - id: flaky-upstream-test
+    status: not_handled
+    summary: Test_dnsConn_exchange/read_err fails in about 0.9% of normal and 5.4% of -race runs, the same before and after the fix
+  - id: upstream-formerr-on-duplicate-a
+    status: not_handled
+    summary: unchanged from the previous record
+
+not_covered:
+  - a dot upstream in a whole process (unit test with tcp framing only)
+  - a natural occurrence on the device without the instrumentation
+  - load against the real upstream
+  - runs of hours
+  - the whole repository with the CI toolchain (Go 1.26)
+
+attachments:
+  repro:
+    - repro/instrumentation-delay-after-write.patch
+    - repro/rejected-buffered-channel.patch
+    - repro/device_round.sh
+    - repro/e2e_cycle.sh
+    - repro/device_summary.py
+    - repro/burst_dns.py
+    - repro/burst_hosts.py
+    - repro/waterfall.py
+    - repro/huawei_hosts.txt
+    - repro/config-excerpt.yaml
+    - repro/load_forward.sh
+    - repro/load_summary.py
+    - repro/dnsload/main.go
+    - repro/dnsload/go.mod
+    - repro/mutate.py
+    - repro/bench_median.py
+  evidence:
+    - evidence/unit-before.txt
+    - evidence/unit-before-earlier-run.txt
+    - evidence/unit-after.txt
+    - evidence/unit-after-stress.txt
+    - evidence/go-test-and-vet.txt
+    - evidence/mutation-run.txt
+    - evidence/source-sha256.txt
+    - evidence/preexisting-flaky-test.txt
+    - evidence/bench-1p-before.txt
+    - evidence/bench-1p-after.txt
+    - evidence/bench-16p-before.txt
+    - evidence/bench-16p-after.txt
+    - evidence/bench-summary.txt
+    - evidence/load-forward-fast-upstream.txt
+    - evidence/load-forward-upstream-2ms.txt
+    - evidence/load-forward-one-p.txt
+    - evidence/load-forward-summary.txt
+    - evidence/load-forward-tcp-pipeline.txt
+    - evidence/load-forward-race-build.txt
+    - evidence/rejected-buffered-channel/    # 4 files
+    - evidence/device/                       # 94 files: summary.txt, rounds-console.txt, a-query-summaries.txt, the output of every step of the 60 rounds, the query summary lines of rounds d33-d38
+
+archived_at: 2026-12-06T02:55:00+08:00

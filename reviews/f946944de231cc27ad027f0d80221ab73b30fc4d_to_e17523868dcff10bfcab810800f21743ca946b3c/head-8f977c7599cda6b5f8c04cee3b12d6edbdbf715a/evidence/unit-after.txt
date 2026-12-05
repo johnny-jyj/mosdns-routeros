@@ -1,0 +1,38 @@
+# after the fix, normal build
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits/udp
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits/tcp
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits/udp_answered_twice
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits/tcp_answered_twice
+--- PASS: Test_dnsConn_replyBeforeExchangeWaits (0.00s)
+    --- PASS: Test_dnsConn_replyBeforeExchangeWaits/udp (0.00s)
+    --- PASS: Test_dnsConn_replyBeforeExchangeWaits/tcp (0.00s)
+    --- PASS: Test_dnsConn_replyBeforeExchangeWaits/udp_answered_twice (0.00s)
+    --- PASS: Test_dnsConn_replyBeforeExchangeWaits/tcp_answered_twice (0.00s)
+=== RUN   Test_dnsConn_udpFastReply
+    conn_traditional_test.go:483: queries 1024, datagrams at the server 1024, slowest exchange 419.793µs
+--- PASS: Test_dnsConn_udpFastReply (0.01s)
+=== RUN   Test_dnsConn_udpUnclaimedReplies
+--- PASS: Test_dnsConn_udpUnclaimedReplies (0.04s)
+=== RUN   Test_dnsConn_queue
+--- PASS: Test_dnsConn_queue (0.00s)
+PASS
+# after the fix, -race build
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits/udp
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits/tcp
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits/udp_answered_twice
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits/tcp_answered_twice
+--- PASS: Test_dnsConn_replyBeforeExchangeWaits (0.02s)
+    --- PASS: Test_dnsConn_replyBeforeExchangeWaits/udp (0.00s)
+    --- PASS: Test_dnsConn_replyBeforeExchangeWaits/tcp (0.00s)
+    --- PASS: Test_dnsConn_replyBeforeExchangeWaits/udp_answered_twice (0.00s)
+    --- PASS: Test_dnsConn_replyBeforeExchangeWaits/tcp_answered_twice (0.00s)
+=== RUN   Test_dnsConn_udpFastReply
+    conn_traditional_test.go:483: queries 1024, datagrams at the server 1024, slowest exchange 725.313µs
+--- PASS: Test_dnsConn_udpFastReply (0.01s)
+=== RUN   Test_dnsConn_udpUnclaimedReplies
+--- PASS: Test_dnsConn_udpUnclaimedReplies (0.08s)
+=== RUN   Test_dnsConn_queue
+--- PASS: Test_dnsConn_queue (0.00s)
+PASS

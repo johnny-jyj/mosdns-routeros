@@ -1,0 +1,12 @@
+# one P (GOMAXPROCS=1), 10 runs each, alternating
+benchmark                                       runs   before ns/op   after ns/op    delta          B/op  allocs/op   before min..max ns/op | after min..max ns/op
+Benchmark_dnsConn_exchange/mem                 10/10          935.2         937.4    +0.2%    360 -> 360    4 -> 4     933..944 | 934..952
+Benchmark_dnsConn_exchange/mem_parallel        10/10          931.0         939.5    +0.9%    360 -> 360    4 -> 4     926..940 | 934..968
+Benchmark_dnsConn_exchange/udp                 10/10         8500.0        8503.5    +0.0%    412 -> 412    6 -> 6     8473..8683 | 8417..8611
+Benchmark_dnsConn_exchange/udp_parallel        10/10         8487.0        8450.5    -0.4%    412 -> 412    6 -> 6     8465..8716 | 8427..8480
+# 16 Ps: before 3 runs, after 10 runs. Before the fix these runs contain exchanges that took a second (the defect).
+benchmark                                       runs   before ns/op   after ns/op    delta          B/op  allocs/op   before min..max ns/op | after min..max ns/op
+Benchmark_dnsConn_exchange/mem-16               3/10       702370.0        1098.0   -99.8%    363 -> 361    4 -> 4     602247..1002235 | 1082..1120
+Benchmark_dnsConn_exchange/mem_parallel-16      3/10     10004839.0        1156.0  -100.0%   1259 -> 368    6 -> 4     10003603..10005250 | 1140..1187
+Benchmark_dnsConn_exchange/udp-16               3/10     15331236.0       11214.5   -99.9%    416 -> 414    6 -> 6     10027879..17133230 | 11140..11296
+Benchmark_dnsConn_exchange/udp_parallel-16      3/10       201912.0        4136.0   -98.0%    431 -> 419    6 -> 6     201356..10014959 | 4042..4180

@@ -1,0 +1,61 @@
+round                         A>=0.9s   of |   A med   A max AAAA med AAAA max waited passed | tls wall tls err rtx  DATA RACE/panic
+d01-before-race                     0   50 |   610.1   781.6      7.5    113.0      0      0 |        -       -   -  0
+d02-before-race                     0   50 |   522.8   733.1      3.8      7.9      0      0 |        -       -   -  0
+d03-after-race                      0   50 |   568.2   760.6      4.6      5.9      0      0 |        -       -   -  0
+d04-after-race                      0   50 |   595.9   742.6      2.9      4.0      0      0 |        -       -   -  0
+d05-before-race                     0   50 |   587.3   723.1      4.4      5.0      0      0 |        -       -   -  0
+d06-after-race                      0   50 |   596.5   749.7      4.1      5.5      0      0 |        -       -   -  0
+d07-after-race                      0   50 |   543.1   749.1      4.0      4.8      0      0 |        -       -   -  0
+d08-before-race                     0   50 |   604.7   739.3      3.6      6.4      0      0 |        -       -   -  0
+d09-after-race                      0   50 |   599.2   739.5      5.8      8.9      0      0 |        -       -   -  0
+d10-after-race                      0   50 |   619.0   760.5      5.4      7.4      0      0 |        -       -   -  0
+d11-before-race                     0   50 |   615.8   780.2      4.9      6.0      0      0 |        -       -   -  0
+d12-after-race                      0   50 |   566.3   728.1      5.3      6.0      0      0 |        -       -   -  0
+d13-after-race                      0   50 |   619.4   777.0      3.3      4.2      0      0 |        -       -   -  0
+d14-before-race                     0   50 |   594.7   779.8      4.5      6.9      0      0 |        -       -   -  0
+d15-after-race                      0   50 |   623.2   781.6      3.8      4.8      0      0 |        -       -   -  0
+d16-after-race                      0   50 |   541.3   716.0      4.6      5.5      0      0 |        -       -   -  0
+d17-before-race                     0   50 |   597.5   742.5      5.0      6.2      0      0 |        -       -   -  0
+d18-after-race                      0   50 |   617.8   764.8      3.1      6.9      0      0 |        -       -   -  0
+d19-after-race                      0   50 |   574.6   731.5      4.0      4.5      0      0 |        -       -   -  0
+d20-before-race                     0   50 |   604.7   759.0      4.4      5.1      0      0 |        -       -   -  0
+d21-after-race                      0   50 |   534.0   746.9      4.5      7.4      0      0 |        -       -   -  0
+d22-after-race                      0   50 |   584.4   747.3      4.1      6.0      0      0 |        -       -   -  0
+d23-before-race                     0   50 |   572.6   740.2      5.0      6.2      0      0 |        -       -   -  0
+d24-after-race                      0   50 |   596.3   763.1      2.6      3.9      0      0 |        -       -   -  0
+d25-after-race                      0   50 |   570.2   754.2      4.0      4.9      0      0 |        -       -   -  0
+d26-before-race-1cpu                0   50 |   620.1   754.6     11.0     12.0      0      0 |        -       -   -  0
+d27-before-race-1cpu                0   50 |   629.8   760.2     12.6     13.4      0      0 |        -       -   -  0
+d28-before-race-1cpu                0   50 |   602.7   756.7     11.6     13.2      0      0 |        -       -   -  0
+d29-before-race-gogc1               0   50 |   573.7   761.9      7.3     10.9      0      0 |        -       -   -  0
+d30-before-race-gogc1               0   50 |   558.0   761.3      6.8      8.2      0      0 |        -       -   -  0
+d31-before-race-gogc1               0   50 |   616.1   782.1      6.7      7.7      0      0 |        -       -   -  0
+d32-before-race-gogc1               0   50 |   545.3   737.8      6.9      8.5      0      0 |        -       -   -  0
+d33-before-instr                   46   50 |  1455.6  1618.0    506.5    580.8     23      6 |        -       -   -  0
+d34-after-instr                     0   50 |   603.0   750.8     21.2     22.3      0      0 |        -       -   -  0
+d35-before-instr                   50   50 |  1529.2  1743.5    503.2    507.0     25      6 |        -       -   -  0
+d36-after-instr                     0   50 |   608.3   820.9     21.6     22.5      0      0 |        -       -   -  0
+d37-before-instr                   50   50 |  1639.5  1774.3    503.0    506.6     25      6 |        -       -   -  0
+d38-after-instr                     0   50 |   599.0   772.5     21.4     22.9      0      0 |        -       -   -  0
+d39-after                           0   75 |   649.6   767.3      2.4      4.9      0      0 |        -       -   -  0
+d40-before                          0   75 |   584.4   772.9      2.6      5.6      0      0 |        -       -   -  0
+d41-after                           0   50 |   635.4   782.4      2.1      6.2      0      0 |        -       -   -  0
+d42-before                          0   50 |   595.9   774.0      1.9      2.9      0      0 |        -       -   -  0
+d43-after                           0   50 |   607.9   773.6      2.3      2.9      0      0 |        -       -   -  0
+d44-before                          0   50 |   577.7   786.0      1.6      4.9      0      0 |        -       -   -  0
+d45-after                           0   50 |   623.8   738.7      1.7      4.9      0      0 |        -       -   -  0
+d46-after                           0   50 |   629.4   757.4      2.0      3.1      0      0 |        -       -   -  0
+d47-after-tls                       0   89 |       -       -        -        -      -      - |     1511       0   0  0
+d48-before-tls                      0   50 |       -       -        -        -      -      - |     1460       0   0  0
+d49-after-tls                       0   50 |       -       -        -        -      -      - |     8810 1 metrics-drcn.dt.hicloud.com:TimeoutError   0  0
+d50-after-race-tls                  0   64 |       -       -        -        -      -      - |     1442       0   0  0
+d51-before-tls                      0  100 |       -       -        -        -      -      - |     1447       0   0  0
+d52-after-tls                       0  100 |       -       -        -        -      -      - |     1442       0   0  0
+d53-before-tls                      0  100 |       -       -        -        -      -      - |     1420       0   0  0
+d54-after-tls                       0  100 |       -       -        -        -      -      - |     8816 1 metrics-drcn.dt.hicloud.com:TimeoutError   0  0
+d55-before-tls                      0  100 |       -       -        -        -      -      - |     8622 1 www.vmall.com:TimeoutError   0  0
+d56-after-tls                       0  100 |       -       -        -        -      -      - |     1444       0   0  0
+d57-before-tls                      0  100 |       -       -        -        -      -      - |     1439 2 consumer.huawei.com:ConnectionResetError,qingyun.huawei.com:ConnectionResetError   0  0
+d58-after-tls                       0  100 |       -       -        -        -      -      - |     1465       0   0  0
+d59-before-tls                      0  100 |       -       -        -        -      -      - |     1420       0   0  0
+d60-after-tls                       0  100 |       -       -        -        -      -      - |     1439       0   0  0

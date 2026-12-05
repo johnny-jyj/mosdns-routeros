@@ -1,0 +1,53 @@
+# an earlier run of the same two regression tests on the code before the fix (the test file was not final yet): 17 of 1024 queries were resent
+# before the fix (HEAD e175238), normal build
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits/udp
+    conn_traditional_test.go:373: 
+        	Error Trace:	/home/telgateway/test_mosdns/mosdns-routeros/pkg/upstream/transport/conn_traditional_test.go:373
+        	Error:      	Received unexpected error:
+        	            	context deadline exceeded
+        	Test:       	Test_dnsConn_replyBeforeExchangeWaits/udp
+        	Messages:   	query 1: the reply was there before exchange waited for it
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits/tcp
+    conn_traditional_test.go:373: 
+        	Error Trace:	/home/telgateway/test_mosdns/mosdns-routeros/pkg/upstream/transport/conn_traditional_test.go:373
+        	Error:      	Received unexpected error:
+        	            	context deadline exceeded
+        	Test:       	Test_dnsConn_replyBeforeExchangeWaits/tcp
+        	Messages:   	query 1: the reply was there before exchange waited for it
+--- FAIL: Test_dnsConn_replyBeforeExchangeWaits (3.00s)
+    --- FAIL: Test_dnsConn_replyBeforeExchangeWaits/udp (1.50s)
+    --- FAIL: Test_dnsConn_replyBeforeExchangeWaits/tcp (1.50s)
+=== RUN   Test_dnsConn_udpFastReply
+    conn_traditional_test.go:460: queries 1024, datagrams at the server 1041, slowest exchange 2.00088552s
+    conn_traditional_test.go:462: 1024 queries reached the server as 1041 datagrams: 17 were resent because their first reply was thrown away
+--- FAIL: Test_dnsConn_udpFastReply (13.02s)
+=== RUN   Test_dnsConn_udpUnclaimedReplies
+--- PASS: Test_dnsConn_udpUnclaimedReplies (3.02s)
+FAIL
+# before the fix, -race build
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits/udp
+    conn_traditional_test.go:373: 
+        	Error Trace:	/home/telgateway/test_mosdns/mosdns-routeros/pkg/upstream/transport/conn_traditional_test.go:373
+        	Error:      	Received unexpected error:
+        	            	context deadline exceeded
+        	Test:       	Test_dnsConn_replyBeforeExchangeWaits/udp
+        	Messages:   	query 1: the reply was there before exchange waited for it
+=== RUN   Test_dnsConn_replyBeforeExchangeWaits/tcp
+    conn_traditional_test.go:373: 
+        	Error Trace:	/home/telgateway/test_mosdns/mosdns-routeros/pkg/upstream/transport/conn_traditional_test.go:373
+        	Error:      	Received unexpected error:
+        	            	context deadline exceeded
+        	Test:       	Test_dnsConn_replyBeforeExchangeWaits/tcp
+        	Messages:   	query 1: the reply was there before exchange waited for it
+--- FAIL: Test_dnsConn_replyBeforeExchangeWaits (3.00s)
+    --- FAIL: Test_dnsConn_replyBeforeExchangeWaits/udp (1.50s)
+    --- FAIL: Test_dnsConn_replyBeforeExchangeWaits/tcp (1.50s)
+=== RUN   Test_dnsConn_udpFastReply
+    conn_traditional_test.go:460: queries 1024, datagrams at the server 1028, slowest exchange 1.002027427s
+    conn_traditional_test.go:462: 1024 queries reached the server as 1028 datagrams: 4 were resent because their first reply was thrown away
+--- FAIL: Test_dnsConn_udpFastReply (4.02s)
+=== RUN   Test_dnsConn_udpUnclaimedReplies
+--- PASS: Test_dnsConn_udpUnclaimedReplies (0.09s)
+FAIL

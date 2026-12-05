@@ -1,0 +1,2 @@
+dcc198c021b8031e405009d4e92009206d706b9ee81144c437f93bdc2ed8a441  pkg/upstream/transport/conn_traditional.go
+b9b91fafdaf228ade6b0c4661f49c5ee65d9af0b13e926b751b512a1b7f962e9  pkg/upstream/transport/conn_traditional_test.go

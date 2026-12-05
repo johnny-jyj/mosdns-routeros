@@ -1,0 +1,36 @@
+# kernel udp counters: InDatagrams=1105986207 RcvbufErrors=4248 SndbufErrors=0
+# A=/tmp/udpfix/mosdns-before B=/tmp/udpfix/mosdns-after clients=32 upstream=tcp upstream_sleep_ms=0 front_gomaxprocs=default queries_per_run=300000 2026-12-05T18:39:44Z
+A 1 A qps=27089 p50us=55 p99us=237 maxus=973 ge1s=0 timeouts=157 errors=0 cpu_ms_per_1000=35.92
+A 1 mix qps=24374 p50us=55 p99us=224 maxus=892 ge1s=0 timeouts=162 errors=0 cpu_ms_per_1000=37.85
+B 1 A qps=96342 p50us=319 p99us=637 maxus=2411 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=35.33
+B 1 mix qps=95813 p50us=320 p99us=654 maxus=2136 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=36.07
+B 2 A qps=96100 p50us=320 p99us=637 maxus=2488 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=35.47
+B 2 mix qps=95841 p50us=320 p99us=649 maxus=1092 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=36.00
+A 2 A qps=23676 p50us=62 p99us=238 maxus=1794 ge1s=0 timeouts=177 errors=0 cpu_ms_per_1000=35.02
+A 2 mix qps=23363 p50us=58 p99us=231 maxus=954 ge1s=0 timeouts=186 errors=0 cpu_ms_per_1000=35.62
+A 3 A qps=24159 p50us=59 p99us=275 maxus=927 ge1s=0 timeouts=165 errors=0 cpu_ms_per_1000=35.29
+A 3 mix qps=26732 p50us=55 p99us=257 maxus=1085 ge1s=0 timeouts=158 errors=0 cpu_ms_per_1000=36.42
+B 3 A qps=96321 p50us=319 p99us=647 maxus=1205 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=35.50
+B 3 mix qps=95570 p50us=320 p99us=660 maxus=1553 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=36.30
+B 4 A qps=96399 p50us=319 p99us=636 maxus=1881 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=35.33
+B 4 mix qps=95491 p50us=321 p99us=648 maxus=2145 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=36.07
+A 4 A qps=23173 p50us=57 p99us=236 maxus=1279 ge1s=0 timeouts=187 errors=0 cpu_ms_per_1000=35.62
+A 4 mix qps=22421 p50us=61 p99us=233 maxus=896 ge1s=0 timeouts=190 errors=0 cpu_ms_per_1000=35.62
+A 5 A qps=23997 p50us=55 p99us=221 maxus=1194 ge1s=0 timeouts=175 errors=0 cpu_ms_per_1000=35.89
+A 5 mix qps=24257 p50us=57 p99us=234 maxus=1058 ge1s=0 timeouts=168 errors=0 cpu_ms_per_1000=35.65
+B 5 A qps=96480 p50us=319 p99us=639 maxus=1593 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=35.57
+B 5 mix qps=95453 p50us=321 p99us=657 maxus=3404 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=36.40
+B 6 A qps=96075 p50us=320 p99us=640 maxus=3814 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=35.40
+B 6 mix qps=95358 p50us=322 p99us=651 maxus=1196 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=36.13
+A 6 A qps=26386 p50us=59 p99us=326 maxus=1420 ge1s=0 timeouts=158 errors=0 cpu_ms_per_1000=35.69
+A 6 mix qps=23436 p50us=59 p99us=227 maxus=857 ge1s=0 timeouts=182 errors=0 cpu_ms_per_1000=35.35
+A 7 A qps=22061 p50us=58 p99us=278 maxus=1242 ge1s=0 timeouts=191 errors=0 cpu_ms_per_1000=35.29
+A 7 mix qps=20896 p50us=58 p99us=241 maxus=1214 ge1s=0 timeouts=197 errors=0 cpu_ms_per_1000=36.52
+B 7 A qps=96245 p50us=320 p99us=638 maxus=1122 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=35.47
+B 7 mix qps=95567 p50us=321 p99us=646 maxus=1116 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=36.17
+B 8 A qps=95805 p50us=321 p99us=649 maxus=3859 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=35.60
+B 8 mix qps=95352 p50us=322 p99us=658 maxus=1510 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=36.43
+A 8 A qps=26631 p50us=57 p99us=278 maxus=1054 ge1s=0 timeouts=158 errors=0 cpu_ms_per_1000=35.79
+A 8 mix qps=23885 p50us=58 p99us=235 maxus=2072 ge1s=0 timeouts=174 errors=0 cpu_ms_per_1000=35.85
+# kernel udp counters: InDatagrams=1128384842 RcvbufErrors=4248 SndbufErrors=0
+# entries 'context deadline exceeded' in the log of the last server before the fix: 655; after the fix: 0

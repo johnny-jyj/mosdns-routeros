@@ -1,0 +1,19 @@
+# the -race build after the fix, as the server under test (twice per run) and as the upstream
+# A=/tmp/udpfix/mosdns-after-race B=/tmp/udpfix/mosdns-after-race clients=32 upstream_sleep_ms=0 front_gomaxprocs=default queries_per_run=300000 2026-12-05T18:10:51Z
+A 1 A qps=44616 p50us=649 p99us=1531 maxus=18425 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=157.23
+A 1 mix qps=41509 p50us=695 p99us=1693 maxus=31330 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=165.90
+B 1 A qps=44047 p50us=651 p99us=1563 maxus=25069 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=158.47
+B 1 mix qps=41184 p50us=698 p99us=1713 maxus=31661 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=167.23
+# after this run: DATA RACE lines in the logs of the two servers under test and of the upstream: 0   panics: 0   log lines: 9
+# A=/tmp/udpfix/mosdns-after-race B=/tmp/udpfix/mosdns-after-race clients=128 upstream_sleep_ms=2 front_gomaxprocs=default queries_per_run=300000 2026-12-05T18:11:29Z
+A 1 A qps=37285 p50us=3212 p99us=6005 maxus=27482 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=148.63
+A 1 mix qps=36698 p50us=3224 p99us=6045 maxus=35320 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=152.53
+B 1 A qps=36869 p50us=3231 p99us=6088 maxus=30411 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=149.53
+B 1 mix qps=36522 p50us=3230 p99us=6043 maxus=37390 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=152.83
+# after this run: DATA RACE lines in the logs of the two servers under test and of the upstream: 0   panics: 0   log lines: 9
+# A=/tmp/udpfix/mosdns-after-race B=/tmp/udpfix/mosdns-after-race clients=32 upstream_sleep_ms=0 front_gomaxprocs=2 queries_per_run=300000 2026-12-05T18:12:12Z
+A 1 A qps=31090 p50us=980 p99us=2137 maxus=18682 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=63.73
+A 1 mix qps=30216 p50us=997 p99us=2166 maxus=32455 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=65.07
+B 1 A qps=30753 p50us=986 p99us=2149 maxus=26006 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=64.10
+B 1 mix qps=30220 p50us=995 p99us=2174 maxus=31472 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=64.93
+# after this run: DATA RACE lines in the logs of the two servers under test and of the upstream: 0   panics: 0   log lines: 9

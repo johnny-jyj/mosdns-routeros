@@ -1,0 +1,6 @@
+# The same binary and load as in load-same-binary-capacity-0-vs-1.txt, 1.7M queries per start, with GODEBUG=gctrace=1:
+# GC cycles (lines starting with "gc " in the log) and CPU of the server.
+capacity 0, start 1: gc cycles 2169   server cpu: 68.43s total, 40.25 ms per 1000 queries
+capacity 0, start 2: gc cycles 2151   server cpu: 68.21s total, 40.12 ms per 1000 queries
+capacity 1, start 1: gc cycles 2305   server cpu: 69.43s total, 40.84 ms per 1000 queries
+capacity 1, start 2: gc cycles 2321   server cpu: 69.95s total, 41.15 ms per 1000 queries

@@ -1,0 +1,42 @@
+# A = the buffered-channel variant, B = the fix as committed (the binaries had other names when this ran).
+# Upstream on the same host, 32 clients, 8 process starts each.
+# A=/tmp/udpfix/mosdns-after B=/tmp/udpfix/mosdns-z13 clients=32 upstream_sleep_ms=0 front_gomaxprocs=default queries_per_run=300000 2026-12-05T17:11:44Z
+  A A   runs=8 qps median=153424 (min 152969, max 154629)  p50us=171 p99us=617  cpu_ms_per_1000 median=37.40  replies>=1s total=0  timeouts total=0  errors total=0
+  B A   runs=8 qps median=162351 (min 161498, max 163129)  p50us=162 p99us=586  cpu_ms_per_1000 median=35.65  replies>=1s total=0  timeouts total=0  errors total=0
+  A mix runs=8 qps median=145362 (min 144323, max 146170)  p50us=180 p99us=642  cpu_ms_per_1000 median=39.83  replies>=1s total=0  timeouts total=0  errors total=0
+  B mix runs=8 qps median=156935 (min 155691, max 157723)  p50us=166 p99us=600  cpu_ms_per_1000 median=37.22  replies>=1s total=0  timeouts total=0  errors total=0
+
+# raw:
+# A=/tmp/udpfix/mosdns-after B=/tmp/udpfix/mosdns-z13 clients=32 upstream_sleep_ms=0 front_gomaxprocs=default queries_per_run=300000 2026-12-05T17:11:44Z
+A 1 A qps=154629 p50us=170 p99us=614 maxus=1208 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=36.93
+A 1 mix qps=144611 p50us=180 p99us=646 maxus=1781 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=39.97
+B 1 A qps=163129 p50us=162 p99us=581 maxus=1251 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=35.27
+B 1 mix qps=157367 p50us=166 p99us=598 maxus=1342 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=37.17
+B 2 A qps=162242 p50us=162 p99us=586 maxus=1237 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=35.67
+B 2 mix qps=155691 p50us=168 p99us=600 maxus=1105 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=37.70
+A 2 A qps=153611 p50us=171 p99us=622 maxus=1324 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=37.43
+A 2 mix qps=145706 p50us=179 p99us=637 maxus=1342 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=39.60
+A 3 A qps=153045 p50us=172 p99us=617 maxus=1298 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=37.33
+A 3 mix qps=146170 p50us=179 p99us=640 maxus=1516 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=39.50
+B 3 A qps=162460 p50us=162 p99us=585 maxus=1302 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=35.67
+B 3 mix qps=157723 p50us=165 p99us=598 maxus=1222 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=37.20
+B 4 A qps=161963 p50us=163 p99us=586 maxus=1725 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=35.70
+B 4 mix qps=157361 p50us=166 p99us=602 maxus=1392 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=37.17
+A 4 A qps=152969 p50us=171 p99us=617 maxus=1141 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=37.83
+A 4 mix qps=144323 p50us=181 p99us=648 maxus=1257 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=40.30
+A 5 A qps=153231 p50us=171 p99us=618 maxus=1471 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=37.40
+A 5 mix qps=144936 p50us=180 p99us=640 maxus=1341 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=39.97
+B 5 A qps=162153 p50us=162 p99us=591 maxus=2310 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=35.63
+B 5 mix qps=156645 p50us=166 p99us=602 maxus=1194 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=37.23
+B 6 A qps=162971 p50us=162 p99us=584 maxus=1316 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=35.47
+B 6 mix qps=156155 p50us=167 p99us=605 maxus=1158 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=37.43
+A 6 A qps=154058 p50us=170 p99us=610 maxus=1198 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=37.40
+A 6 mix qps=145326 p50us=179 p99us=642 maxus=1711 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=39.87
+A 7 A qps=153768 p50us=170 p99us=622 maxus=1233 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=37.10
+A 7 mix qps=145397 p50us=180 p99us=641 maxus=1784 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=39.77
+B 7 A qps=161498 p50us=163 p99us=587 maxus=1186 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=36.00
+B 7 mix qps=157225 p50us=166 p99us=596 maxus=1109 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=37.17
+B 8 A qps=162983 p50us=162 p99us=583 maxus=1150 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=35.50
+B 8 mix qps=156606 p50us=167 p99us=600 maxus=1362 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=37.23
+A 8 A qps=153236 p50us=171 p99us=614 maxus=1270 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=37.67
+A 8 mix qps=145455 p50us=179 p99us=645 maxus=1319 ge1s=0 timeouts=0 errors=0 cpu_ms_per_1000=39.80

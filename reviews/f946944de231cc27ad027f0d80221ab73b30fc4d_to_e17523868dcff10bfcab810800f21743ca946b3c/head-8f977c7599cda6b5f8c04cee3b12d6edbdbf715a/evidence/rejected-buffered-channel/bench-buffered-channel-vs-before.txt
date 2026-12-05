@@ -1,0 +1,194 @@
+# One exchange, the buffered-channel variant (repro/rejected-buffered-channel.patch, "after") against the code before the fix ("before").
+# 10 runs each, alternating, GOMAXPROCS 1 and 16. The benchmark is the one in the repository.
+benchmark                                       runs   before ns/op   after ns/op    delta          B/op  allocs/op   before min..max ns/op | after min..max ns/op
+Benchmark_dnsConn_exchange/mem                 10/10          910.2         933.0    +2.5%    360 -> 368    4 -> 5     900..919 | 927..944
+Benchmark_dnsConn_exchange/mem-16              10/10       952575.0        1075.0   -99.9%    363 -> 369    4 -> 5     401717..1402927 | 1058..1082
+Benchmark_dnsConn_exchange/mem_parallel        10/10          913.1         930.6    +1.9%    360 -> 368    4 -> 5     910..929 | 922..953
+Benchmark_dnsConn_exchange/mem_parallel-16     10/10     10013697.5        1470.0  -100.0%   1260 -> 372    6 -> 5     10004960..1000584872 | 1433..1508
+Benchmark_dnsConn_exchange/udp                 10/10         8469.5        8564.0    +1.1%    412 -> 420    6 -> 7     8444..8563 | 8528..8661
+Benchmark_dnsConn_exchange/udp-16              10/10     15781784.0       11311.5   -99.9%    415 -> 422    6 -> 7     10031036..20044713 | 11205..11372
+Benchmark_dnsConn_exchange/udp_parallel        10/10         8467.5        8569.5    +1.2%    412 -> 420    6 -> 7     8440..8601 | 8522..8678
+Benchmark_dnsConn_exchange/udp_parallel-16     10/10       103030.0        4089.0   -96.0%    426 -> 427    6 -> 7     79041..203114 | 4031..4150
+
+# raw, before:
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+Benchmark_dnsConn_exchange/mem            	 1314460	       911.6 ns/op	     360 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem-16         	   10000	   1002824 ns/op	     364 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel            	 1292974	       927.7 ns/op	     360 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel-16         	     100	  10004960 ns/op	    1154 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/udp                     	  137396	      8444 ns/op	     412 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp-16                  	   10000	  13929063 ns/op	     414 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel            	  137863	      8508 ns/op	     412 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel-16         	   10000	    102875 ns/op	     431 B/op	       6 allocs/op
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+Benchmark_dnsConn_exchange/mem            	 1308507	       917.1 ns/op	     360 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem-16         	   10000	   1102735 ns/op	     364 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel            	 1315525	       910.2 ns/op	     360 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel-16         	     100	  10018704 ns/op	    1253 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp                     	  137403	      8456 ns/op	     412 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp-16                  	     100	  20044713 ns/op	     597 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel            	  135529	      8485 ns/op	     412 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel-16         	   10000	    102872 ns/op	     429 B/op	       6 allocs/op
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+Benchmark_dnsConn_exchange/mem            	 1322337	       909.8 ns/op	     360 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem-16         	   10000	    401717 ns/op	     362 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel            	 1306047	       921.1 ns/op	     360 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel-16         	     100	  20027091 ns/op	    1304 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp                     	  140230	      8480 ns/op	     412 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp-16                  	   10000	  16132876 ns/op	     415 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel            	  138991	      8454 ns/op	     412 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel-16         	   10000	    103885 ns/op	     424 B/op	       6 allocs/op
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+Benchmark_dnsConn_exchange/mem            	 1320493	       906.9 ns/op	     360 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem-16         	   10000	    902447 ns/op	     363 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel            	 1306844	       911.9 ns/op	     360 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel-16         	     100	  10007573 ns/op	    1009 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/udp                     	  139520	      8563 ns/op	     412 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp-16                  	   10000	  12427883 ns/op	     415 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel            	  137731	      8447 ns/op	     412 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel-16         	  293168	     79041 ns/op	     415 B/op	       6 allocs/op
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+Benchmark_dnsConn_exchange/mem            	 1318970	       910.6 ns/op	     360 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem-16         	   10000	    501814 ns/op	     363 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel            	 1304407	       928.8 ns/op	     360 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel-16         	       1	1000584872 ns/op	   21192 B/op	      80 allocs/op
+Benchmark_dnsConn_exchange/udp                     	  138879	      8485 ns/op	     412 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp-16                  	   10000	  17031987 ns/op	     415 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel            	  137102	      8455 ns/op	     412 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel-16         	   10000	    102978 ns/op	     427 B/op	       6 allocs/op
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+Benchmark_dnsConn_exchange/mem            	 1311856	       919.3 ns/op	     360 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem-16         	   10000	    501810 ns/op	     363 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel            	 1318754	       909.9 ns/op	     360 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel-16         	     100	  10008691 ns/op	    1266 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp                     	  135662	      8451 ns/op	     412 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp-16                  	   10000	  15631922 ns/op	     417 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel            	  139693	      8440 ns/op	     412 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel-16         	   10000	    103555 ns/op	     430 B/op	       6 allocs/op
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+Benchmark_dnsConn_exchange/mem            	 1313922	       914.9 ns/op	     360 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem-16         	   10000	   1303162 ns/op	     361 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel            	 1311795	       912.8 ns/op	     360 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel-16         	     100	  10020621 ns/op	    1233 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/udp                     	  137324	      8447 ns/op	     412 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp-16                  	   10000	  16031151 ns/op	     415 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel            	  138051	      8475 ns/op	     412 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel-16         	   10000	    103082 ns/op	     422 B/op	       6 allocs/op
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+Benchmark_dnsConn_exchange/mem            	 1317088	       908.8 ns/op	     360 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem-16         	   10000	   1402927 ns/op	     363 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel            	 1310017	       913.3 ns/op	     360 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel-16         	     100	  20011952 ns/op	    1090 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp                     	  140085	      8476 ns/op	     412 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp-16                  	   10000	  15931646 ns/op	     415 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel            	  137761	      8601 ns/op	     412 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel-16         	   10000	    102881 ns/op	     424 B/op	       6 allocs/op
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+Benchmark_dnsConn_exchange/mem            	 1315244	       909.9 ns/op	     360 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem-16         	   10000	    401745 ns/op	     364 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel            	 1309560	       919.2 ns/op	     360 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel-16         	     100	  10006331 ns/op	    1292 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp                     	  137628	      8502 ns/op	     412 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp-16                  	   10000	  14329151 ns/op	     416 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel            	  138584	      8509 ns/op	     412 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel-16         	   10000	    203114 ns/op	     429 B/op	       6 allocs/op
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+Benchmark_dnsConn_exchange/mem            	 1331676	       900.4 ns/op	     360 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem-16         	   10000	   1002703 ns/op	     363 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel            	 1325719	       912.9 ns/op	     360 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel-16         	     100	  10007553 ns/op	    1302 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp                     	  138979	      8463 ns/op	     412 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp-16                  	     100	  10031036 ns/op	     581 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel            	  138841	      8460 ns/op	     412 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel-16         	   10000	    103213 ns/op	     424 B/op	       6 allocs/op
+# raw, buffered-channel variant:
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+Benchmark_dnsConn_exchange/mem            	 1272627	       943.7 ns/op	     368 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem-16         	 1000000	      1081 ns/op	     369 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel            	 1299084	       921.5 ns/op	     368 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel-16         	  841730	      1433 ns/op	     372 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/udp                     	  138680	      8571 ns/op	     420 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp-16                  	  102384	     11205 ns/op	     422 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel            	  137738	      8576 ns/op	     420 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel-16         	  317398	      4031 ns/op	     427 B/op	       7 allocs/op
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+Benchmark_dnsConn_exchange/mem            	 1282962	       932.5 ns/op	     368 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem-16         	 1000000	      1082 ns/op	     369 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel            	 1268546	       953.0 ns/op	     368 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel-16         	  736642	      1436 ns/op	     372 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/udp                     	  137436	      8557 ns/op	     420 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp-16                  	  104720	     11371 ns/op	     422 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel            	  134754	      8522 ns/op	     420 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel-16         	  293253	      4118 ns/op	     427 B/op	       7 allocs/op
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+Benchmark_dnsConn_exchange/mem            	 1284420	       935.9 ns/op	     368 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem-16         	  967814	      1070 ns/op	     369 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel            	 1279456	       931.0 ns/op	     368 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel-16         	  708081	      1468 ns/op	     372 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/udp                     	  136125	      8575 ns/op	     420 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp-16                  	  105465	     11372 ns/op	     422 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel            	  139255	      8587 ns/op	     420 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel-16         	  288189	      4088 ns/op	     427 B/op	       7 allocs/op
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+Benchmark_dnsConn_exchange/mem            	 1291938	       930.2 ns/op	     368 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem-16         	  936440	      1076 ns/op	     369 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel            	 1287645	       931.5 ns/op	     368 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel-16         	  877143	      1472 ns/op	     372 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/udp                     	  136423	      8532 ns/op	     420 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp-16                  	  106387	     11259 ns/op	     421 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel            	  136350	      8556 ns/op	     420 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel-16         	  280852	      4150 ns/op	     427 B/op	       7 allocs/op
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+Benchmark_dnsConn_exchange/mem            	 1293777	       928.6 ns/op	     368 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem-16         	 1000000	      1071 ns/op	     369 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel            	 1285034	       930.0 ns/op	     368 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel-16         	  842341	      1463 ns/op	     372 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/udp                     	  137812	      8528 ns/op	     420 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp-16                  	  105861	     11350 ns/op	     422 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel            	  130561	      8678 ns/op	     420 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel-16         	  293372	      4111 ns/op	     426 B/op	       7 allocs/op
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+Benchmark_dnsConn_exchange/mem            	 1286034	       926.6 ns/op	     368 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem-16         	 1000000	      1074 ns/op	     369 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel            	 1279500	       934.9 ns/op	     368 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel-16         	  808671	      1484 ns/op	     372 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/udp                     	  138398	      8546 ns/op	     420 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp-16                  	  104972	     11315 ns/op	     421 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel            	  136716	      8546 ns/op	     420 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel-16         	  306747	      4090 ns/op	     427 B/op	       7 allocs/op
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+Benchmark_dnsConn_exchange/mem            	 1283454	       939.2 ns/op	     368 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem-16         	 1000000	      1082 ns/op	     369 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel            	 1292284	       930.2 ns/op	     368 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel-16         	  748071	      1486 ns/op	     372 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/udp                     	  136105	      8643 ns/op	     420 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp-16                  	  108460	     11277 ns/op	     422 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel            	  136617	      8616 ns/op	     420 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel-16         	  273546	      4049 ns/op	     427 B/op	       7 allocs/op
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+Benchmark_dnsConn_exchange/mem            	 1272764	       942.9 ns/op	     368 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem-16         	 1000000	      1081 ns/op	     369 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel            	 1313516	       929.9 ns/op	     368 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel-16         	  713095	      1508 ns/op	     372 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/udp                     	  138913	      8537 ns/op	     420 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp-16                  	  105256	     11314 ns/op	     422 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel            	  138190	      8563 ns/op	     420 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel-16         	  274904	      4136 ns/op	     427 B/op	       7 allocs/op
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+Benchmark_dnsConn_exchange/mem            	 1295326	       928.6 ns/op	     368 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem-16         	  985923	      1058 ns/op	     369 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel            	 1276804	       939.1 ns/op	     368 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel-16         	  785571	      1450 ns/op	     372 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/udp                     	  137187	      8661 ns/op	     420 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp-16                  	  105349	     11309 ns/op	     422 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel            	  134660	      8552 ns/op	     420 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel-16         	  292975	      4065 ns/op	     427 B/op	       7 allocs/op
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+Benchmark_dnsConn_exchange/mem            	 1281850	       933.6 ns/op	     368 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem-16         	  973561	      1063 ns/op	     369 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel            	 1279976	       929.4 ns/op	     368 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel-16         	  790004	      1496 ns/op	     372 B/op	       5 allocs/op
+Benchmark_dnsConn_exchange/udp                     	  136749	      8571 ns/op	     420 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp-16                  	  104970	     11240 ns/op	     421 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel            	  135570	      8590 ns/op	     420 B/op	       7 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel-16         	  301867	      4063 ns/op	     427 B/op	       7 allocs/op

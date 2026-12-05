@@ -1,0 +1,45 @@
+--- a/pkg/upstream/transport/conn_traditional.go
++++ b/pkg/upstream/transport/conn_traditional.go
+@@ -24,6 +24,7 @@
+ 	"encoding/binary"
+ 	"errors"
+ 	"fmt"
++	"os"
+ 	"sync"
+ 	"sync/atomic"
+ 	"time"
+@@ -39,6 +40,20 @@
+ 
+ var _ DnsConn = (*TraditionalDnsConn)(nil)
+ 
++// INSTRUMENTATION, not for commit.
++// TDC_INSTR_DELAY_AFTER_WRITE_A=20ms: exchange() sleeps that long between
++// writing a udp query of type A and waiting for its reply.
++var instrDelayAfterWriteA, _ = time.ParseDuration(os.Getenv("TDC_INSTR_DELAY_AFTER_WRITE_A"))
++
++// instrIsAQuery reports whether the first question of q is of type A.
++func instrIsAQuery(q []byte) bool {
++	i := 12
++	for i < len(q) && q[i] != 0 {
++		i += 1 + int(q[i])
++	}
++	return i+2 < len(q) && q[i+1] == 0 && q[i+2] == 1
++}
++
+ // TraditionalDnsConn is a low-level connection for traditional dns protocol, where
+ // dns frames transport in a single and simple connection. (e.g. udp, tcp, tls)
+ type TraditionalDnsConn struct {
+@@ -115,6 +130,13 @@
+ 		return nil, err
+ 	}
+ 
++	// INSTRUMENTATION, not for commit. Makes the reply of every udp A query
++	// arrive before this goroutine starts to wait for it, which otherwise
++	// takes a stall of this goroutine at just this point.
++	if instrDelayAfterWriteA > 0 && !dc.isTcp && instrIsAQuery(q) {
++		time.Sleep(instrDelayAfterWriteA)
++	}
++
+ 	// If a query was sent, server should have a reply (even not for this query) in a short time.
+ 	// This indicates the connection is healthy. Otherwise, this connection might be dead.
+ 	// The Read deadline will be refreshed in DnsConn.readLoop() after every successful read.

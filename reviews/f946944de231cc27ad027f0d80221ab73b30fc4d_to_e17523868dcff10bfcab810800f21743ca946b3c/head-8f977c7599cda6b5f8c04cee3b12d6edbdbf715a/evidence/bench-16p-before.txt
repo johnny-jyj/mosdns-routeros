@@ -1,0 +1,15 @@
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+Benchmark_dnsConn_exchange/mem-16         	   10000	   1002235 ns/op	     362 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel-16         	     100	  10004839 ns/op	    1382 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp-16                  	   10000	  17133230 ns/op	     416 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel-16         	   10000	    201356 ns/op	     430 B/op	       6 allocs/op
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+Benchmark_dnsConn_exchange/mem-16         	   10000	    702370 ns/op	     363 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel-16         	     100	  10003603 ns/op	    1155 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp-16                  	   10000	  15331236 ns/op	     414 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel-16         	   10000	    201912 ns/op	     431 B/op	       6 allocs/op
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+Benchmark_dnsConn_exchange/mem-16         	   10000	    602247 ns/op	     363 B/op	       4 allocs/op
+Benchmark_dnsConn_exchange/mem_parallel-16         	     100	  10005250 ns/op	    1259 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp-16                  	     100	  10027879 ns/op	     662 B/op	       6 allocs/op
+Benchmark_dnsConn_exchange/udp_parallel-16         	     100	  10014959 ns/op	    1363 B/op	       8 allocs/op
