@@ -2,7 +2,7 @@
 
 基于原版 [mosdns](https://github.com/IrineSistiana/mosdns) 新增一个 `routeros` 插件：把 DNS 解析结果中的 IPv4 地址，通过 RouterOS 二进制 API 以 `/32` 静态路由写入 MikroTik 设备（目标是 CRS504 这类支持 L3 硬件卸载的交换机），下一跳为配置的 gateway。路由由交换芯片硬件转发，DNS 分流即路由分流。
 
-原版 mosdns 的功能、配置方式见 [wiki](https://irine-sistiana.gitbook.io/mosdns-wiki/)。本仓库除 `plugin/executable/routeros/`、`plugin/executable/prefer_probe/`（见 [prefer_probe](#prefer_probe和-routeros-配套的-aaaaa-首选) 一节）、它们在 `plugin/enabled_plugins.go` 里各一行的注册与本 README 外不改动上游代码，可直接合并上游更新。
+原版 mosdns 的功能、配置方式见 [wiki](https://irine-sistiana.gitbook.io/mosdns-wiki/)。本仓库除 `plugin/executable/routeros/`、`plugin/executable/prefer_probe/`（见 [prefer_probe](#prefer_probe和-routeros-配套的-aaaaa-首选) 一节）、它们在 `plugin/enabled_plugins.go` 里各一行的注册、`pkg/upstream/transport/conn_traditional.go` 里一处上游缺陷的修复（应答早于查询开始等待时被丢掉，查询要等 1 秒后的重发）与本 README 外不改动上游代码，可直接合并上游更新。
 
 ## 工作方式
 
@@ -112,7 +112,7 @@ curl -X POST -H 'Authorization: Bearer change-me' -H 'X-Mosdns-Confirm: flush' \
 
 `prefer_probe` 不加任何 `probe_done` 时，同样的测试结果和 `prefer_ipv4` 相同（AAAA 502 ms，19 个等满，5 个带记录）。
 
-AAAA 的耗时就是上游解析参考 A 的耗时（上游对某个名字慢时观察到过 86 ms、110 ms）。参考 A 的解析比 `timeout` 还慢时，那个名字的 AAAA 仍会等满 `timeout` 后放行；这在测试中出现过，见下面的"已知问题"。
+AAAA 的耗时就是上游解析参考 A 的耗时（上游对某个名字慢时观察到过 86 ms、110 ms）。参考 A 的解析比 `timeout` 还慢时（例如上游丢包，mosdns 的 UDP 上游 1 秒后才重发），那个名字的 AAAA 仍会等满 `timeout` 后放行；要覆盖一次重发可以写 `prefer_probe ipv4 1500ms`。
 
 ### 写法
 
@@ -227,14 +227,6 @@ mosdns 自己给每条查询 5 秒：从收到查询起算，5 秒内没有应�
 - 判断依据是 `probe_done` 那一刻的应答。如果 forward 之后还有会删改应答记录的节点，`probe_done` 放到它们后面。`ttl` 只改 TTL 数值，不算。
 - 用了 `fallback` 插件时，把 `fallback` 那一行当作 forward：`probe_done` 紧跟在它后面，不要放进 primary / secondary 的分支里。放在分支里时它上报的是那个分支的答案，即使最后采用的是另一个分支。
 - forward 失败、没有应答时，`probe_done` 不上报，判断退回到途径 2。
-
-### 已知问题（未解决）：参考 A 靠重发才拿到应答时，AAAA 会被放行
-
-- 现象：mosdns 的 UDP 上游在 1 秒内没收到应答时会重发一次（`pkg/upstream/transport/conn_traditional.go`）。参考 A 的第一个包没被应答时，它的结果要约 1.0 秒才回来；默认的 `timeout`（`500ms`）等不到，AAAA 应答被原样放行。
-- 出现频率：测试中 22 次冷启动突发（每次 25 个名字）里有 2 次、共 3 个名字的 A 查询是靠重发才拿到应答的；其中 1 个名字有 AAAA 记录，被放行了一次。这 2 次都出现在用 `go build -race` 编译的测试二进制上（它共跑了 3 次冷启动突发）；正常编译的二进制 19 次里没有出现。
-- 后果：客户端拿到 AAAA，有 IPv6 时可能走 IPv6，绕开本插件写的路由。sequence 里如果用 `ttl` 抬高了 TTL（例如 `ttl 3600-14400`），客户端会按抬高后的 TTL 缓存这份 AAAA。
-- 原因没有查明：第一个包为什么没被应答不清楚，直连上游探测约 2 万条查询没有复现。只在 `-race` 二进制（执行慢得多）上出现，说明原因可能在 mosdns 的 UDP 传输对时序敏感的地方，而不一定在 DNS 服务器，但这没有证实。`prefer_ipv4` 在同样情况下也会放行（它固定等 500 ms）。
-- 现在能做的：把 `timeout` 设到能覆盖一次重发，例如 `prefer_probe ipv4 1500ms`。代价是参考 A 完全得不到应答时，AAAA 多等 1 秒才放行。连续两次没被应答（约 2 秒）时仍会放行。默认值没有改。
 
 ### 开销
 

@@ -55,12 +55,32 @@ type TraditionalDnsConn struct {
 	queueMu       sync.RWMutex
 	reservedQuery int
 	nextQid       uint16
-	queue         map[uint32]chan *[]byte // uint32 has fast path
+	queue         map[uint32]queuedQuery // uint32 has fast path
 
 	// waitingResp indicates connection is waiting a reply from the peer.
 	// It can identify c is dead or buggy in some circumstances. e.g. Network is dropped
 	// and the sockets were still open because no fin or rst was received.
 	waitingResp atomic.Bool
+}
+
+// queuedQuery is a query in the queue: exchange() has assigned it a qid and
+// has not returned yet.
+//
+// readLoop() hands the reply over without waiting for exchange(): it stores
+// the reply in resp, then puts a value into notify, which has room for it.
+// exchange() starts receiving from notify only some time after it wrote the
+// query, and the reply can be here before that. (It used to be sent on an
+// unbuffered channel with a non-blocking send, and was dropped if exchange()
+// was not receiving yet. A udp query then got its answer from the resend one
+// second later, a tcp query never.)
+//
+// The reply belongs to the queue until exchange() removes the query, and to
+// exchange() from then on, whether exchange() was notified or has given up.
+type queuedQuery struct {
+	// resp is the reply. Set once, by readLoop(). Protected by queueMu.
+	resp *[]byte
+	// notify receives one value, after resp was set. It has a buffer of one.
+	notify chan struct{}
 }
 
 type TraditionalDnsConnOpts struct {
@@ -82,7 +102,7 @@ func NewDnsConn(opt TraditionalDnsConnOpts, conn NetConn) *TraditionalDnsConn {
 		c:           conn,
 		isTcp:       opt.WithLengthHeader,
 		closeNotify: make(chan struct{}),
-		queue:       make(map[uint32]chan *[]byte),
+		queue:       make(map[uint32]queuedQuery),
 	}
 	setDefaultGZ(&dc.idleTimeout, opt.IdleTimeout, defaultIdleTimeout)
 	setDefaultGZ(&dc.maxCq, opt.MaxConcurrentQuery, defaultTdcMaxConcurrentQuery)
@@ -99,11 +119,22 @@ func (dc *TraditionalDnsConn) exchange(ctx context.Context, q []byte) (*[]byte, 
 	default:
 	}
 
-	assignedQid, respChan := dc.addQueueC()
-	if respChan == nil {
+	assignedQid, respNotify := dc.addQueueC()
+	if respNotify == nil {
 		return nil, ErrTDCTooManyQueries
 	}
-	defer dc.deleteQueueC(assignedQid)
+	// The query is removed from the queue once: where its reply is taken
+	// below, or here.
+	gotResp := false
+	defer func() {
+		if gotResp {
+			return
+		}
+		// Giving up. The reply may have arrived nevertheless.
+		if r := dc.deleteQueueC(assignedQid); r != nil {
+			pool.ReleaseBuf(r)
+		}
+	}()
 
 	// Reminder: Set write deadline here is not very useful to avoid dead connections.
 	// Typically, a write operation will time out only if its socket buffer is full.
@@ -142,7 +173,10 @@ wait:
 			return nil, err
 		}
 		goto wait
-	case r := <-respChan:
+	case <-respNotify:
+		// readLoop() stored the reply before it notified.
+		gotResp = true
+		r := dc.deleteQueueC(assignedQid)
 		orgId := binary.BigEndian.Uint16(q)
 		binary.BigEndian.PutUint16(*r, orgId)
 		return r, nil
@@ -189,15 +223,20 @@ func (dc *TraditionalDnsConn) readLoop() {
 		dc.waitingResp.Store(false)
 
 		rid := binary.BigEndian.Uint16(*r)
-		resChan := dc.getQueueC(rid)
-		if resChan != nil {
-			select {
-			case resChan <- r: // resChan has buffer
-			default:
-				pool.ReleaseBuf(r)
-			}
-		} else {
+		respNotify := dc.setQueueResp(rid, r)
+		if respNotify == nil {
+			// No such query (anymore), or it already has a reply
+			// (e.g. this is the reply to a resent udp query).
 			pool.ReleaseBuf(r)
+			continue
+		}
+		// This loop must not wait for exchange(), and does not have to:
+		// respNotify has room for one value and this is the only one it gets,
+		// because a query takes one reply. exchange() finds it there whenever
+		// it starts receiving.
+		select {
+		case respNotify <- struct{}{}:
+		default:
 		}
 	}
 }
@@ -228,10 +267,20 @@ func (dc *TraditionalDnsConn) CloseWithErr(err error) {
 	})
 }
 
-func (dc *TraditionalDnsConn) getQueueC(qid uint16) chan<- *[]byte {
-	dc.queueMu.RLock()
-	defer dc.queueMu.RUnlock()
-	return dc.queue[uint32(qid)]
+// setQueueResp gives the reply r to the query qid. It returns the channel to
+// notify, or nil if r was not taken: there is no such query in the queue, or
+// it already has a reply.
+func (dc *TraditionalDnsConn) setQueueResp(qid uint16, r *[]byte) chan<- struct{} {
+	dc.queueMu.Lock()
+	query, ok := dc.queue[uint32(qid)]
+	if !ok || query.resp != nil {
+		dc.queueMu.Unlock()
+		return nil
+	}
+	query.resp = r
+	dc.queue[uint32(qid)] = query
+	dc.queueMu.Unlock()
+	return query.notify
 }
 
 func (dc *TraditionalDnsConn) queueLen() int {
@@ -242,9 +291,11 @@ func (dc *TraditionalDnsConn) queueLen() int {
 
 // addQueueC assigns a qid and add it to the queue.
 // It returns a nil c if queue has too many queries.
+// c receives a value when the reply of qid has arrived.
 // Caller must call deleteQueueC to release the qid in queue.
-func (dc *TraditionalDnsConn) addQueueC() (qid uint16, c chan *[]byte) {
-	c = make(chan *[]byte)
+func (dc *TraditionalDnsConn) addQueueC() (qid uint16, c chan struct{}) {
+	// c must have a buffer, see queuedQuery.
+	c = make(chan struct{}, 1)
 	dc.queueMu.Lock()
 	for i := 0; i < 100; i++ {
 		qid = dc.nextQid
@@ -252,7 +303,7 @@ func (dc *TraditionalDnsConn) addQueueC() (qid uint16, c chan *[]byte) {
 		if _, dup := dc.queue[uint32(qid)]; dup {
 			continue
 		}
-		dc.queue[uint32(qid)] = c
+		dc.queue[uint32(qid)] = queuedQuery{notify: c}
 		dc.queueMu.Unlock()
 		return qid, c
 	}
@@ -262,10 +313,14 @@ func (dc *TraditionalDnsConn) addQueueC() (qid uint16, c chan *[]byte) {
 	return 0, nil
 }
 
-func (dc *TraditionalDnsConn) deleteQueueC(qid uint16) {
+// deleteQueueC releases the qid in queue. It returns the reply of qid if it
+// has arrived, which now belongs to the caller, or nil.
+func (dc *TraditionalDnsConn) deleteQueueC(qid uint16) *[]byte {
 	dc.queueMu.Lock()
+	query := dc.queue[uint32(qid)]
 	delete(dc.queue, uint32(qid))
 	dc.queueMu.Unlock()
+	return query.resp
 }
 
 func (dc *TraditionalDnsConn) ReserveNewQuery() (_ ReservedExchanger, closed bool) {
