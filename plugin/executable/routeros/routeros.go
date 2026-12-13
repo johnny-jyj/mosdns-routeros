@@ -27,6 +27,60 @@ import (
 
 const PluginType = "routeros"
 
+const (
+	// defaultHWDelay is hw_delay when the configuration does not set it: how
+	// long a wait:true response is held after the router confirmed the last
+	// route it needs, so that the switch chip has the /32 before the client
+	// connects (see pool.holdFlight).
+	//
+	// Measured on a CRS504-4XQ (RouterOS 7.23.8, Marvell 98DX4310), with
+	// hw_delay 0, as the time from the release of an answer by this plugin
+	// to the first packet that the switch forwards by the new route:
+	//
+	//   - one new name at a time: median 15 ms, p99 59 ms, largest 77 ms
+	//     (3100 answers);
+	//   - 25 new names at once, 3 s apart: largest 98 ms (280 bursts).
+	//
+	// 100 ms covers both, the second one barely. It does not cover bursts
+	// that follow each other without a pause for minutes: about 1 in 80 of
+	// those has an answer that needs more, up to 147 ms. The README has the
+	// numbers and what smaller and larger values leave uncovered.
+	defaultHWDelay = 100 * time.Millisecond
+
+	// mosdnsQueryTimeout is the time mosdns gives a query, from its arrival
+	// to its reply (defaultQueryTimeout in pkg/server_handler, not exported
+	// and not configurable). A hw_delay that is not less than this could
+	// never be waited out, so it is rejected when the configuration is loaded.
+	mosdnsQueryTimeout = 5 * time.Second
+)
+
+// parseHWDelay parses the hw_delay argument. Empty means the default; "0"
+// turns the hold off.
+func parseHWDelay(s string) (time.Duration, error) {
+	if s == "" {
+		return defaultHWDelay, nil
+	}
+	d, err := time.ParseDuration(s)
+	if err != nil {
+		return 0, fmt.Errorf("invalid hw_delay %q: %w", s, err)
+	}
+	if d < 0 || d >= mosdnsQueryTimeout {
+		return 0, fmt.Errorf("invalid hw_delay %q: must be at least 0 and less than %s", s, mosdnsQueryTimeout)
+	}
+	return d, nil
+}
+
+// effectiveHWDelay is the hold the pool applies for a configured hw_delay.
+// wait:false answers before its routes are written and holds no response, so
+// there is nothing for the delay to protect; it would only make the single
+// worker that writes the routes hw_delay slower per route.
+func effectiveHWDelay(configured time.Duration, wait bool) time.Duration {
+	if !wait {
+		return 0
+	}
+	return configured
+}
+
 func init() {
 	coremain.RegNewPluginFunc(PluginType, Init, func() any { return new(Args) })
 	sequence.MustRegExecQuickSetup(PluginType, func(_ sequence.BQ, _ string) (any, error) {
@@ -59,6 +113,7 @@ type Args struct {
 	MaxRoutes int    `yaml:"max_routes"` // default 40000
 	Conflict  string `yaml:"conflict"`   // keep (default) | replace
 	Wait      *bool  `yaml:"wait"`       // default true
+	HWDelay   string `yaml:"hw_delay"`   // wait mode: how long a response is held after add/set returned; default 100ms, 0 disables
 	OnExit    string `yaml:"on_exit"`    // clean (default) | keep
 	OnStart   string `yaml:"on_start"`   // adopt (default) | clean
 	APIToken  string `yaml:"api_token"`  // optional bearer token; otherwise API is loopback-only
@@ -74,6 +129,7 @@ type RouterOS struct {
 	defGw    uint8
 	wait     bool
 	timeout  time.Duration
+	hwDelay  time.Duration // what the pool holds a confirmed route for; zero unless wait
 	onExit   string
 	apiToken string
 
@@ -318,6 +374,14 @@ func Init(bp *coremain.BP, args any) (any, error) {
 	if a.Wait != nil {
 		wait = *a.Wait
 	}
+	configuredHWDelay, err := parseHWDelay(a.HWDelay)
+	if err != nil {
+		return nil, err
+	}
+	hwDelay := effectiveHWDelay(configuredHWDelay, wait)
+	if a.HWDelay != "" && hwDelay != configuredHWDelay {
+		l.Warn("hw_delay is ignored with wait: false: no response is held", zap.Duration("hw_delay", configuredHWDelay))
+	}
 
 	cl := newClient(clientConfig{
 		address:            a.Address,
@@ -336,6 +400,7 @@ func Init(bp *coremain.BP, args any) (any, error) {
 		replace:      replace,
 		routingTable: a.RoutingTable,
 		distance:     a.Distance,
+		hwDelay:      hwDelay,
 	})
 	defIdx, err := p.gateway(defGw)
 	if err != nil {
@@ -372,6 +437,7 @@ func Init(bp *coremain.BP, args any) (any, error) {
 		defGw:        defIdx,
 		wait:         wait,
 		timeout:      timeout,
+		hwDelay:      hwDelay,
 		onExit:       a.OnExit,
 		apiToken:     a.APIToken,
 		startMode:    startMode,
@@ -415,7 +481,8 @@ func Init(bp *coremain.BP, args any) (any, error) {
 	bp.RegAPI(r.api())
 	l.Info("routeros plugin ready",
 		zap.String("address", a.Address), zap.Stringer("gateway", defGw),
-		zap.Int("static", len(p.static)), zap.Bool("wait", wait), zap.String("on_exit", a.OnExit))
+		zap.Int("static", len(p.static)), zap.Bool("wait", wait), zap.Duration("hw_delay", hwDelay),
+		zap.String("on_exit", a.OnExit))
 	return r, nil
 }
 
@@ -526,6 +593,8 @@ func (r *RouterOS) exec(_ context.Context, qCtx *query_context.Context, gw uint8
 	// second name with the same address, or prefer_ipv4's reference A). The
 	// response is held until every one of them has settled, so the client
 	// never connects over the old path and gets re-routed mid-connection.
+	// Settled means the router confirmed the route and hw_delay has passed
+	// since, which is the time the switch chip needs to take it over.
 	var waits []chan struct{}
 	acts, removeIDs, active := r.pool.beginLearn(ips, gw, &waits)
 	if active {
@@ -542,7 +611,10 @@ func (r *RouterOS) exec(_ context.Context, qCtx *query_context.Context, gw uint8
 	}
 	// Waiting holds no lock and is not part of opsWG: Flush and Close only
 	// wait for the Apply goroutines, which close every channel.
-	t := time.NewTimer(r.timeout)
+	//
+	// timeout bounds the API command; a route confirmed just inside it still
+	// gets its full hw_delay, so the two add up.
+	t := time.NewTimer(r.timeout + r.hwDelay)
 	defer t.Stop()
 	// Channels are only ever closed, so the order does not affect when this
 	// returns. Apply writes an answer's IPs in order, so the last one usually
@@ -554,7 +626,8 @@ func (r *RouterOS) exec(_ context.Context, qCtx *query_context.Context, gw uint8
 			// The commands stay in flight and the entries are updated when
 			// the router answers; we just stop holding the DNS response.
 			if r.warnWait.allow() {
-				r.logger.Warn("routeros did not confirm route within timeout; answering anyway", zap.Duration("timeout", r.timeout))
+				r.logger.Warn("routeros did not confirm route within timeout; answering anyway",
+					zap.Duration("timeout", r.timeout), zap.Duration("hw_delay", r.hwDelay))
 			}
 			return nil
 		}

@@ -24,7 +24,7 @@ const (
 
 // dynamic entry states
 const (
-	stateInflight uint8 = iota // an add/set for this entry is in flight
+	stateInflight uint8 = iota // an add/set for this entry is in flight, or was confirmed less than hwDelay ago
 	stateSynced                // exists on the router with id
 	stateOffline               // learned while disconnected; sync will add it
 )
@@ -96,6 +96,12 @@ type pool struct {
 	table    string
 	distance int
 	closed   bool
+	// hwDelay is how long a route stays in flight after the router confirmed
+	// its add/set. The switch chip installs a /32 some tens of milliseconds
+	// after the API reply and keeps forwarding by the old route until then
+	// (see holdFlight). Zero settles a route as soon as the router replies.
+	// Immutable after newPool.
+	hwDelay time.Duration
 	// flights holds one completion channel per IP whose add/set was issued by
 	// Learn and has not been settled by Apply yet. Guarded by mu. An entry is
 	// registered in the critical section that sets stateInflight and removed
@@ -121,6 +127,7 @@ type poolConfig struct {
 	replace      bool
 	routingTable string
 	distance     int
+	hwDelay      time.Duration // see pool.hwDelay; zero disables the hold
 }
 
 func newPool(be backend, logger *zap.Logger, cfg poolConfig) *pool {
@@ -144,6 +151,7 @@ func newPool(be backend, logger *zap.Logger, cfg poolConfig) *pool {
 		replace:     cfg.replace,
 		table:       cfg.routingTable,
 		distance:    cfg.distance,
+		hwDelay:     max(cfg.hwDelay, 0),
 	}
 }
 
@@ -232,7 +240,8 @@ type action struct {
 	oldGw  uint8 // for actSet rollback
 	oldSyn bool
 	// done is closed by Apply when this IP's route has settled on the router
-	// (installed, rejected, left offline or orphaned). See pool.flights.
+	// (installed and hwDelay over, rejected, left offline or orphaned). See
+	// pool.flights.
 	done chan struct{}
 }
 
@@ -525,17 +534,87 @@ func (p *pool) evictLocked(removeIDs []uint32) []uint32 {
 // the router replies. Each action's completion channel is closed as soon as
 // its own route has settled, not when the whole batch returns. It must be
 // called outside the lock.
+//
+// With hwDelay set, a route the router accepted settles hwDelay after that
+// reply (see holdFlight). Apply returns only when the last such hold of its
+// own actions has expired, so the caller's transaction (opMu, the plugin's
+// opsWG) spans everything that still changes these entries, exactly as it
+// does without the delay.
 func (p *pool) Apply(acts []action, removeIDs []uint32) {
+	var held []chan struct{}
+	p.runActions(acts, &held)
+	if len(removeIDs) > 0 {
+		if err := p.be.RemoveRoutes(removeIDs); err != nil {
+			p.logger.Warn("remove evicted routes failed (will be cleaned by next sync)", zap.Int("count", len(removeIDs)), zap.Error(err))
+		}
+	}
+	for _, ch := range held {
+		<-ch
+	}
+}
+
+// landLocked records that the router confirmed the write of a. It reports
+// whether the flight must be held open for hwDelay. If not, the entry is
+// synced here and the caller settles the flight in the same critical section.
+// Caller holds mu and has checked that a.e is still the pool's inflight entry.
+func (p *pool) landLocked(a action) (hold bool) {
+	if p.hwDelay > 0 && a.done != nil {
+		return true
+	}
+	a.e.state = stateSynced
+	return false
+}
+
+// holdFlight keeps the flight of a open for hwDelay after the router
+// confirmed its route, then marks the entry synced and settles the flight.
+//
+// On a switch with L3 hardware offloading the API reply only means the route
+// is in RouterOS's table. The chip gets the /32 some tens of milliseconds
+// later and until then keeps forwarding that destination by the route it
+// already has (the default route). A client that received its DNS answer in
+// between would connect over the old path and be moved to the new one in the
+// middle of the connection. RouterOS has no per-route signal for "now in
+// hardware" that could be waited for instead.
+//
+// Until the timer fires the entry is still stateInflight with its flight
+// registered, so everything that holds for a write in progress holds here
+// too: FastHit misses, later queries join the flight, eviction and Sync leave
+// the entry alone. The one difference is that e.id is already set, as it is
+// during a set, so a Flush or Close in this window removes the route.
+//
+// Every IP has its own timer, started when its own write returned: an IP is
+// not held for the rest of the batch it was written in. held collects the
+// flights for Apply to wait on.
+func (p *pool) holdFlight(a action, held *[]chan struct{}) {
+	*held = append(*held, a.done)
+	time.AfterFunc(p.hwDelay, func() {
+		p.mu.Lock()
+		// A Flush that did not wait for this Apply may have dropped the
+		// entry (and removed its route, by the id). Then there is no state
+		// left to update, only waiters to release.
+		if a.e.state == stateInflight && p.dyn[a.e.ip] == a.e {
+			a.e.state = stateSynced
+		}
+		p.settleLocked(a)
+		p.mu.Unlock()
+	})
+}
+
+// runActions is the body of Apply: it issues the API calls of acts one after
+// the other. Flights that are held open past the router's reply are appended
+// to held.
+func (p *pool) runActions(acts []action, held *[]chan struct{}) {
 	for _, a := range acts {
 		switch a.kind {
 		case actAdd:
 			id, err := p.be.AddRoute(netip.PrefixFrom(ipFromU32(a.e.ip), 32), a.gw)
-			orphan := false
+			orphan, hold := false, false
 			p.mu.Lock()
 			if a.e.state == stateInflight && p.dyn[a.e.ip] == a.e {
 				switch {
 				case err == nil:
-					a.e.id, a.e.state = id, stateSynced
+					a.e.id = id
+					hold = p.landLocked(a)
 				case errors.Is(err, errNotConnected) || !isTrap(err):
 					a.e.state = stateOffline // transport problem: retry via sync
 				default:
@@ -546,8 +625,13 @@ func (p *pool) Apply(acts []action, removeIDs []uint32) {
 				// was running. Reclaim the late route immediately.
 				orphan = true
 			}
-			p.settleLocked(a)
+			if !hold {
+				p.settleLocked(a)
+			}
 			p.mu.Unlock()
+			if hold {
+				p.holdFlight(a, held)
+			}
 			if orphan {
 				if rmErr := p.be.RemoveRoutes([]uint32{id}); rmErr != nil {
 					p.logger.Warn("remove late orphan route failed", zap.Uint32("id", id), zap.Error(rmErr))
@@ -558,12 +642,12 @@ func (p *pool) Apply(acts []action, removeIDs []uint32) {
 			}
 		case actSet:
 			err := p.be.SetRoute(a.e.id, a.gw)
-			readd := false
+			readd, hold := false, false
 			p.mu.Lock()
 			if a.e.state == stateInflight && p.dyn[a.e.ip] == a.e {
 				switch {
 				case err == nil:
-					a.e.state = stateSynced
+					hold = p.landLocked(a)
 				case isNotFoundTrap(err):
 					// The route was deleted behind our back. This also applies
 					// to a direct synced->replace set: rolling back to oldSyn
@@ -584,21 +668,19 @@ func (p *pool) Apply(acts []action, removeIDs []uint32) {
 			// Outside the if: an orphaned set settles too. On readd the entry
 			// stays inflight and the channel is handed to the add below, which
 			// closes it when the route has really settled.
-			if !readd {
+			if !readd && !hold {
 				p.settleLocked(a)
 			}
 			p.mu.Unlock()
+			if hold {
+				p.holdFlight(a, held)
+			}
 			if err != nil {
 				p.logger.Warn("set gateway failed", zap.Stringer("ip", ipFromU32(a.e.ip)), zap.Stringer("gateway", a.gw), zap.Error(err))
 			}
 			if readd {
-				p.Apply([]action{{kind: actAdd, e: a.e, gw: a.gw, done: a.done}}, nil)
+				p.runActions([]action{{kind: actAdd, e: a.e, gw: a.gw, done: a.done}}, held)
 			}
-		}
-	}
-	if len(removeIDs) > 0 {
-		if err := p.be.RemoveRoutes(removeIDs); err != nil {
-			p.logger.Warn("remove evicted routes failed (will be cleaned by next sync)", zap.Int("count", len(removeIDs)), zap.Error(err))
 		}
 	}
 }

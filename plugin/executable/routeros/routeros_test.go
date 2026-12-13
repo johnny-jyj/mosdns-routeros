@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/IrineSistiana/mosdns/v5/pkg/query_context"
+	"github.com/IrineSistiana/mosdns/v5/pkg/utils"
 	"github.com/IrineSistiana/mosdns/v5/plugin/executable/sequence"
 	"github.com/miekg/dns"
 	"go.uber.org/zap"
@@ -95,6 +96,59 @@ func TestNormalizeAddress(t *testing.T) {
 
 // Review #2: the first successful connection applies on_start (adopt), later
 // ones clean. startupDiag is skipped here because cl is nil.
+func TestParseHWDelay(t *testing.T) {
+	for in, want := range map[string]time.Duration{
+		"":       defaultHWDelay,
+		"0":      0,
+		"0s":     0,
+		"0ms":    0,
+		"50ms":   50 * time.Millisecond,
+		"100ms":  100 * time.Millisecond,
+		"0.25s":  250 * time.Millisecond,
+		"4999ms": 4999 * time.Millisecond,
+	} {
+		if got, err := parseHWDelay(in); err != nil || got != want {
+			t.Errorf("%q -> %v, %v; want %v", in, got, err, want)
+		}
+	}
+	// No unit, negative, not a duration, or so long that mosdns would end
+	// the query before the hold is over: rejected, never silently adjusted.
+	for _, in := range []string{"100", "-1ms", "-0.1s", "abc", "100 ms", "5s", "5000ms", "1m"} {
+		if d, err := parseHWDelay(in); err == nil {
+			t.Errorf("%q accepted as %v", in, d)
+		}
+	}
+	if defaultHWDelay <= 0 || defaultHWDelay >= mosdnsQueryTimeout {
+		t.Fatalf("default %v", defaultHWDelay)
+	}
+}
+
+// The YAML scalar a user is most likely to write for "off" is a bare 0, which
+// the config loader hands over as a number, not a string.
+func TestHWDelayArgDecoding(t *testing.T) {
+	for _, tc := range []struct {
+		in   any
+		want time.Duration
+	}{
+		{0, 0},
+		{"0", 0},
+		{"150ms", 150 * time.Millisecond},
+		{nil, defaultHWDelay},
+	} {
+		raw := map[string]any{"address": "192.168.88.1", "username": "u", "gateway": "192.168.88.254"}
+		if tc.in != nil {
+			raw["hw_delay"] = tc.in
+		}
+		var a Args
+		if err := utils.WeakDecode(raw, &a); err != nil {
+			t.Fatalf("%v: %v", tc.in, err)
+		}
+		if got, err := parseHWDelay(a.HWDelay); err != nil || got != tc.want {
+			t.Errorf("hw_delay: %v -> %q -> %v, %v; want %v", tc.in, a.HWDelay, got, err, tc.want)
+		}
+	}
+}
+
 func TestOnConnectedFirstTimeAdopts(t *testing.T) {
 	f := newFake()
 	p, _, _ := newTestPool(t, f, 100, false)
@@ -523,7 +577,7 @@ func mustBlock(t *testing.T, ch chan struct{}, what string) {
 func newWaitRouterOS(p *pool, gw uint8, timeout time.Duration) *RouterOS {
 	return &RouterOS{
 		logger: zap.NewNop(), cl: newClient(clientConfig{}, zap.NewNop()), pool: p,
-		defGw: gw, wait: true, timeout: timeout, onExit: "keep",
+		defGw: gw, wait: true, timeout: timeout, hwDelay: p.hwDelay, onExit: "keep",
 	}
 }
 
@@ -639,6 +693,165 @@ func TestWaitModeJoinTimesOut(t *testing.T) {
 	}
 }
 
+// Regression test for notes/routeros-wait-hardware-window.md at the level the
+// client sees: the response is released hw_delay after the router confirmed
+// the route, and a query that arrives inside that window is held with it
+// instead of being answered from the pool.
+func TestWaitModeHoldsResponseForHWDelay(t *testing.T) {
+	const delay = 120 * time.Millisecond
+	be := newGate()
+	p, a, _ := newDelayPool(t, be, 100, false, delay)
+	p.finishStatic()
+	r := newWaitRouterOS(p, a, 5*time.Second)
+
+	owner := execAsync(t, r, queryWithA(1))
+	be.awaitAdd(t, "1.1.1.1/32")
+	passed := time.Now() // the add returns after this
+	be.pass(1)
+	waitRoutes(t, be.fakeBackend, 1)
+	joiner := execAsync(t, r, queryWithA(1)) // arrives after the router's reply
+	mustBlock(t, owner, "owner inside hw_delay")
+	mustBlock(t, joiner, "query arriving inside hw_delay")
+	mustClose(t, owner, "owner")
+	mustClose(t, joiner, "joiner")
+	if held := time.Since(passed); held < delay {
+		t.Fatalf("responses released %v after the add returned, hw_delay is %v", held, delay)
+	}
+	if be.adds != 1 || !p.FastHit(addrs("1.1.1.1"), a) {
+		t.Fatalf("adds=%d", be.adds)
+	}
+
+	// Settled: a known IP is answered from the pool, with no hold.
+	start := time.Now()
+	mustClose(t, execAsync(t, r, queryWithA(1)), "pool hit")
+	if d := time.Since(start); d >= delay {
+		t.Fatalf("pool hit was held for %v", d)
+	}
+	r.opsWG.Wait()
+}
+
+// timeout bounds the API command, not the hold that follows it. A route the
+// router confirmed inside timeout still gets its whole hw_delay before the
+// response is released, even when the two together exceed timeout.
+func TestWaitModeTimeoutDoesNotCutHWDelay(t *testing.T) {
+	const addTakes, timeout, delay = 150 * time.Millisecond, 200 * time.Millisecond, 100 * time.Millisecond
+	be := &slowBackend{fakeBackend: newFake(), delay: addTakes}
+	p, a, _ := newDelayPool(t, be, 100, false, delay)
+	p.finishStatic()
+	r := newWaitRouterOS(p, a, timeout)
+
+	start := time.Now()
+	if err := r.Exec(context.Background(), queryWithA(1)); err != nil {
+		t.Fatal(err)
+	}
+	if took := time.Since(start); took < addTakes+delay {
+		t.Fatalf("response released after %v: add %v plus hw_delay %v not waited out", took, addTakes, delay)
+	}
+	if !p.FastHit(addrs("1.1.1.1"), a) {
+		t.Fatal("response released before the route settled")
+	}
+	r.opsWG.Wait()
+}
+
+// The hold stays bounded when the router never answers: timeout plus
+// hw_delay, then the response goes out.
+func TestWaitModeHWDelayStillTimesOut(t *testing.T) {
+	const timeout, delay = 30 * time.Millisecond, 40 * time.Millisecond
+	be := newGate()
+	p, a, _ := newDelayPool(t, be, 100, false, delay)
+	p.finishStatic()
+	r := newWaitRouterOS(p, a, timeout)
+
+	start := time.Now()
+	owner := execAsync(t, r, queryWithA(1))
+	be.awaitAdd(t, "1.1.1.1/32") // and never let through while the query waits
+	mustClose(t, owner, "owner after timeout")
+	if took := time.Since(start); took < timeout+delay {
+		t.Fatalf("owner returned after %v, before timeout %v plus hw_delay %v", took, timeout, delay)
+	}
+	be.pass(1)
+	r.opsWG.Wait()
+	if be.adds != 1 || !p.FastHit(addrs("1.1.1.1"), a) || len(p.flights) != 0 {
+		t.Fatalf("adds=%d flights=%d", be.adds, len(p.flights))
+	}
+}
+
+// Flush and Close wait for Apply, and Apply lasts until its routes have
+// settled. So neither runs with a route still inside hw_delay, and the
+// queries held by it are released as usual.
+func TestFlushAndCloseWaitForHWDelay(t *testing.T) {
+	const delay = 120 * time.Millisecond
+	be := newGate()
+	p, a, _ := newDelayPool(t, be, 100, false, delay)
+	p.finishStatic()
+	r := newWaitRouterOS(p, a, 5*time.Second)
+
+	owner := execAsync(t, r, queryWithA(1))
+	be.awaitAdd(t, "1.1.1.1/32")
+	be.pass(1)
+	waitRoutes(t, be.fakeBackend, 1)
+	flushed := make(chan struct{})
+	go func() {
+		r.flush()
+		close(flushed)
+	}()
+	mustBlock(t, flushed, "flush inside hw_delay")
+	mustClose(t, owner, "owner")
+	mustClose(t, flushed, "flush")
+	if be.count() != 0 || p.Stats().Dynamic != 0 || len(p.flights) != 0 {
+		t.Fatalf("after flush: routes=%d pool=%+v flights=%d", be.count(), p.Stats(), len(p.flights))
+	}
+
+	owner = execAsync(t, r, queryWithA(2))
+	be.awaitAdd(t, "1.1.1.2/32")
+	be.pass(1)
+	waitRoutes(t, be.fakeBackend, 1)
+	closed := make(chan struct{})
+	go func() {
+		_ = r.Close()
+		close(closed)
+	}()
+	mustBlock(t, closed, "Close inside hw_delay")
+	mustClose(t, owner, "owner")
+	mustClose(t, closed, "Close")
+	if st := p.Stats(); st.Inflight != 0 || st.Synced != 1 || len(p.flights) != 0 {
+		t.Fatalf("after close: pool=%+v flights=%d", st, len(p.flights))
+	}
+}
+
+// wait:false holds no response, so hw_delay must not hold its worker either.
+// The pool is built with the delay Init derives for wait:false from the
+// default hw_delay.
+func TestAsyncModeWorkerIsNotHeld(t *testing.T) {
+	if d := effectiveHWDelay(defaultHWDelay, true); d != defaultHWDelay {
+		t.Fatalf("wait:true got hw_delay %v", d)
+	}
+	f := newFake()
+	p, a, _ := newDelayPool(t, f, 1000, false, effectiveHWDelay(defaultHWDelay, false))
+	p.finishStatic()
+	r := &RouterOS{
+		logger: zap.NewNop(), cl: newClient(clientConfig{}, zap.NewNop()),
+		pool: p, defGw: a, wait: false, timeout: 5 * time.Second, onExit: "keep",
+		queue: make(chan func(), 256), queueSlots: make(chan struct{}, 256),
+	}
+	r.workerWG.Add(1)
+	go r.worker()
+	start := time.Now()
+	for i := 1; i <= 200; i++ {
+		if err := r.Exec(context.Background(), queryWithA(byte(i))); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := r.Close(); err != nil {
+		t.Fatal(err)
+	}
+	// 200 routes held one after the other for the default hw_delay would
+	// take 20 seconds.
+	if took := time.Since(start); took > 5*time.Second || f.adds != 200 {
+		t.Fatalf("200 async routes took %v, adds=%d", took, f.adds)
+	}
+}
+
 func TestAsyncModeDoesNotWaitForInflight(t *testing.T) {
 	be := newGate()
 	p, a, _ := newTestPool(t, be, 100, false)
@@ -724,114 +937,150 @@ func (b *slowBackend) SetRoute(id uint32, gw netip.Addr) error {
 	return b.fakeBackend.SetRoute(id, gw)
 }
 
-// The property the fix is about, under contention: whenever Exec returns,
-// every IP of its answer has its route installed. Answers overlap, arrive in
-// different record orders and race for ownership of the same addresses.
-func TestWaitModeRouteInPlaceWhenExecReturns(t *testing.T) {
-	be := &slowBackend{fakeBackend: newFake(), delay: 50 * time.Microsecond}
-	p, a, _ := newTestPool(t, be, 10000, false)
-	p.finishStatic()
-	r := newWaitRouterOS(p, a, 30*time.Second)
+// stampBackend is a slowBackend that remembers when the router accepted the
+// add of each address.
+type stampBackend struct {
+	slowBackend
+	accepted sync.Map // netip.Addr -> time.Time
+}
 
-	const workers, rounds = 16, 300
-	var wg sync.WaitGroup
-	for w := 0; w < workers; w++ {
-		wg.Add(1)
-		go func(w int) {
-			defer wg.Done()
-			for i := 0; i < rounds; i++ {
-				want := contendedAnswer(w, i, 0)
-				start := time.Now()
-				if err := r.Exec(context.Background(), queryWithAddrs(want)); err != nil {
-					t.Errorf("Exec: %v", err)
-					return
-				}
-				if d := time.Since(start); d > 10*time.Second {
-					t.Errorf("Exec held for %v: a wake-up was lost", d)
-					return
-				}
-				if !p.FastHit(want, a) {
-					t.Errorf("Exec returned before every route of %v was installed", want)
-					return
-				}
+func (b *stampBackend) AddRoute(dst netip.Prefix, gw netip.Addr) (uint32, error) {
+	id, err := b.slowBackend.AddRoute(dst, gw)
+	if err == nil {
+		b.accepted.Store(dst.Addr(), time.Now())
+	}
+	return id, err
+}
+
+// The property both fixes are about, under contention: whenever Exec returns,
+// every IP of its answer has its route installed, and the router accepted
+// that route at least hw_delay ago. Answers overlap, arrive in different
+// record orders and race for ownership of the same addresses.
+func TestWaitModeRouteInPlaceWhenExecReturns(t *testing.T) {
+	for _, delay := range []time.Duration{0, 2 * time.Millisecond} {
+		t.Run("hw_delay="+delay.String(), func(t *testing.T) {
+			be := &stampBackend{slowBackend: slowBackend{fakeBackend: newFake(), delay: 50 * time.Microsecond}}
+			p, a, _ := newDelayPool(t, be, 10000, false, delay)
+			p.finishStatic()
+			r := newWaitRouterOS(p, a, 30*time.Second)
+
+			const workers, rounds = 16, 300
+			var wg sync.WaitGroup
+			for w := 0; w < workers; w++ {
+				wg.Add(1)
+				go func(w int) {
+					defer wg.Done()
+					for i := 0; i < rounds; i++ {
+						want := contendedAnswer(w, i, 0)
+						start := time.Now()
+						if err := r.Exec(context.Background(), queryWithAddrs(want)); err != nil {
+							t.Errorf("Exec: %v", err)
+							return
+						}
+						returned := time.Now()
+						if d := returned.Sub(start); d > 10*time.Second {
+							t.Errorf("Exec held for %v: a wake-up was lost", d)
+							return
+						}
+						if !p.FastHit(want, a) {
+							t.Errorf("Exec returned before every route of %v was installed", want)
+							return
+						}
+						for _, ip := range want {
+							at, ok := be.accepted.Load(ip)
+							if !ok {
+								t.Errorf("Exec returned without a route for %v", ip)
+								return
+							}
+							if age := returned.Sub(at.(time.Time)); age < delay {
+								t.Errorf("Exec returned %v after the router accepted %v, hw_delay is %v", age, ip, delay)
+								return
+							}
+						}
+					}
+				}(w)
 			}
-		}(w)
-	}
-	wg.Wait()
-	r.opsWG.Wait()
-	st := p.Stats()
-	if st.Inflight != 0 || st.Offline != 0 || len(p.flights) != 0 {
-		t.Fatalf("stats=%+v flights=%d", st, len(p.flights))
-	}
-	// One add per distinct address: joining never duplicates a route.
-	if be.adds != st.Dynamic || be.count() != st.Dynamic {
-		t.Fatalf("adds=%d routes=%d pool=%d", be.adds, be.count(), st.Dynamic)
+			wg.Wait()
+			r.opsWG.Wait()
+			st := p.Stats()
+			if st.Inflight != 0 || st.Offline != 0 || len(p.flights) != 0 {
+				t.Fatalf("stats=%+v flights=%d", st, len(p.flights))
+			}
+			// One add per distinct address: joining never duplicates a route.
+			if be.adds != st.Dynamic || be.count() != st.Dynamic {
+				t.Fatalf("adds=%d routes=%d pool=%d", be.adds, be.count(), st.Dynamic)
+			}
+		})
 	}
 }
 
 // Same contention with everything that can go wrong at once: adds and sets
 // failing by trap or transport, two gateways replacing each other, and Flush
-// running in between. Nothing here asserts on routes; it asserts that no
-// query is ever left waiting on a channel nobody closes, and that the server
-// does not panic.
+// running in between, without and with hw_delay. Nothing here asserts on
+// routes; it asserts that no query is ever left waiting on a channel nobody
+// closes, and that the server does not panic.
 func TestWaitModeNoLostWakeupUnderFailuresAndFlush(t *testing.T) {
-	be := &slowBackend{fakeBackend: newFake(), delay: 20 * time.Microsecond}
-	p, a, b := newTestPool(t, be, 24, true) // small cap: eviction runs too
-	p.finishStatic()
-	r := newWaitRouterOS(p, a, 30*time.Second)
-	viaB := &gwExec{r: r, gw: b}
+	for _, delay := range []time.Duration{0, 500 * time.Microsecond} {
+		t.Run("hw_delay="+delay.String(), func(t *testing.T) {
+			be := &slowBackend{fakeBackend: newFake(), delay: 20 * time.Microsecond}
+			p, a, b := newDelayPool(t, be, 24, true, delay) // small cap: eviction runs too
+			p.finishStatic()
+			r := newWaitRouterOS(p, a, 30*time.Second)
+			viaB := &gwExec{r: r, gw: b}
 
-	stop := make(chan struct{})
-	var chaos sync.WaitGroup
-	chaos.Add(1)
-	go func() {
-		defer chaos.Done()
-		errs := []error{nil, deviceErr("failure: nope"), nil, errors.New("transport"), nil, deviceErr("no such item")}
-		for i := 0; ; i++ {
-			select {
-			case <-stop:
-				return
-			case <-time.After(300 * time.Microsecond):
-			}
-			be.mu.Lock()
-			be.addErr = errs[i%len(errs)]
-			be.setErr = errs[(i+3)%len(errs)]
-			be.mu.Unlock()
-			if i%7 == 0 {
-				r.flush()
-			}
-		}
-	}()
+			stop := make(chan struct{})
+			var chaos sync.WaitGroup
+			chaos.Add(1)
+			go func() {
+				defer chaos.Done()
+				errs := []error{nil, deviceErr("failure: nope"), nil, errors.New("transport"), nil, deviceErr("no such item")}
+				for i := 0; ; i++ {
+					select {
+					case <-stop:
+						return
+					case <-time.After(300 * time.Microsecond):
+					}
+					be.mu.Lock()
+					be.addErr = errs[i%len(errs)]
+					be.setErr = errs[(i+3)%len(errs)]
+					be.mu.Unlock()
+					if i%7 == 0 {
+						r.flush()
+					}
+				}
+			}()
 
-	const workers, rounds, space = 16, 300, 48
-	var wg sync.WaitGroup
-	for w := 0; w < workers; w++ {
-		wg.Add(1)
-		go func(w int) {
-			defer wg.Done()
-			var ex sequence.Executable = r
-			if w%3 == 0 {
-				ex = viaB
+			const workers, rounds, space = 16, 300, 48
+			var wg sync.WaitGroup
+			for w := 0; w < workers; w++ {
+				wg.Add(1)
+				go func(w int) {
+					defer wg.Done()
+					var ex sequence.Executable = r
+					if w%3 == 0 {
+						ex = viaB
+					}
+					for i := 0; i < rounds; i++ {
+						start := time.Now()
+						if err := ex.Exec(context.Background(), queryWithAddrs(contendedAnswer(w, i, space))); err != nil {
+							t.Errorf("Exec: %v", err)
+							return
+						}
+						if d := time.Since(start); d > 10*time.Second {
+							t.Errorf("Exec held for %v: a wake-up was lost", d)
+							return
+						}
+					}
+				}(w)
 			}
-			for i := 0; i < rounds; i++ {
-				start := time.Now()
-				if err := ex.Exec(context.Background(), queryWithAddrs(contendedAnswer(w, i, space))); err != nil {
-					t.Errorf("Exec: %v", err)
-					return
-				}
-				if d := time.Since(start); d > 10*time.Second {
-					t.Errorf("Exec held for %v: a wake-up was lost", d)
-					return
-				}
+			wg.Wait()
+			close(stop)
+			chaos.Wait()
+			r.opsWG.Wait()
+			if st := p.Stats(); st.Inflight != 0 || len(p.flights) != 0 {
+				t.Fatalf("stats=%+v flights=%d", st, len(p.flights))
 			}
-		}(w)
-	}
-	wg.Wait()
-	close(stop)
-	chaos.Wait()
-	r.opsWG.Wait()
-	if st := p.Stats(); st.Inflight != 0 || len(p.flights) != 0 {
-		t.Fatalf("stats=%+v flights=%d", st, len(p.flights))
+		})
 	}
 }
 

@@ -169,6 +169,15 @@ func newTestPool(t *testing.T, be backend, maxDyn int, replace bool) (*pool, uin
 	return p, a, b
 }
 
+// newDelayPool is newTestPool with hw_delay set.
+func newDelayPool(t *testing.T, be backend, maxDyn int, replace bool, hwDelay time.Duration) (*pool, uint8, uint8) {
+	t.Helper()
+	p := newPool(be, zap.NewNop(), poolConfig{maxDyn: maxDyn, replace: replace, hwDelay: hwDelay})
+	a, _ := p.gateway(gwA)
+	b, _ := p.gateway(gwB)
+	return p, a, b
+}
+
 func learn(p *pool, gw uint8, ips ...string) {
 	addrs := make([]netip.Addr, len(ips))
 	for i, s := range ips {
@@ -346,11 +355,14 @@ func TestFlightSettledOnEveryExit(t *testing.T) {
 		return acts, waits
 	}
 	cases := []struct {
-		name  string
+		name string
+		// held: the router accepted the write, so with hw_delay the flight
+		// stays open that much longer. Every other exit settles at once.
+		held  bool
 		setup func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{})
 		check func(t *testing.T, p *pool, f *fakeBackend)
 	}{
-		{"add ok", func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
+		{"add ok", true, func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
 			acts, _, waits := learnW(p, addrs(ip), a)
 			return acts, waits
 		}, func(t *testing.T, p *pool, f *fakeBackend) {
@@ -358,7 +370,7 @@ func TestFlightSettledOnEveryExit(t *testing.T) {
 				t.Fatalf("%+v", st)
 			}
 		}},
-		{"add rejected by trap", func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
+		{"add rejected by trap", false, func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
 			acts, _, waits := learnW(p, addrs(ip), a)
 			f.addErr = deviceErr("failure: nope")
 			return acts, waits
@@ -367,7 +379,7 @@ func TestFlightSettledOnEveryExit(t *testing.T) {
 				t.Fatalf("%+v", st)
 			}
 		}},
-		{"add transport error", func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
+		{"add transport error", false, func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
 			acts, _, waits := learnW(p, addrs(ip), a)
 			f.addErr = errors.New("transport")
 			return acts, waits
@@ -376,7 +388,7 @@ func TestFlightSettledOnEveryExit(t *testing.T) {
 				t.Fatalf("%+v", st)
 			}
 		}},
-		{"add after disconnect", func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
+		{"add after disconnect", false, func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
 			acts, _, waits := learnW(p, addrs(ip), a)
 			disconnect(f)
 			return acts, waits
@@ -385,7 +397,7 @@ func TestFlightSettledOnEveryExit(t *testing.T) {
 				t.Fatalf("%+v", st)
 			}
 		}},
-		{"add orphaned by flush", func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
+		{"add orphaned by flush", false, func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
 			acts, _, waits := learnW(p, addrs(ip), a)
 			p.Flush()
 			return acts, waits
@@ -394,14 +406,14 @@ func TestFlightSettledOnEveryExit(t *testing.T) {
 				t.Fatalf("%+v router=%d", st, f.count())
 			}
 		}},
-		{"set ok", func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
+		{"set ok", true, func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
 			return replaceSet(t, p, a, b)
 		}, func(t *testing.T, p *pool, f *fakeBackend) {
 			if r, _ := f.find(ip + "/32"); r.gw != gwB || p.Stats().Synced != 1 {
 				t.Fatalf("route=%+v stats=%+v", r, p.Stats())
 			}
 		}},
-		{"set rejected, rolled back", func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
+		{"set rejected, rolled back", false, func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
 			acts, waits := replaceSet(t, p, a, b)
 			f.setErr = deviceErr("failure: nope")
 			return acts, waits
@@ -410,7 +422,7 @@ func TestFlightSettledOnEveryExit(t *testing.T) {
 				t.Fatalf("route=%+v stats=%+v", r, p.Stats())
 			}
 		}},
-		{"set transport error", func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
+		{"set transport error", false, func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
 			acts, waits := replaceSet(t, p, a, b)
 			f.setErr = errors.New("transport")
 			return acts, waits
@@ -419,7 +431,7 @@ func TestFlightSettledOnEveryExit(t *testing.T) {
 				t.Fatalf("%+v", st)
 			}
 		}},
-		{"set orphaned by flush", func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
+		{"set orphaned by flush", false, func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
 			acts, waits := replaceSet(t, p, a, b)
 			p.Flush()
 			return acts, waits
@@ -428,7 +440,7 @@ func TestFlightSettledOnEveryExit(t *testing.T) {
 				t.Fatalf("%+v router=%d", st, f.count())
 			}
 		}},
-		{"set on deleted route re-adds", func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
+		{"set on deleted route re-adds", true, func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
 			acts, waits := replaceSet(t, p, a, b)
 			r, _ := f.find(ip + "/32")
 			f.mu.Lock()
@@ -440,7 +452,7 @@ func TestFlightSettledOnEveryExit(t *testing.T) {
 				t.Fatalf("route=%+v ok=%v stats=%+v adds=%d", r, ok, p.Stats(), f.adds)
 			}
 		}},
-		{"retry set rejected keeps stale id", func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
+		{"retry set rejected keeps stale id", false, func(t *testing.T, p *pool, f *fakeBackend, a, b uint8) ([]action, []chan struct{}) {
 			learn(p, a, ip)
 			p.mu.Lock()
 			p.dyn[0x01010101].state = stateOffline
@@ -457,30 +469,51 @@ func TestFlightSettledOnEveryExit(t *testing.T) {
 			}
 		}},
 	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			f := newFake()
-			p, a, b := newTestPool(t, f, 100, true)
-			p.finishStatic()
-			acts, waits := tc.setup(t, p, f, a, b)
-			if len(waits) != 1 || waits[0] != acts[0].done || chanClosed(waits[0]) {
-				t.Fatalf("setup: waits=%d", len(waits))
+	// Without hw_delay, and with it. A write the router accepted is held for
+	// the delay. One that failed has nothing to wait for and must not be held;
+	// for those the delay is made long enough to tell.
+	for _, withDelay := range []bool{false, true} {
+		for _, tc := range cases {
+			name, delay := tc.name, time.Duration(0)
+			if withDelay {
+				name, delay = name+", hw_delay", 30*time.Millisecond
+				if !tc.held {
+					delay = 5 * time.Second
+				}
 			}
-			if len(p.flights) != 1 {
-				t.Fatalf("setup: flights=%d", len(p.flights))
-			}
-			p.Apply(acts, nil)
-			if !chanClosed(waits[0]) {
-				t.Fatal("flight left open")
-			}
-			if len(p.flights) != 0 {
-				t.Fatalf("flights=%d after settle", len(p.flights))
-			}
-			if st := p.Stats(); st.Inflight != 0 {
-				t.Fatalf("entry left inflight: %+v", st)
-			}
-			tc.check(t, p, f)
-		})
+			t.Run(name, func(t *testing.T) {
+				f := newFake()
+				p, a, b := newTestPool(t, f, 100, true)
+				p.finishStatic()
+				acts, waits := tc.setup(t, p, f, a, b)
+				p.hwDelay = delay // after the setup, which writes routes of its own
+				if len(waits) != 1 || waits[0] != acts[0].done || chanClosed(waits[0]) {
+					t.Fatalf("setup: waits=%d", len(waits))
+				}
+				if len(p.flights) != 1 {
+					t.Fatalf("setup: flights=%d", len(p.flights))
+				}
+				start := time.Now()
+				p.Apply(acts, nil)
+				took := time.Since(start)
+				if withDelay && tc.held && took < delay {
+					t.Fatalf("Apply returned after %v, before hw_delay %v was over", took, delay)
+				}
+				if withDelay && !tc.held && took > 3*time.Second {
+					t.Fatalf("Apply took %v: a write that did not succeed was held for hw_delay", took)
+				}
+				if !chanClosed(waits[0]) {
+					t.Fatal("flight left open")
+				}
+				if len(p.flights) != 0 {
+					t.Fatalf("flights=%d after settle", len(p.flights))
+				}
+				if st := p.Stats(); st.Inflight != 0 {
+					t.Fatalf("entry left inflight: %+v", st)
+				}
+				tc.check(t, p, f)
+			})
+		}
 	}
 }
 
@@ -640,6 +673,237 @@ func TestFlightPerIPNotification(t *testing.T) {
 	}
 	be.pass(1)
 	mustClose(t, waits[1], "second ip")
+	mustClose(t, applied, "Apply")
+	if len(p.flights) != 0 {
+		t.Fatalf("flights=%d", len(p.flights))
+	}
+}
+
+// waitRoutes blocks until the fake router holds n routes, i.e. until the add
+// that makes it n has been accepted.
+func waitRoutes(t *testing.T, f *fakeBackend, n int) {
+	t.Helper()
+	for end := time.Now().Add(2 * time.Second); f.count() != n; {
+		if time.Now().After(end) {
+			t.Fatalf("router has %d routes, want %d", f.count(), n)
+		}
+		time.Sleep(200 * time.Microsecond)
+	}
+}
+
+// Regression test for notes/routeros-wait-hardware-window.md: the router's
+// reply to an add is not the moment the switch chip forwards by the new
+// route. With hw_delay the flight stays open, and the entry in flight, for
+// that long after the reply, so a wait:true answer is not released early and
+// a query arriving in between joins instead of taking the fast path.
+func TestHWDelayHoldsFlightAfterAdd(t *testing.T) {
+	const delay = 150 * time.Millisecond
+	be := newGate()
+	p, a, _ := newDelayPool(t, be, 100, false, delay)
+	p.finishStatic()
+	ip := addrs("1.1.1.1")
+	acts, _, waits := learnW(p, ip, a)
+	applied := make(chan struct{})
+	go func() {
+		p.Apply(acts, nil)
+		close(applied)
+	}()
+	be.awaitAdd(t, "1.1.1.1/32")
+	passed := time.Now() // the add returns after this
+	be.pass(1)
+	waitRoutes(t, be.fakeBackend, 1)
+
+	// The route is on the router. Nothing may treat it as usable yet.
+	mustBlock(t, waits[0], "flight of a route the router has just confirmed")
+	if p.FastHit(ip, a) {
+		t.Fatal("FastHit succeeded inside hw_delay")
+	}
+	if st := p.Stats(); st.Inflight != 1 || st.Synced != 0 {
+		t.Fatalf("stats inside hw_delay: %+v", st)
+	}
+	if acts2, rm, w := learnW(p, ip, a); len(acts2) != 0 || len(rm) != 0 || len(w) != 1 || w[0] != waits[0] {
+		t.Fatalf("query inside hw_delay: acts=%d rm=%d waits=%d, want to join the flight", len(acts2), len(rm), len(w))
+	}
+	if chanClosed(applied) {
+		t.Fatal("Apply returned inside hw_delay")
+	}
+
+	mustClose(t, waits[0], "flight after hw_delay")
+	if held := time.Since(passed); held < delay {
+		t.Fatalf("flight closed %v after the add returned, hw_delay is %v", held, delay)
+	}
+	mustClose(t, applied, "Apply")
+	if !p.FastHit(ip, a) || len(p.flights) != 0 {
+		t.Fatalf("after hw_delay: fasthit=%v flights=%d", p.FastHit(ip, a), len(p.flights))
+	}
+	if st := p.Stats(); st.Synced != 1 || st.Inflight != 0 || be.adds != 1 {
+		t.Fatalf("stats=%+v adds=%d", st, be.adds)
+	}
+	// The entry owns the route the router created: without its id the route
+	// could never be removed again.
+	if r, ok := be.find("1.1.1.1/32"); !ok || len(p.Routes()) != 1 || p.Routes()[0].ID != formatID(r.id) {
+		t.Fatalf("pool routes %+v, router route %+v", p.Routes(), r)
+	}
+	if acts2, rm, w := learnW(p, ip, a); len(acts2) != 0 || len(rm) != 0 || len(w) != 0 {
+		t.Fatalf("settled hit returned acts=%d rm=%d waits=%d", len(acts2), len(rm), len(w))
+	}
+}
+
+// hw_delay runs per IP from that IP's own reply. The first address of a
+// batch is released while a later add of the same batch is still in flight.
+func TestHWDelayIsPerIP(t *testing.T) {
+	const delay = 120 * time.Millisecond
+	be := newGate()
+	p, a, _ := newDelayPool(t, be, 100, false, delay)
+	p.finishStatic()
+	acts, _, waits := learnW(p, addrs("1.1.1.1", "1.1.1.2"), a)
+	applied := make(chan struct{})
+	go func() {
+		p.Apply(acts, nil)
+		close(applied)
+	}()
+	be.awaitAdd(t, "1.1.1.1/32")
+	be.pass(1)
+	be.awaitAdd(t, "1.1.1.2/32") // Apply is now blocked in the second add
+	mustBlock(t, waits[0], "first ip inside its hw_delay")
+	mustClose(t, waits[0], "first ip after its hw_delay, second add still blocked")
+	if !p.FastHit(addrs("1.1.1.1"), a) {
+		t.Fatal("first ip not synced after its hw_delay")
+	}
+	if chanClosed(waits[1]) || chanClosed(applied) {
+		t.Fatal("second ip or Apply finished while its add is blocked")
+	}
+	passed := time.Now()
+	be.pass(1)
+	mustClose(t, waits[1], "second ip")
+	if held := time.Since(passed); held < delay {
+		t.Fatalf("second ip released %v after its add returned, hw_delay is %v", held, delay)
+	}
+	mustClose(t, applied, "Apply")
+	if !p.FastHit(addrs("1.1.1.1", "1.1.1.2"), a) || len(p.flights) != 0 {
+		t.Fatalf("flights=%d", len(p.flights))
+	}
+}
+
+// A set that changes the gateway of an existing route is held like an add:
+// the chip keeps forwarding by the old next hop for a while as well.
+func TestHWDelayHoldsFlightAfterSet(t *testing.T) {
+	const delay = 120 * time.Millisecond
+	f := newFake()
+	p, a, b := newTestPool(t, f, 100, true)
+	p.finishStatic()
+	learn(p, a, "1.1.1.1")
+	p.hwDelay = delay
+	ip := addrs("1.1.1.1")
+	acts, _, waits := learnW(p, ip, b)
+	if len(acts) != 1 || acts[0].kind != actSet {
+		t.Fatalf("expected one set, got %+v", acts)
+	}
+	applied := make(chan struct{})
+	start := time.Now()
+	go func() {
+		p.Apply(acts, nil)
+		close(applied)
+	}()
+	for end := time.Now().Add(2 * time.Second); ; {
+		if r, _ := f.find("1.1.1.1/32"); r.gw == gwB {
+			break
+		}
+		if time.Now().After(end) {
+			t.Fatal("set never reached the router")
+		}
+		time.Sleep(200 * time.Microsecond)
+	}
+	mustBlock(t, waits[0], "flight of a set the router has just confirmed")
+	if p.FastHit(ip, b) || p.FastHit(ip, a) {
+		t.Fatal("FastHit succeeded inside hw_delay")
+	}
+	mustClose(t, applied, "Apply")
+	if took := time.Since(start); took < delay {
+		t.Fatalf("Apply returned after %v, hw_delay is %v", took, delay)
+	}
+	if !chanClosed(waits[0]) || !p.FastHit(ip, b) || len(p.flights) != 0 || f.sets != 1 {
+		t.Fatalf("closed=%v fasthit=%v flights=%d sets=%d", chanClosed(waits[0]), p.FastHit(ip, b), len(p.flights), f.sets)
+	}
+}
+
+// A Flush that runs while a confirmed route is still inside hw_delay (only
+// possible for a caller that does not go through the plugin, which waits for
+// Apply first) removes the route by the id the entry already carries. When
+// the hold expires it must release its waiters and nothing else: not revive
+// the dropped entry, not touch a newer one for the same IP.
+func TestHWDelayFlushInsideHold(t *testing.T) {
+	const delay = 100 * time.Millisecond
+	be := newGate()
+	p, a, _ := newDelayPool(t, be, 100, false, delay)
+	p.finishStatic()
+	ip := addrs("2.2.2.2")
+	acts1, _, w1 := learnW(p, ip, a)
+	applied1 := make(chan struct{})
+	go func() {
+		p.Apply(acts1, nil)
+		close(applied1)
+	}()
+	be.awaitAdd(t, "2.2.2.2/32")
+	be.pass(1)
+	waitRoutes(t, be.fakeBackend, 1)
+
+	// Removed == 0: Flush took the route out by the entry's id. Had the entry
+	// not known its id yet, only the sweep after it would have found the route.
+	if res := p.Flush(); res.Err != "" || res.Removed != 0 {
+		t.Fatalf("flush: %+v", res)
+	}
+	if be.count() != 0 || p.Stats().Dynamic != 0 {
+		t.Fatalf("flush inside hw_delay left router=%d pool=%+v", be.count(), p.Stats())
+	}
+	acts2, _, w2 := learnW(p, ip, a) // a new entry, its add not issued yet
+	if len(acts2) != 1 || len(w2) != 1 || w2[0] == w1[0] {
+		t.Fatalf("expected a fresh flight: acts=%d waits=%d", len(acts2), len(w2))
+	}
+
+	mustClose(t, w1[0], "flight of the flushed entry")
+	mustClose(t, applied1, "first Apply")
+	if chanClosed(w2[0]) || p.flights[0x02020202] != w2[0] {
+		t.Fatal("the expired hold settled the new entry's flight")
+	}
+	if st := p.Stats(); st.Dynamic != 1 || st.Inflight != 1 || st.Synced != 0 {
+		t.Fatalf("the expired hold changed the new entry: %+v", st)
+	}
+	if be.count() != 0 {
+		t.Fatalf("router has %d routes before the new add", be.count())
+	}
+
+	be.pass(1)
+	p.Apply(acts2, nil)
+	if !chanClosed(w2[0]) || len(p.flights) != 0 || !p.FastHit(ip, a) {
+		t.Fatalf("closed=%v flights=%d", chanClosed(w2[0]), len(p.flights))
+	}
+	if st := p.Stats(); st.Synced != 1 || be.count() != 1 || be.adds != 2 {
+		t.Fatalf("stats=%+v router=%d adds=%d", st, be.count(), be.adds)
+	}
+}
+
+// Close inside hw_delay (again only reachable without the plugin in front)
+// removes the held route with the rest, and the hold expiring on a closed
+// pool only releases its waiters.
+func TestHWDelayCloseInsideHold(t *testing.T) {
+	be := newGate()
+	p, a, _ := newDelayPool(t, be, 100, false, 100*time.Millisecond)
+	p.finishStatic()
+	acts, _, waits := learnW(p, addrs("3.3.3.3"), a)
+	applied := make(chan struct{})
+	go func() {
+		p.Apply(acts, nil)
+		close(applied)
+	}()
+	be.awaitAdd(t, "3.3.3.3/32")
+	be.pass(1)
+	waitRoutes(t, be.fakeBackend, 1)
+	p.Close(true)
+	if be.count() != 0 {
+		t.Fatalf("Close(clean) inside hw_delay left %d routes", be.count())
+	}
+	mustClose(t, waits[0], "flight")
 	mustClose(t, applied, "Apply")
 	if len(p.flights) != 0 {
 		t.Fatalf("flights=%d", len(p.flights))
