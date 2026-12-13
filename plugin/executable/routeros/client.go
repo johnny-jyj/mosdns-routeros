@@ -22,6 +22,64 @@ import (
 // errNotConnected is returned by every command while the API connection is down.
 var errNotConnected = errors.New("routeros: not connected")
 
+// errConnClosed is returned for a command that was still waiting for its
+// reply when this side closed the connection (the watchdog of another
+// command, an error on another command, or Close). go-routeros ends such a
+// command without an error and with whatever part of the reply had arrived;
+// that is not a reply.
+var errConnClosed = errors.New("routeros: connection closed before the command was answered")
+
+// The two ways the watchdog gives a command up, see cmdWatchdog. Both are a
+// context.DeadlineExceeded for errors.Is.
+var (
+	errRouterSilent   = fmt.Errorf("routeros: command timed out, the router sent nothing: %w", context.DeadlineExceeded)
+	errCommandOverdue = fmt.Errorf("routeros: command timed out, not answered while the router answered others: %w", context.DeadlineExceeded)
+)
+
+// defaultCommandTimeout is command_timeout when the configuration does not
+// set it: the longest a command may stay unanswered while the router keeps
+// answering others. It is a backstop only: a reply that never comes on a
+// connection that never goes quiet would otherwise hold its caller, and with
+// it Flush and Close, forever.
+//
+// The value is a compromise. Waiting behind other commands is normal and
+// should not reach it: at the 22 ms a route takes on a CRS504, 10 minutes
+// allow for about 27000 commands ahead. The adds in flight can number up to
+// max_routes (40000 by default, about 15 minutes), so a burst that fills
+// more than two thirds of the default pool at once still gets here, and is
+// then handled like a dead connection: reconnect and reconcile. A larger
+// value would cover that too, at the price of holding Flush and Close that
+// much longer if a reply is ever really lost.
+const defaultCommandTimeout = 10 * time.Minute
+
+// defaultRemoveTimePerRoute is remove_timeout_per_route when the
+// configuration does not set it: what a remove command is allowed per route
+// it names before the router's silence counts as a dead connection.
+// RouterOS takes about 23 ms per route (200 routes in 4.6 s on a CRS504)
+// and sends nothing until the whole command is done, so the allowance has
+// to grow with the command. See removeAllowance.
+const defaultRemoveTimePerRoute = 200 * time.Millisecond
+
+// monoBase anchors monoNow. time.Since reads the monotonic clock, so the
+// watchdog is not affected by a step of the wall clock.
+var monoBase = time.Now()
+
+func monoNow() int64 { return int64(time.Since(monoBase)) }
+
+// activityConn notes when the router last sent anything on the connection.
+type activityConn struct {
+	net.Conn
+	lastRead *atomic.Int64 // monoNow of the last read that returned data
+}
+
+func (c *activityConn) Read(p []byte) (int, error) {
+	n, err := c.Conn.Read(p)
+	if n > 0 {
+		c.lastRead.Store(monoNow())
+	}
+	return n, err
+}
+
 // remoteRoute is one /ip/route entry owned by this plugin (matched by comment).
 type remoteRoute struct {
 	id       uint32
@@ -47,10 +105,12 @@ type clientConfig struct {
 	password           string
 	useTLS             bool
 	insecureSkipVerify bool
-	timeout            time.Duration // dial + login
+	timeout            time.Duration // dial + login; how long the router may stay silent under a command
 	comment            string
 	routingTable       string
 	distance           int
+	commandTimeout     time.Duration // longest a command may stay unanswered at all; zero means defaultCommandTimeout
+	removeTimePerRoute time.Duration // silence a remove is allowed per route; zero means defaultRemoveTimePerRoute
 }
 
 // client wraps one persistent go-routeros connection in Async mode and
@@ -59,14 +119,20 @@ type client struct {
 	cfg    clientConfig
 	logger *zap.Logger
 
-	mu        sync.Mutex // guards c, cancel and generation
+	mu        sync.Mutex // guards c, cancel, lastRead and generation
 	c         *ros.Client
 	cancel    context.CancelFunc
-	gen       uint64 // incremented on every (re)connect
+	lastRead  *atomic.Int64 // of the connection c runs on, see activityConn
+	gen       uint64        // incremented on every (re)connect
 	connected atomic.Bool
-	closed    atomic.Bool
-	closeCh   chan struct{}
-	wg        sync.WaitGroup
+	// slow holds the silence allowance of every command in flight whose
+	// allowance is longer than cfg.timeout (list, and remove of more than a
+	// few routes). See cmdWatchdog.
+	slowMu  sync.Mutex
+	slow    []time.Duration
+	closed  atomic.Bool
+	closeCh chan struct{}
+	wg      sync.WaitGroup
 
 	// onReconnect is invoked (in its own goroutine) after every successful
 	// reconnect; the first connect does not trigger it.
@@ -96,7 +162,8 @@ func (cl *client) Connect() error {
 	// Login runs in sync mode; bound it with a deadline so a silent peer cannot
 	// hang startup forever.
 	_ = conn.SetDeadline(time.Now().Add(cl.cfg.timeout))
-	c, err := ros.NewClient(conn)
+	lastRead := new(atomic.Int64)
+	c, err := ros.NewClient(&activityConn{Conn: conn, lastRead: lastRead})
 	if err != nil {
 		_ = conn.Close()
 		return err
@@ -121,6 +188,7 @@ func (cl *client) Connect() error {
 	}
 	cl.c = c
 	cl.cancel = asyncCancel
+	cl.lastRead = lastRead
 	cl.gen++
 	gen := cl.gen
 	cl.connected.Store(true)
@@ -209,7 +277,7 @@ func (cl *client) Close() error {
 
 func (cl *client) Connected() bool { return cl.connected.Load() }
 
-// run executes one API sentence with the configured command deadline. The
+// run executes one API sentence with the configured command timeout. The
 // pinned go-routeros patch abandons only this command's tag on cancellation;
 // we then invalidate this connection generation so sync can resolve whether a
 // timed-out mutating command reached RouterOS.
@@ -217,26 +285,194 @@ func (cl *client) run(words ...string) (*ros.Reply, error) {
 	return cl.runTimeout(cl.cfg.timeout, words...)
 }
 
+// runTimeout executes one API sentence. timeout is this command's silence
+// allowance: how long the router may send nothing while it is in flight,
+// see cmdWatchdog.
+//
+// A nil error means the router answered the command: the reply has its
+// !done. Any other error than a trap closes the connection.
 func (cl *client) runTimeout(timeout time.Duration, words ...string) (*ros.Reply, error) {
 	cl.mu.Lock()
 	c := cl.c
 	gen := cl.gen
+	lastRead := cl.lastRead
 	cl.mu.Unlock()
 	if c == nil {
 		return nil, errNotConnected
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	if lastRead == nil {
+		lastRead = new(atomic.Int64)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	// RunArgsContext only observes ctx after the sentence has been written.
-	// If the peer stops reading, force-close this exact generation at the
-	// deadline so a blocked Flush (and commands queued on the writer) unwind.
-	stopWatchdog := context.AfterFunc(ctx, func() { cl.invalidate(gen, c) })
-	defer stopWatchdog()
-	r, err := c.RunArgsContext(ctx, words)
-	if err != nil && !isTrap(err) {
-		cl.invalidate(gen, c)
+	// If the peer stops reading, the watchdog force-closes this exact
+	// generation so a blocked Flush (and commands queued on the writer)
+	// unwind.
+	limit := cl.cfg.commandTimeout
+	if limit <= 0 {
+		limit = defaultCommandTimeout
 	}
+	limit = max(limit, timeout)
+	if timeout > cl.cfg.timeout {
+		cl.slowBegin(timeout)
+		defer cl.slowEnd(timeout)
+	}
+	w := &cmdWatchdog{
+		cl: cl, gen: gen, c: c, cancel: cancel, lastRead: lastRead,
+		idle: timeout, limit: limit, start: monoNow(),
+	}
+	w.arm()
+	r, err := c.RunArgsContext(ctx, words)
+	gaveUp := w.stop()
+	if err == nil {
+		if r != nil && r.Done != nil {
+			return r, nil
+		}
+		// The connection was closed on this side while the command was in
+		// flight. The reply is incomplete, whatever it holds.
+		err = errConnClosed
+	}
+	if isTrap(err) {
+		return r, err
+	}
+	if gaveUp != nil {
+		err = gaveUp
+	}
+	cl.invalidate(gen, c)
 	return r, err
+}
+
+// slowBegin and slowEnd bracket a command whose silence allowance d is
+// longer than cfg.timeout.
+func (cl *client) slowBegin(d time.Duration) {
+	cl.slowMu.Lock()
+	cl.slow = append(cl.slow, d)
+	cl.slowMu.Unlock()
+}
+
+func (cl *client) slowEnd(d time.Duration) {
+	cl.slowMu.Lock()
+	for i, x := range cl.slow {
+		if x == d {
+			cl.slow[i] = cl.slow[len(cl.slow)-1]
+			cl.slow = cl.slow[:len(cl.slow)-1]
+			break
+		}
+	}
+	cl.slowMu.Unlock()
+}
+
+// longestAllowance returns the longest silence allowance among the slow
+// commands in flight, or zero if there is none.
+func (cl *client) longestAllowance() time.Duration {
+	cl.slowMu.Lock()
+	defer cl.slowMu.Unlock()
+	var d time.Duration
+	for _, x := range cl.slow {
+		d = max(d, x)
+	}
+	return d
+}
+
+// cmdWatchdog gives up on one command in flight, which closes the
+// connection, when the router has stopped answering.
+//
+// "Stopped answering" is judged by the connection, not by the command: the
+// command is given up when the router has sent nothing at all for the
+// silence allowance, counted from the later of the moment the command was
+// issued and the last data received. RouterOS commits route changes one
+// after the other, about 22 ms each on a CRS504, so of n commands issued at
+// once the last is answered n times that later. Timing each from its own
+// start made every burst of more than timeout/22ms new addresses look like a
+// dead router and closed the connection under all of them. While replies
+// keep arriving the router is alive and the command is merely queued.
+//
+// The silence allowance is the time the router may need for one command,
+// during which it sends nothing: timeout for add, set and the diagnostics,
+// more for a remove of many routes (removeAllowance) and for the list
+// (bulkTimeout). What counts for a command is the longest allowance of any
+// command in flight, not only its own: an add issued while the router is
+// busy removing 64 evicted routes for a second and a half is behind that
+// remove, not behind a dead router. So a command with a long allowance
+// lends it to all the others for as long as it is in flight, and a router
+// that dies meanwhile is noticed that much later.
+//
+// limit (command_timeout) after its start a command is given up whatever
+// the connection does.
+//
+// A peer that stops reading is covered as before: nothing is received, the
+// command is given up when the allowance is over and closing the connection
+// unblocks the writer.
+type cmdWatchdog struct {
+	cl       *client
+	gen      uint64
+	c        *ros.Client
+	cancel   context.CancelFunc
+	lastRead *atomic.Int64
+	idle     time.Duration
+	limit    time.Duration
+	start    int64 // monoNow when the command was issued
+
+	mu     sync.Mutex
+	timer  *time.Timer
+	done   bool  // stopped, or given up
+	gaveUp error // why, if given up
+}
+
+func (w *cmdWatchdog) arm() {
+	w.mu.Lock()
+	w.timer = time.AfterFunc(min(w.idle, w.limit), w.check)
+	w.mu.Unlock()
+}
+
+// stop ends the watch. It returns the reason if the command was given up.
+func (w *cmdWatchdog) stop() error {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.done = true
+	w.timer.Stop()
+	return w.gaveUp
+}
+
+// check runs when the current allowance is over: it either starts another
+// one or gives the command up.
+func (w *cmdWatchdog) check() {
+	w.mu.Lock()
+	if w.done {
+		w.mu.Unlock()
+		return
+	}
+	next, err := w.remaining(monoNow(), max(w.idle, w.cl.longestAllowance()))
+	if err == nil {
+		// done is false under mu, so stop has not run yet and cannot be
+		// undone by this.
+		w.timer.Reset(next)
+		w.mu.Unlock()
+		return
+	}
+	w.done, w.gaveUp = true, err
+	w.mu.Unlock()
+	w.cancel()
+	w.cl.invalidate(w.gen, w.c)
+}
+
+// remaining returns how long the command may go on waiting from now, or the
+// reason to give it up. allowance is the silence allowance that applies at
+// this moment: the command's own or a longer one lent by a command in
+// flight.
+func (w *cmdWatchdog) remaining(now int64, allowance time.Duration) (time.Duration, error) {
+	limit := w.start + int64(w.limit) - now
+	if limit <= 0 {
+		return 0, errCommandOverdue
+	}
+	quiet := max(w.start, w.lastRead.Load()) + int64(allowance) - now
+	if quiet <= 0 {
+		return 0, errRouterSilent
+	}
+	// Not below a millisecond: a timer that comes due a few nanoseconds
+	// early must not spin.
+	return max(time.Duration(min(quiet, limit)), time.Millisecond), nil
 }
 
 // invalidate closes c only if it is still the active connection generation.
@@ -259,9 +495,22 @@ func (cl *client) invalidate(gen uint64, c *ros.Client) {
 	_ = c.Close()
 }
 
+// bulkTimeout is the silence allowance of the list command.
 func (cl *client) bulkTimeout() time.Duration {
 	const minBulkTimeout = 30 * time.Second
 	return max(cl.cfg.timeout, minBulkTimeout)
+}
+
+// removeAllowance is the silence allowance of a remove command that names n
+// routes: remove_timeout_per_route for each, but not less than timeout.
+// With the defaults a full command of 64 routes (removeBatch, also the most
+// one eviction removes) gets 12.8 s.
+func (cl *client) removeAllowance(n int) time.Duration {
+	per := cl.cfg.removeTimePerRoute
+	if per <= 0 {
+		per = defaultRemoveTimePerRoute
+	}
+	return max(cl.cfg.timeout, time.Duration(n)*per)
 }
 
 func (cl *client) AddRoute(dst netip.Prefix, gw netip.Addr) (uint32, error) {
@@ -298,22 +547,65 @@ func (cl *client) SetRoute(id uint32, gw netip.Addr) error {
 	return err
 }
 
-// RemoveRoutes removes ids in chunks of removeBatch per command.
+// removeLogInterval is how often a removal of more than one command reports
+// how far it is (a flush or the cleanup at exit takes minutes).
+const removeLogInterval = 5 * time.Second
+
+// RemoveRoutes removes ids in chunks of removeBatch per command. A route
+// that is already gone is not an error: gone is what was asked for.
 func (cl *client) RemoveRoutes(ids []uint32) error {
 	var firstErr error
+	total, removed := len(ids), 0
+	lastLog := time.Now()
 	for len(ids) > 0 {
 		n := min(len(ids), removeBatch)
 		chunk := ids[:n]
 		ids = ids[n:]
-		parts := make([]string, n)
-		for i, id := range chunk {
-			parts[i] = formatID(id)
+		if err := cl.removeChunk(chunk); err != nil {
+			if firstErr == nil {
+				firstErr = err
+			}
+		} else {
+			removed += n
 		}
-		if _, err := cl.runTimeout(cl.bulkTimeout(), "/ip/route/remove", "=numbers="+strings.Join(parts, ",")); err != nil && firstErr == nil {
+		if total > removeBatch && (len(ids) == 0 || time.Since(lastLog) >= removeLogInterval) {
+			cl.logger.Info("routeros removing routes", zap.Int("removed", removed), zap.Int("total", total))
+			lastLog = time.Now()
+		}
+	}
+	return firstErr
+}
+
+// removeChunk removes ids with one command. If RouterOS answers that one of
+// them does not exist, it has removed the ids named before that one and
+// none of those after it (checked on a CRS504, RouterOS 7.23.8), and it
+// does not say which one it was. The ids are then removed one by one, so
+// that a single route deleted behind our back does not leave up to
+// removeBatch-1 others on the router.
+func (cl *client) removeChunk(ids []uint32) error {
+	err := cl.removeCommand(ids)
+	if !isNotFoundTrap(err) {
+		return err
+	}
+	if len(ids) == 1 {
+		return nil
+	}
+	var firstErr error
+	for _, id := range ids {
+		if err := cl.removeCommand([]uint32{id}); err != nil && !isNotFoundTrap(err) && firstErr == nil {
 			firstErr = err
 		}
 	}
 	return firstErr
+}
+
+func (cl *client) removeCommand(ids []uint32) error {
+	parts := make([]string, len(ids))
+	for i, id := range ids {
+		parts[i] = formatID(id)
+	}
+	_, err := cl.runTimeout(cl.removeAllowance(len(ids)), "/ip/route/remove", "=numbers="+strings.Join(parts, ","))
+	return err
 }
 
 // ListRoutes returns every /ip/route whose comment equals ours.

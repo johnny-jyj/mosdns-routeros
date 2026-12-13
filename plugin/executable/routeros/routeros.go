@@ -52,7 +52,117 @@ const (
 	// and not configurable). A hw_delay that is not less than this could
 	// never be waited out, so it is rejected when the configuration is loaded.
 	mosdnsQueryTimeout = 5 * time.Second
+
+	// defaultTimeout is timeout when the configuration does not set it: how
+	// long the router gets to accept a connection, to log in, and to send
+	// anything at all while a command is waiting for its reply.
+	defaultTimeout = 2 * time.Second
+
+	// defaultWaitTimeout is wait_timeout when the configuration does not
+	// set it: how long a wait:true response waits for the router to confirm
+	// its routes. It concerns the DNS client only and is deliberately not
+	// derived from timeout: what a client should wait for an answer and
+	// when a router counts as dead are different questions.
+	defaultWaitTimeout = 2 * time.Second
 )
+
+// timing is what Init derives from timeout, wait_timeout, hw_delay and wait.
+type timing struct {
+	// timeout is the router's side: dial, login, and the silence after
+	// which the API connection is given up (client.runTimeout).
+	// commandTimeout is the backstop for a command that is never answered
+	// while others are; it is not less than timeout.
+	// removeTimePerRoute is what a remove command is allowed per route.
+	timeout            time.Duration
+	commandTimeout     time.Duration
+	removeTimePerRoute time.Duration
+	// waitTimeout and hwDelay are the DNS client's side: a wait:true
+	// response is held for at most waitTimeout + hwDelay. hwDelay is zero
+	// unless wait (effectiveHWDelay).
+	waitTimeout time.Duration
+	hwDelay     time.Duration
+}
+
+// parseTiming validates the durations of the configuration. The warnings are
+// for the log; none of them stops the plugin.
+func parseTiming(a *Args, wait bool) (t timing, warnings []string, err error) {
+	t.timeout = defaultTimeout
+	if a.Timeout != "" {
+		d, err := time.ParseDuration(a.Timeout)
+		if err != nil || d <= 0 {
+			return t, nil, fmt.Errorf("invalid timeout %q", a.Timeout)
+		}
+		t.timeout = d
+	}
+	t.commandTimeout = defaultCommandTimeout
+	if a.CommandTimeout != "" {
+		d, err := time.ParseDuration(a.CommandTimeout)
+		if err != nil || d <= 0 {
+			return t, nil, fmt.Errorf("invalid command_timeout %q", a.CommandTimeout)
+		}
+		t.commandTimeout = d
+	}
+	if t.commandTimeout < t.timeout {
+		// It includes the time a command spends behind others, so it cannot
+		// be shorter than what a single command is allowed.
+		return t, nil, fmt.Errorf("command_timeout %s must not be less than timeout %s", t.commandTimeout, t.timeout)
+	}
+	t.removeTimePerRoute = defaultRemoveTimePerRoute
+	if a.RemoveTimeoutPerRoute != "" {
+		d, err := time.ParseDuration(a.RemoveTimeoutPerRoute)
+		if err != nil || d <= 0 {
+			return t, nil, fmt.Errorf("invalid remove_timeout_per_route %q", a.RemoveTimeoutPerRoute)
+		}
+		t.removeTimePerRoute = d
+	}
+	if t.waitTimeout, err = parseWaitTimeout(a.WaitTimeout); err != nil {
+		return t, nil, err
+	}
+	configuredHWDelay, err := parseHWDelay(a.HWDelay)
+	if err != nil {
+		return t, nil, err
+	}
+	t.hwDelay = effectiveHWDelay(configuredHWDelay, wait)
+
+	if !wait {
+		if a.HWDelay != "" && configuredHWDelay != 0 {
+			warnings = append(warnings, fmt.Sprintf("hw_delay %s is ignored with wait: false: no response is held", configuredHWDelay))
+		}
+		if a.WaitTimeout != "" {
+			warnings = append(warnings, fmt.Sprintf("wait_timeout %s is ignored with wait: false: no response is held", t.waitTimeout))
+		}
+		return t, warnings, nil
+	}
+	if hold := t.waitTimeout + t.hwDelay; hold >= mosdnsQueryTimeout {
+		return t, nil, fmt.Errorf("wait_timeout %s + hw_delay %s must be less than %s, the time mosdns gives a query",
+			t.waitTimeout, t.hwDelay, mosdnsQueryTimeout)
+	}
+	if a.Timeout != "" && a.WaitTimeout == "" && t.timeout != t.waitTimeout {
+		// Up to the version that introduced wait_timeout, timeout limited
+		// the hold as well. Whoever changed it may have meant that.
+		warnings = append(warnings, fmt.Sprintf(
+			"timeout %s no longer limits how long a response waits for its routes: that is wait_timeout, %s by default. Set wait_timeout to choose the limit (and to silence this)",
+			t.timeout, t.waitTimeout))
+	}
+	return t, warnings, nil
+}
+
+// parseWaitTimeout parses the wait_timeout argument. Empty means the
+// default. The limit can never be reached if it is not less than the time
+// mosdns gives a query, so such a value is rejected, as for hw_delay.
+func parseWaitTimeout(s string) (time.Duration, error) {
+	if s == "" {
+		return defaultWaitTimeout, nil
+	}
+	d, err := time.ParseDuration(s)
+	if err != nil {
+		return 0, fmt.Errorf("invalid wait_timeout %q: %w", s, err)
+	}
+	if d <= 0 || d >= mosdnsQueryTimeout {
+		return 0, fmt.Errorf("invalid wait_timeout %q: must be greater than 0 and less than %s", s, mosdnsQueryTimeout)
+	}
+	return d, nil
+}
 
 // parseHWDelay parses the hw_delay argument. Empty means the default; "0"
 // turns the hold off.
@@ -68,6 +178,41 @@ func parseHWDelay(s string) (time.Duration, error) {
 		return 0, fmt.Errorf("invalid hw_delay %q: must be at least 0 and less than %s", s, mosdnsQueryTimeout)
 	}
 	return d, nil
+}
+
+// defaultExclude is exclude when the configuration does not have the
+// option: the private networks of RFC 1918. An answer in them is a host on
+// somebody's LAN (a split-horizon name, a DNS rebinding attempt), and a /32
+// for it through the gateway would take the traffic for that host away from
+// the directly connected network. Whoever does want such routes writes the
+// option, with an empty list to exclude nothing.
+var defaultExclude = []string{"10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"}
+
+// parseExclude parses the exclude argument: IPv4 addresses and CIDRs. IPv6
+// entries are skipped, as in static: the plugin writes no IPv6 routes. A
+// nil list is an option that was not written and means defaultExclude; an
+// empty one excludes nothing.
+func parseExclude(logger *zap.Logger, entries []string) ([]netip.Prefix, error) {
+	if entries == nil {
+		entries = defaultExclude
+	}
+	var out []netip.Prefix
+	skipped := 0
+	for i, s := range entries {
+		p, v6, err := parsePrefix(strings.TrimSpace(s))
+		if err != nil {
+			return nil, fmt.Errorf("exclude[%d] %q: %w", i, s, err)
+		}
+		if v6 {
+			skipped++
+			continue
+		}
+		out = append(out, p)
+	}
+	if skipped > 0 {
+		logger.Warn("skipped IPv6 entries in exclude (IPv4 only)", zap.Int("count", skipped))
+	}
+	return out, nil
 }
 
 // effectiveHWDelay is the hold the pool applies for a configured hw_delay.
@@ -101,7 +246,15 @@ type Args struct {
 	Password           string `yaml:"password"`
 	TLS                bool   `yaml:"tls"`
 	InsecureSkipVerify bool   `yaml:"insecure_skip_verify"`
-	Timeout            string `yaml:"timeout"` // dial/login/add/set duration, default 2s
+	Timeout            string `yaml:"timeout"` // the router's side: dial, login, and how long it may stay silent under a command before the connection is given up. Default 2s
+	// CommandTimeout is the longest one command may wait for its reply,
+	// queueing behind others included, before the connection is given up
+	// although the router is still answering. A backstop; default 10m.
+	CommandTimeout string `yaml:"command_timeout"`
+	// RemoveTimeoutPerRoute is how long the router may take per route of a
+	// remove command, during which it sends nothing. A command that removes
+	// n routes is allowed n times this. Default 200ms.
+	RemoveTimeoutPerRoute string `yaml:"remove_timeout_per_route"`
 
 	// route attributes
 	Gateway      string `yaml:"gateway"`
@@ -110,28 +263,36 @@ type Args struct {
 	Distance     int    `yaml:"distance"`
 
 	// dynamic pool
-	MaxRoutes int    `yaml:"max_routes"` // default 40000
-	Conflict  string `yaml:"conflict"`   // keep (default) | replace
-	Wait      *bool  `yaml:"wait"`       // default true
-	HWDelay   string `yaml:"hw_delay"`   // wait mode: how long a response is held after add/set returned; default 100ms, 0 disables
-	OnExit    string `yaml:"on_exit"`    // clean (default) | keep
-	OnStart   string `yaml:"on_start"`   // adopt (default) | clean
-	APIToken  string `yaml:"api_token"`  // optional bearer token; otherwise API is loopback-only
+	MaxRoutes int      `yaml:"max_routes"` // default 40000
+	Exclude   []string `yaml:"exclude"`    // IPv4 addresses / CIDRs: answers in them get no route. Default: the RFC 1918 networks; [] for none
+	Conflict  string   `yaml:"conflict"`   // keep (default) | replace
+	Wait      *bool    `yaml:"wait"`       // default true
+	// The DNS client's side, wait mode only: a response waits at most
+	// wait_timeout for the router to confirm its routes (default 2s), and
+	// is held hw_delay after the last one was confirmed (default 100ms, 0
+	// disables). Together they must stay below mosdns's 5s per query.
+	WaitTimeout string `yaml:"wait_timeout"`
+	HWDelay     string `yaml:"hw_delay"`
+	OnExit      string `yaml:"on_exit"`   // clean (default) | keep
+	OnStart     string `yaml:"on_start"`  // adopt (default) | clean
+	APIToken    string `yaml:"api_token"` // optional bearer token; otherwise API is loopback-only
 
 	Static []StaticGroup `yaml:"static"`
 }
 
 // RouterOS is the plugin instance.
 type RouterOS struct {
-	logger   *zap.Logger
-	cl       *client
-	pool     *pool
-	defGw    uint8
-	wait     bool
-	timeout  time.Duration
-	hwDelay  time.Duration // what the pool holds a confirmed route for; zero unless wait
-	onExit   string
-	apiToken string
+	logger *zap.Logger
+	cl     *client
+	pool   *pool
+	defGw  uint8
+	wait   bool
+	// waitTimeout + hwDelay is the longest a wait:true response is held.
+	// The router's timeout is the client's business, not ours.
+	waitTimeout time.Duration
+	hwDelay     time.Duration // what the pool holds a confirmed route for; zero unless wait
+	onExit      string
+	apiToken    string
 
 	startMode    syncMode // on_start policy, used by the first successful sync
 	firstSyncMu  sync.Mutex
@@ -152,6 +313,8 @@ type RouterOS struct {
 
 	warnAAAA rateLimiter
 	warnWait rateLimiter
+	warnSync rateLimiter
+	warnDrop rateLimiter
 }
 
 // onConnected runs after every successful API connection. The first time it
@@ -324,14 +487,6 @@ func Init(bp *coremain.BP, args any) (any, error) {
 		return nil, err
 	}
 	a.Address = address
-	timeout := 2 * time.Second
-	if a.Timeout != "" {
-		d, err := time.ParseDuration(a.Timeout)
-		if err != nil || d <= 0 {
-			return nil, fmt.Errorf("invalid timeout %q", a.Timeout)
-		}
-		timeout = d
-	}
 	if a.Comment == "" {
 		a.Comment = "mosdns:" + bp.Tag()
 	}
@@ -374,13 +529,16 @@ func Init(bp *coremain.BP, args any) (any, error) {
 	if a.Wait != nil {
 		wait = *a.Wait
 	}
-	configuredHWDelay, err := parseHWDelay(a.HWDelay)
+	tm, warnings, err := parseTiming(a, wait)
 	if err != nil {
 		return nil, err
 	}
-	hwDelay := effectiveHWDelay(configuredHWDelay, wait)
-	if a.HWDelay != "" && hwDelay != configuredHWDelay {
-		l.Warn("hw_delay is ignored with wait: false: no response is held", zap.Duration("hw_delay", configuredHWDelay))
+	for _, w := range warnings {
+		l.Warn(w)
+	}
+	exclude, err := parseExclude(l, a.Exclude)
+	if err != nil {
+		return nil, err
 	}
 
 	cl := newClient(clientConfig{
@@ -389,7 +547,9 @@ func Init(bp *coremain.BP, args any) (any, error) {
 		password:           a.Password,
 		useTLS:             a.TLS,
 		insecureSkipVerify: a.InsecureSkipVerify,
-		timeout:            timeout,
+		timeout:            tm.timeout,
+		commandTimeout:     tm.commandTimeout,
+		removeTimePerRoute: tm.removeTimePerRoute,
 		comment:            a.Comment,
 		routingTable:       a.RoutingTable,
 		distance:           a.Distance,
@@ -400,7 +560,8 @@ func Init(bp *coremain.BP, args any) (any, error) {
 		replace:      replace,
 		routingTable: a.RoutingTable,
 		distance:     a.Distance,
-		hwDelay:      hwDelay,
+		hwDelay:      tm.hwDelay,
+		exclude:      exclude,
 	})
 	defIdx, err := p.gateway(defGw)
 	if err != nil {
@@ -436,8 +597,8 @@ func Init(bp *coremain.BP, args any) (any, error) {
 		pool:         p,
 		defGw:        defIdx,
 		wait:         wait,
-		timeout:      timeout,
-		hwDelay:      hwDelay,
+		waitTimeout:  tm.waitTimeout,
+		hwDelay:      tm.hwDelay,
 		onExit:       a.OnExit,
 		apiToken:     a.APIToken,
 		startMode:    startMode,
@@ -481,7 +642,9 @@ func Init(bp *coremain.BP, args any) (any, error) {
 	bp.RegAPI(r.api())
 	l.Info("routeros plugin ready",
 		zap.String("address", a.Address), zap.Stringer("gateway", defGw),
-		zap.Int("static", len(p.static)), zap.Bool("wait", wait), zap.Duration("hw_delay", hwDelay),
+		zap.Int("static", len(p.static)), zap.Int("exclude", len(exclude)), zap.Duration("timeout", tm.timeout), zap.Duration("command_timeout", tm.commandTimeout),
+		zap.Duration("remove_timeout_per_route", tm.removeTimePerRoute),
+		zap.Bool("wait", wait), zap.Duration("wait_timeout", tm.waitTimeout), zap.Duration("hw_delay", tm.hwDelay),
 		zap.String("on_exit", a.OnExit))
 	return r, nil
 }
@@ -517,7 +680,7 @@ func (g *gwExec) Exec(ctx context.Context, qCtx *query_context.Context) error {
 	return g.r.exec(ctx, qCtx, g.gw)
 }
 
-func (r *RouterOS) exec(_ context.Context, qCtx *query_context.Context, gw uint8) error {
+func (r *RouterOS) exec(ctx context.Context, qCtx *query_context.Context, gw uint8) error {
 	resp := qCtx.R()
 	if resp == nil {
 		return nil
@@ -543,7 +706,29 @@ func (r *RouterOS) exec(_ context.Context, qCtx *query_context.Context, gw uint8
 
 	// Preserve the original repeated-hit hot path: no lifecycle lock, queue
 	// operation or allocation beyond the already extracted answer slice.
+	// Everything else is in execMiss, a function of its own, so that what a
+	// miss needs does not grow the stack frame of a hit.
 	if r.pool.FastHit(ips, gw) {
+		return nil
+	}
+	return r.execMiss(ctx, qCtx, ips, gw)
+}
+
+// execMiss is exec for an answer that has at least one address without a
+// settled route through gw.
+func (r *RouterOS) execMiss(ctx context.Context, qCtx *query_context.Context, ips []netip.Addr, gw uint8) error {
+	// Addresses that get no dynamic route are taken out here, on the miss
+	// path: those that must not have one, and those a static route covers.
+	// They never have a pool entry, so an answer with one of them cannot have
+	// hit in exec; what is left of it may. Doing it here, before anything is
+	// locked or queued, also means that an answer made of such addresses only
+	// is never held up by a reconciliation.
+	answered := len(ips)
+	ips = r.dynamicOnly(ips, qCtx, gw)
+	if len(ips) == 0 {
+		return nil
+	}
+	if len(ips) != answered && r.pool.FastHit(ips, gw) {
 		return nil
 	}
 
@@ -596,8 +781,30 @@ func (r *RouterOS) exec(_ context.Context, qCtx *query_context.Context, gw uint8
 	// Settled means the router confirmed the route and hw_delay has passed
 	// since, which is the time the switch chip needs to take it over.
 	var waits []chan struct{}
-	acts, removeIDs, active := r.pool.beginLearn(ips, gw, &waits)
-	if active {
+	// A reconciliation (after a reconnect, or its retry) owns the pool until
+	// it is done, which takes as long as the routes it has to add back: no
+	// route may be written across its snapshot. This goroutine must not wait
+	// for that with no limit and a lock held. The write is handed to a
+	// goroutine that does, and that passes the channels on through barrier
+	// once it got in; the response waits for them under the same limits as
+	// for the routes themselves.
+	var barrier chan []chan struct{}
+	acts, removeIDs, active, ok := r.pool.tryBeginLearn(ips, gw, &waits)
+	switch {
+	case !ok:
+		barrier = make(chan []chan struct{}, 1)
+		r.opsWG.Add(1)
+		go func() {
+			defer r.opsWG.Done()
+			var waits []chan struct{}
+			acts, removeIDs, active := r.pool.beginLearn(ips, gw, &waits)
+			barrier <- waits // buffered: the query may have been answered meanwhile
+			if active {
+				defer r.pool.endLearn()
+				r.pool.Apply(acts, removeIDs)
+			}
+		}()
+	case active:
 		r.opsWG.Add(1)
 		go func() {
 			defer r.opsWG.Done()
@@ -606,16 +813,38 @@ func (r *RouterOS) exec(_ context.Context, qCtx *query_context.Context, gw uint8
 		}()
 	}
 	r.lifeMu.RUnlock()
-	if len(waits) == 0 {
+	if barrier == nil && len(waits) == 0 {
 		return nil
 	}
 	// Waiting holds no lock and is not part of opsWG: Flush and Close only
 	// wait for the Apply goroutines, which close every channel.
 	//
-	// timeout bounds the API command; a route confirmed just inside it still
-	// gets its full hw_delay, so the two add up.
-	t := time.NewTimer(r.timeout + r.hwDelay)
+	// The limit is wait_timeout + hw_delay. wait_timeout is how long the
+	// router may take to confirm the routes; one confirmed just inside it
+	// still gets its full hw_delay, so the two add up. It only limits how
+	// long the response is held: the commands stay in flight until the router
+	// answers them or the client gives the connection up, which is governed
+	// by timeout and has nothing to do with this (see cmdWatchdog).
+	//
+	// The query's own context ends the hold as well (mosdns gives a query
+	// mosdnsQueryTimeout; a TCP client may hang up). Whatever ends it, the
+	// answer is in hand and is returned: failing the query would not bring
+	// the route any sooner.
+	t := time.NewTimer(r.waitTimeout + r.hwDelay)
 	defer t.Stop()
+	if barrier != nil {
+		select {
+		case waits = <-barrier:
+		case <-t.C:
+			if r.warnSync.allow() {
+				r.logger.Warn("routeros reconciliation still running after wait_timeout; answering before the route is written",
+					zap.Duration("wait_timeout", r.waitTimeout), zap.Duration("hw_delay", r.hwDelay))
+			}
+			return nil
+		case <-ctx.Done():
+			return nil
+		}
+	}
 	// Channels are only ever closed, so the order does not affect when this
 	// returns. Apply writes an answer's IPs in order, so the last one usually
 	// settles last; starting there means a single park in the common case.
@@ -626,13 +855,38 @@ func (r *RouterOS) exec(_ context.Context, qCtx *query_context.Context, gw uint8
 			// The commands stay in flight and the entries are updated when
 			// the router answers; we just stop holding the DNS response.
 			if r.warnWait.allow() {
-				r.logger.Warn("routeros did not confirm route within timeout; answering anyway",
-					zap.Duration("timeout", r.timeout), zap.Duration("hw_delay", r.hwDelay))
+				r.logger.Warn("routeros did not confirm route within wait_timeout; answering anyway",
+					zap.Duration("wait_timeout", r.waitTimeout), zap.Duration("hw_delay", r.hwDelay))
 			}
+			return nil
+		case <-ctx.Done():
 			return nil
 		}
 	}
 	return nil
+}
+
+// dynamicOnly returns the addresses of ips that are to get a dynamic route
+// through gw, filtered in place. Dropped are the addresses no route is
+// written for (see pool.routable) and those covered by a static route. The
+// answer itself is not touched: the client gets every record.
+func (r *RouterOS) dynamicOnly(ips []netip.Addr, qCtx *query_context.Context, gw uint8) []netip.Addr {
+	kept := ips[:0]
+	for _, ip := range ips {
+		ok, why := r.pool.routable(ip)
+		if !ok {
+			if r.warnDrop.allow() {
+				r.logger.Warn("no route written for an answer address",
+					zap.Stringer("ip", ip), zap.String("reason", why), zap.String("qname", qCtx.QQuestion().Name))
+			}
+			continue
+		}
+		if ip.Is4() && r.pool.coveredByStatic(ip, gw) {
+			continue
+		}
+		kept = append(kept, ip)
+	}
+	return kept
 }
 
 func (r *RouterOS) worker() {

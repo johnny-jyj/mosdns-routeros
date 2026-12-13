@@ -14,7 +14,12 @@ import (
 )
 
 const (
-	removeBatch    = 500 // max .ids per /ip/route/remove command
+	// removeBatch is the most routes one /ip/route/remove command names.
+	// RouterOS takes about 23 ms per route and answers when the whole
+	// command is done, so a command of 64 keeps it silent for about 1.5 s.
+	// Larger commands are no faster per route; they only make the silence,
+	// and what is queued behind it, longer.
+	removeBatch    = 64
 	maxGateways    = 255 // gateway index is a uint8
 	evictBatchMax  = 64
 	defaultMaxDyn  = 40000
@@ -109,6 +114,9 @@ type pool struct {
 	// query that sees stateInflight under mu always gets a channel that will
 	// be closed. FastHit never touches it.
 	flights map[uint32]chan struct{}
+	// exclude lists the networks no dynamic route is written into, see
+	// routable. Immutable after newPool.
+	exclude []netip.Prefix
 	// opMu keeps a complete Learn+Apply miss transaction from crossing a
 	// reconciliation snapshot. FastHit deliberately bypasses it.
 	opMu      sync.RWMutex
@@ -128,6 +136,7 @@ type poolConfig struct {
 	routingTable string
 	distance     int
 	hwDelay      time.Duration // see pool.hwDelay; zero disables the hold
+	exclude      []netip.Prefix
 }
 
 func newPool(be backend, logger *zap.Logger, cfg poolConfig) *pool {
@@ -152,7 +161,45 @@ func newPool(be backend, logger *zap.Logger, cfg poolConfig) *pool {
 		table:       cfg.routingTable,
 		distance:    cfg.distance,
 		hwDelay:     max(cfg.hwDelay, 0),
+		exclude:     cfg.exclude,
 	}
+}
+
+var broadcastIPv4 = netip.AddrFrom4([4]byte{255, 255, 255, 255})
+
+// unroutableIPv4 reports whether a is an address that is never reached
+// through a gateway: unspecified, loopback, link-local, multicast or the
+// limited broadcast address.
+func unroutableIPv4(a netip.Addr) bool {
+	return a.IsUnspecified() || a.IsLoopback() || a.IsLinkLocalUnicast() || a.IsMulticast() || a == broadcastIPv4
+}
+
+// Why routable turned an address down.
+const (
+	dropReserved = "reserved address"
+	dropExcluded = "in the exclude list"
+)
+
+// routable reports whether a dynamic /32 may be written for addr, and why
+// not if not. DNS answers are not under our control: a blocking upstream
+// answers 0.0.0.0 or 127.0.0.1, a split-horizon name resolves to a LAN host,
+// and a hostile name can resolve to anything. Such an address must not become
+// a host route through the gateway. Reserved addresses are refused always,
+// the networks of the exclude option because the configuration says so.
+//
+// It is not part of FastHit: an address it refuses never gets a pool entry,
+// so an answer that has one always misses there, and the caller filters on
+// the miss path.
+func (p *pool) routable(addr netip.Addr) (ok bool, why string) {
+	if unroutableIPv4(addr) {
+		return false, dropReserved
+	}
+	for _, pf := range p.exclude {
+		if pf.Contains(addr) {
+			return false, dropExcluded
+		}
+	}
+	return true, ""
 }
 
 // gateway returns the index of gw, registering it if new.
@@ -232,6 +279,27 @@ func (p *pool) staticGateway(addr netip.Addr) (uint8, bool) {
 	return 0, false
 }
 
+// coveredByStatic reports whether a static route covers addr, in which case
+// it gets no dynamic route. It warns when the static route goes through
+// another gateway than the requested gi. Longest-prefix matching is required
+// when static groups overlap across gateways.
+//
+// Static state is immutable, so this takes no lock and can be asked before a
+// miss transaction is started. An address it covers never has a pool entry:
+// learn does not create one and Sync does not adopt one.
+func (p *pool) coveredByStatic(addr netip.Addr, gi uint8) bool {
+	staticGw, ok := p.staticGateway(addr)
+	if !ok {
+		return false
+	}
+	if staticGw != gi && p.warnConflict.allow() {
+		p.logger.Warn("dynamic route ignored: covered by a static route with another gateway",
+			zap.Stringer("ip", addr), zap.Stringer("static_gateway", p.gwAddr(staticGw)),
+			zap.Stringer("requested_gateway", p.gwAddr(gi)))
+	}
+	return true
+}
+
 // action is one API operation produced by Learn, executed outside the lock.
 type action struct {
 	kind   uint8 // actAdd / actSet
@@ -303,14 +371,8 @@ func (p *pool) learn(ips []netip.Addr, gi uint8, waits *[]chan struct{}) (acts [
 		}
 		p.mu.RUnlock()
 
-		// 2. static coverage (immutable, no lock). Longest-prefix matching is
-		// required when static groups overlap across gateways.
-		if staticGw, ok := p.staticGateway(addr); ok {
-			if staticGw != gi && p.warnConflict.allow() {
-				p.logger.Warn("dynamic route ignored: covered by a static route with another gateway",
-					zap.Stringer("ip", addr), zap.Stringer("static_gateway", p.gwAddr(staticGw)),
-					zap.Stringer("requested_gateway", p.gwAddr(gi)))
-			}
+		// 2. static coverage (immutable, no lock).
+		if p.coveredByStatic(addr, gi) {
 			continue
 		}
 
@@ -448,8 +510,28 @@ func (p *pool) settleLocked(a action) {
 // beginLearn starts a miss transaction that remains visible as one unit to
 // Sync. The common FastHit path never calls this method. waits is described
 // at learn; a caller that only got channels (active == false) holds nothing.
+//
+// It blocks for as long as a reconciliation (Sync, Flush, Close) holds the
+// pool or is waiting for it, so it is not for a goroutine that a DNS client
+// is waiting on; that one uses tryBeginLearn.
 func (p *pool) beginLearn(ips []netip.Addr, gi uint8, waits *[]chan struct{}) (acts []action, removeIDs []uint32, active bool) {
 	p.opMu.RLock()
+	return p.learnInTransaction(ips, gi, waits)
+}
+
+// tryBeginLearn is beginLearn that never blocks. ok is false, and nothing
+// was done, if a reconciliation holds the pool or is waiting for it.
+func (p *pool) tryBeginLearn(ips []netip.Addr, gi uint8, waits *[]chan struct{}) (acts []action, removeIDs []uint32, active, ok bool) {
+	if !p.opMu.TryRLock() {
+		return nil, nil, false, false
+	}
+	acts, removeIDs, active = p.learnInTransaction(ips, gi, waits)
+	return acts, removeIDs, active, true
+}
+
+// learnInTransaction runs learn under the read side of opMu, which the
+// caller has taken, and gives it back if there is nothing to apply.
+func (p *pool) learnInTransaction(ips []netip.Addr, gi uint8, waits *[]chan struct{}) (acts []action, removeIDs []uint32, active bool) {
 	acts, removeIDs = p.learn(ips, gi, waits)
 	if len(acts) == 0 && len(removeIDs) == 0 {
 		p.opMu.RUnlock()
@@ -584,7 +666,8 @@ func (p *pool) landLocked(a action) (hold bool) {
 //
 // Every IP has its own timer, started when its own write returned: an IP is
 // not held for the rest of the batch it was written in. held collects the
-// flights for Apply to wait on.
+// flights for the caller to wait on: Apply, or Sync for the routes it writes
+// itself.
 func (p *pool) holdFlight(a action, held *[]chan struct{}) {
 	*held = append(*held, a.done)
 	time.AfterFunc(p.hwDelay, func() {
@@ -765,9 +848,11 @@ func (p *pool) syncLocked(mode syncMode) syncResult {
 		switch {
 		case e == nil:
 			// Adopt only when it is a plausible dynamic route: valid IP gateway,
-			// not a duplicate, and not covered by a static CIDR (static wins).
+			// not a duplicate, not covered by a static CIDR (static wins), and
+			// an address Exec would write a route for today.
 			_, coveredByStatic := p.staticGateway(r.dst.Addr())
-			if mode == syncAdopt && r.gw.IsValid() && !seenDyn[ip] && !coveredByStatic {
+			routable, _ := p.routable(r.dst.Addr())
+			if mode == syncAdopt && r.gw.IsValid() && !seenDyn[ip] && !coveredByStatic && routable {
 				adoptDyn = append(adoptDyn, r)
 				seenDyn[ip] = true
 			} else {
@@ -797,6 +882,13 @@ func (p *pool) syncLocked(mode syncMode) syncResult {
 	}
 	for _, e := range p.dyn {
 		if !seenDyn[e.ip] && e.state != stateInflight {
+			// The router has no route for this entry, so whatever id it holds
+			// names nothing of ours any more: the route was deleted behind
+			// our back, or it sits in another table and is removed below.
+			// Forget the id now. If the add below fails, an id left here
+			// would later be used for a set or a remove, and would keep
+			// filterOwnedIDs from removing the wrong-table route.
+			e.id = 0
 			e.state = stateInflight
 			addDyn = append(addDyn, e)
 		}
@@ -821,6 +913,27 @@ func (p *pool) syncLocked(mode syncMode) syncResult {
 	p.mu.Unlock()
 
 	// --- API calls outside the lock ---
+	//
+	// A dynamic route this sync writes (an add, or a set that changes where
+	// it points) is new to the switch chip like any other, so it is held the
+	// same way: the entry stays in flight for hwDelay after the router
+	// confirmed it and FastHit misses meanwhile. Nobody can join such an
+	// entry, because no miss transaction runs alongside a sync; a query that
+	// asks for it waits at the barrier instead. The sync waits for its last
+	// holds before it returns, so every entry it leaves behind has settled.
+	var held []chan struct{}
+	defer func() {
+		for _, ch := range held {
+			<-ch
+		}
+	}()
+	// confirmedLocked records the router's confirmation for e. Caller holds
+	// mu and has checked that e is still the pool's inflight entry.
+	confirmedLocked := func(e *dynEntry, id uint32) (hold action, ok bool) {
+		e.id = id
+		a := action{e: e, done: make(chan struct{})}
+		return a, p.landLocked(a)
+	}
 	var failed bool
 	recordFailure := func(err error) {
 		failed = true
@@ -833,18 +946,23 @@ func (p *pool) syncLocked(mode syncMode) syncResult {
 		if isNotFoundTrap(err) {
 			if op.e != nil {
 				id, addErr := p.be.AddRoute(netip.PrefixFrom(ipFromU32(op.e.ip), 32), op.gw)
-				orphan := false
+				orphan, hold := false, false
+				var a action
 				p.mu.Lock()
 				if p.dyn[op.e.ip] == op.e && op.e.state == stateInflight {
 					if addErr == nil {
-						op.e.id, op.e.state = id, stateSynced
+						a, hold = confirmedLocked(op.e, id)
 					} else {
-						op.e.state = stateOffline
+						// The set just proved that the id is gone.
+						op.e.id, op.e.state = 0, stateOffline
 					}
 				} else if addErr == nil {
 					orphan = true
 				}
 				p.mu.Unlock()
+				if hold {
+					p.holdFlight(a, &held)
+				}
 				if orphan {
 					if rmErr := p.be.RemoveRoutes([]uint32{id}); rmErr != nil {
 						recordFailure(rmErr)
@@ -875,15 +993,20 @@ func (p *pool) syncLocked(mode syncMode) syncResult {
 			continue
 		}
 		if op.e != nil {
+			hold := false
+			var a action
 			p.mu.Lock()
 			if p.dyn[op.e.ip] == op.e && op.e.state == stateInflight {
 				if err == nil {
-					op.e.state = stateSynced
+					a, hold = confirmedLocked(op.e, op.id)
 				} else {
 					op.e.state = stateOffline
 				}
 			}
 			p.mu.Unlock()
+			if hold {
+				p.holdFlight(a, &held)
+			}
 		} else {
 			p.mu.Lock()
 			if err == nil {
@@ -914,12 +1037,13 @@ func (p *pool) syncLocked(mode syncMode) syncResult {
 	}
 	for _, e := range addDyn {
 		id, err := p.be.AddRoute(netip.PrefixFrom(ipFromU32(e.ip), 32), p.gwAddr(e.gw))
-		orphan := false
+		orphan, hold := false, false
+		var a action
 		p.mu.Lock()
 		if p.dyn[e.ip] == e && e.state == stateInflight {
 			switch {
 			case err == nil:
-				e.id, e.state = id, stateSynced
+				a, hold = confirmedLocked(e, id)
 			case isTrap(err):
 				p.removeLocked(e)
 			default:
@@ -929,6 +1053,9 @@ func (p *pool) syncLocked(mode syncMode) syncResult {
 			orphan = true
 		}
 		p.mu.Unlock()
+		if hold {
+			p.holdFlight(a, &held)
+		}
 		if orphan {
 			if rmErr := p.be.RemoveRoutes([]uint32{id}); rmErr != nil {
 				recordFailure(rmErr)

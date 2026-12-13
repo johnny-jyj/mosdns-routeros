@@ -1526,6 +1526,244 @@ func TestSyncDoesNotCrossLearnApplyTransaction(t *testing.T) {
 	}
 }
 
+// tryBeginLearn is what a wait:true query uses: it must come back at once,
+// with the pool untouched, both while a reconciliation runs and while one is
+// waiting for the transactions in progress to end.
+func TestTryBeginLearnDoesNotWaitForSync(t *testing.T) {
+	be := &blockingListBackend{
+		fakeBackend: newFake(),
+		listed:      make(chan struct{}),
+		release:     make(chan struct{}),
+	}
+	p, a, _ := newTestPool(t, be, 100, false)
+	p.finishStatic()
+	learn(p, a, "1.1.1.200")
+	known, fresh := addrs("1.1.1.200"), addrs("1.1.1.1")
+	// refused reports whether tryBeginLearn turned ips down. It must say so
+	// at once.
+	refused := func(ips []netip.Addr) bool {
+		t.Helper()
+		res := make(chan bool, 1)
+		go func() {
+			_, _, _, ok := p.tryBeginLearn(ips, a, nil)
+			res <- !ok
+		}()
+		select {
+		case no := <-res:
+			return no
+		case <-time.After(2 * time.Second):
+			t.Fatal("tryBeginLearn blocked")
+			return false
+		}
+	}
+
+	// A transaction in progress: Sync has to wait for it.
+	acts, ids, active, ok := p.tryBeginLearn(addrs("1.1.1.2"), a, nil)
+	if !ok || !active || len(acts) != 1 {
+		t.Fatalf("idle pool: ok=%v active=%v acts=%d", ok, active, len(acts))
+	}
+	synced := make(chan syncResult, 1)
+	go func() { synced <- p.Sync(syncClean) }()
+	// Sync is now queued behind the transaction. From the moment it is,
+	// nobody else gets in. A synced address never becomes a transaction, so
+	// probing with it leaves nothing behind.
+	for end := time.Now().Add(2 * time.Second); !refused(known); {
+		if time.Now().After(end) {
+			t.Fatal("a waiting reconciliation did not keep new transactions out")
+		}
+		time.Sleep(200 * time.Microsecond)
+	}
+	if !refused(fresh) {
+		t.Fatal("transaction started while a reconciliation was waiting")
+	}
+	p.Apply(acts, ids)
+	p.endLearn()
+
+	// The reconciliation itself, held in its list command.
+	<-be.listed
+	if !refused(fresh) {
+		t.Fatal("transaction started inside a reconciliation")
+	}
+	if st := p.Stats(); st.Dynamic != 2 || st.Inflight != 0 {
+		t.Fatalf("a refused transaction changed the pool: %+v", st)
+	}
+	close(be.release)
+	if res := <-synced; res.Err != "" {
+		t.Fatalf("sync: %+v", res)
+	}
+
+	acts, ids, active, ok = p.tryBeginLearn(fresh, a, nil)
+	if !ok || !active {
+		t.Fatalf("after the reconciliation: ok=%v active=%v", ok, active)
+	}
+	p.Apply(acts, ids)
+	p.endLearn()
+	if be.count() != 3 || p.Stats().Synced != 3 {
+		t.Fatalf("routes=%d stats=%+v", be.count(), p.Stats())
+	}
+}
+
+// Review finding 5: when a reconciliation finds that the router no longer
+// has the route of an entry, the id on the entry names nothing of ours. If
+// the add that should bring the route back fails, the entry must not go on
+// holding that id: it would be used for a later set or remove, and RouterOS
+// may have given it to another route by then.
+func TestSyncForgetsIDOfRouteGoneFromRouter(t *testing.T) {
+	const ip = 0x01010101
+	entry := func(p *pool) (id uint32, state uint8) {
+		p.mu.RLock()
+		defer p.mu.RUnlock()
+		e := p.dyn[ip]
+		if e == nil {
+			return 0, 0xff
+		}
+		return e.id, e.state
+	}
+	transport := errors.New("write: broken pipe")
+
+	t.Run("route deleted, add fails", func(t *testing.T) {
+		f := newFake()
+		p, a, _ := newTestPool(t, f, 100, false)
+		p.finishStatic()
+		learn(p, a, "1.1.1.1")
+		old, _ := entry(p)
+		f.mu.Lock()
+		delete(f.routes, old) // deleted behind our back
+		f.addErr = transport
+		f.mu.Unlock()
+
+		if res := p.Sync(syncClean); res.Err == "" {
+			t.Fatalf("setup: the sync did not fail: %+v", res)
+		}
+		if id, state := entry(p); state != stateOffline || id != 0 {
+			t.Fatalf("entry state=%d id=%d (was %d), want offline without an id", state, id, old)
+		}
+		// The next query adds the route. With the old id it would have sent
+		// a set for a route that is not ours.
+		f.mu.Lock()
+		f.addErr = nil
+		f.mu.Unlock()
+		learn(p, a, "1.1.1.1")
+		if st := p.Stats(); st.Synced != 1 || f.sets != 0 || f.count() != 1 {
+			t.Fatalf("stats=%+v sets=%d routes=%d", st, f.sets, f.count())
+		}
+	})
+
+	t.Run("set finds the route gone, add fails", func(t *testing.T) {
+		be := &deleteBeforeSetBackend{fakeBackend: newFake()}
+		p, a, _ := newTestPool(t, be, 100, false)
+		p.finishStatic()
+		learn(p, a, "1.1.1.1")
+		old, _ := entry(p)
+		be.mu.Lock()
+		r := be.routes[old]
+		r.gw = gwB // drifted: the sync repairs it with a set
+		be.routes[old] = r
+		be.addErr = transport
+		be.mu.Unlock()
+
+		if res := p.Sync(syncClean); res.Err == "" {
+			t.Fatalf("setup: the sync did not fail: %+v", res)
+		}
+		if id, state := entry(p); state != stateOffline || id != 0 {
+			t.Fatalf("entry state=%d id=%d (was %d), want offline without an id", state, id, old)
+		}
+	})
+
+	// The id also decides what the same sync may remove: an id an entry
+	// holds is never removed. A route that moved to another table has to
+	// go, whether or not the add into the right table succeeded.
+	t.Run("route in another table, add fails", func(t *testing.T) {
+		f := newFake()
+		p, a, _ := newTestPool(t, f, 100, false)
+		p.finishStatic()
+		learn(p, a, "1.1.1.1")
+		old, _ := entry(p)
+		f.mu.Lock()
+		r := f.routes[old]
+		r.table = "other"
+		f.routes[old] = r
+		f.addErr = transport
+		f.mu.Unlock()
+
+		if res := p.Sync(syncClean); res.Err == "" {
+			t.Fatalf("setup: the sync did not fail: %+v", res)
+		}
+		if id, state := entry(p); state != stateOffline || id != 0 {
+			t.Fatalf("entry state=%d id=%d (was %d), want offline without an id", state, id, old)
+		}
+		if f.count() != 0 {
+			t.Fatal("the route in the wrong table was kept because the entry still claimed its id")
+		}
+	})
+}
+
+// Review finding 4, the rule itself.
+func TestRoutable(t *testing.T) {
+	p := newPool(newFake(), zap.NewNop(), poolConfig{
+		exclude: []netip.Prefix{netip.MustParsePrefix("192.168.0.0/16"), netip.MustParsePrefix("10.1.2.3/32")},
+	})
+	for ip, want := range map[string]string{
+		"0.0.0.0":         dropReserved,
+		"127.0.0.1":       dropReserved,
+		"127.255.255.254": dropReserved,
+		"169.254.1.1":     dropReserved,
+		"224.0.0.251":     dropReserved,
+		"239.255.255.250": dropReserved,
+		"255.255.255.255": dropReserved,
+		"192.168.88.1":    dropExcluded,
+		"192.168.255.255": dropExcluded,
+		"10.1.2.3":        dropExcluded,
+		// Routable: public addresses, and private ones nobody excluded.
+		"1.1.1.1":       "",
+		"0.0.0.1":       "",
+		"10.1.2.4":      "",
+		"172.16.0.1":    "",
+		"192.167.1.1":   "",
+		"169.253.1.1":   "",
+		"223.255.255.1": "",
+		"240.0.0.1":     "",
+	} {
+		ok, why := p.routable(netip.MustParseAddr(ip))
+		if ok != (want == "") || why != want {
+			t.Errorf("%s: ok=%v why=%q, want %q", ip, ok, why, want)
+		}
+	}
+	// No exclude list: only the reserved addresses are refused.
+	p = newPool(newFake(), zap.NewNop(), poolConfig{})
+	if ok, _ := p.routable(netip.MustParseAddr("192.168.88.1")); !ok {
+		t.Fatal("a private address was refused without an exclude list")
+	}
+	if ok, _ := p.routable(netip.MustParseAddr("127.0.0.1")); ok {
+		t.Fatal("loopback accepted")
+	}
+}
+
+// A leftover /32 that Exec would no longer write is not taken over at
+// startup either: it is removed like any other route that is not wanted.
+func TestAdoptSkipsUnroutable(t *testing.T) {
+	f := newFake()
+	p := newPool(f, zap.NewNop(), poolConfig{
+		maxDyn: 100, exclude: []netip.Prefix{netip.MustParsePrefix("192.168.0.0/16")},
+	})
+	p.finishStatic()
+	for _, dst := range []string{"0.0.0.0/32", "127.0.0.1/32", "224.0.0.251/32", "192.168.1.5/32"} {
+		f.inject(dst, gwA.String())
+	}
+	f.inject("1.1.1.1/32", gwA.String())
+	f.inject("10.0.0.5/32", gwA.String()) // private, not excluded
+
+	res := p.Sync(syncAdopt)
+	if res.Err != "" || res.Removed != 4 || p.Stats().Synced != 2 || f.count() != 2 {
+		t.Fatalf("res=%+v stats=%+v routes=%d", res, p.Stats(), f.count())
+	}
+	for _, dst := range []string{"1.1.1.1/32", "10.0.0.5/32"} {
+		if _, ok := f.find(dst); !ok {
+			t.Fatalf("%s was not adopted", dst)
+		}
+	}
+}
+
 func TestFatalAddStaysOffline(t *testing.T) {
 	f := newFake()
 	p, a, _ := newTestPool(t, f, 100, false)

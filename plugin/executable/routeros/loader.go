@@ -94,8 +94,7 @@ func parseGateway(s string) (netip.Addr, error) {
 	switch {
 	case !a.Is4():
 		return netip.Addr{}, fmt.Errorf("gateway must be IPv4: %q", s)
-	case a.IsUnspecified(), a.IsLoopback(), a.IsMulticast(), a.IsLinkLocalUnicast(),
-		a == netip.AddrFrom4([4]byte{255, 255, 255, 255}):
+	case unroutableIPv4(a):
 		return netip.Addr{}, fmt.Errorf("gateway must be a unicast host address: %q", s)
 	}
 	return a, nil
