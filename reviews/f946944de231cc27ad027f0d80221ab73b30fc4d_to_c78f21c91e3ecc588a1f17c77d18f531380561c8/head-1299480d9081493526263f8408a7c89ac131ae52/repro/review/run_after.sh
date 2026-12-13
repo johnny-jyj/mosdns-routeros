@@ -10,7 +10,7 @@ repo=${1:-/home/telgateway/test_mosdns/mosdns-routeros}
 overlay=$(mktemp)
 trap 'rm -f "$overlay"' EXIT
 cat >"$overlay" <<J
-{"Replace": {"$repo/plugin/executable/routeros/zz_review_repro_test.go": "$here/zz_review_repro_after_test.go"}}
+{"Replace": {"$repo/plugin/executable/routeros/zz_review_repro_test.go": "$here/zz_review_repro_after_test.go.txt"}}
 J
 cd "$repo"
 go test -overlay "$overlay" -count=1 -v -run 'TestReview' ./plugin/executable/routeros/

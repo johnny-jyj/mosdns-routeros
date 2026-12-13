@@ -407,7 +407,7 @@
 
 ### 8.6 审查的复现
 
-审查带的复现测试（`repro/review/zz_review_repro_test.go`）是"观察到 bug 才通过"。
+审查带的复现测试（`repro/review/zz_review_repro_test.go.txt`）是"观察到 bug 才通过"。
 
 - 在 `c78f21c` 上：8 个都通过，即 6 个 bug 的复现都成立（`evidence/review-repro-before.txt`，审查时的输出）。
 - 在修复后的代码上：6 个复现都不再成立，2 个对照照常通过（`evidence/review-repro-after.txt`）。150 个新 IP 的突发：连接数 2 → 1，`add route failed` 63 → 0，全部写完 4.43 s → 3.47 s；对账期间的新 IP 查询 1.501 s → 51 ms；context 到期后 1.001 s → 51 ms；`list` / `remove` / `set` 从"成功"变成错误；`0.0.0.0` 不再写路由；失败的补加之后 `.id` 是 0。
@@ -449,8 +449,9 @@
 
 `repro/`
 
-- `review/`：审查带的复现。`zz_review_repro_test.go` 和 `run.sh`（通过 build overlay 编进 `routeros` 包，在 `c78f21c` 的检出上跑）；`zz_review_repro_after_test.go` 和 `run_after.sh` 是同一份测试只改了一个字段名（`RouterOS.timeout` 改名成了 `waitTimeout`），用来在修复后的代码上跑。脚本里默认的仓库路径是写的时候的本机路径，可以用第一个参数指定。
-- `mutate.py`、`stress.sh`、`bench.sh`（及 `zz_bench_exec_test.go`、`zz_bench_cmp_test.go`）：8.2–8.4。
+- `review/`：审查带的复现。`zz_review_repro_test.go.txt` 和 `run.sh`（通过 build overlay 编进 `routeros` 包，在 `c78f21c` 的检出上跑）；`zz_review_repro_after_test.go.txt` 和 `run_after.sh` 是同一份测试只改了一个字段名（`RouterOS.timeout` 改名成了 `waitTimeout`），用来在修复后的代码上跑。脚本里默认的仓库路径是写的时候的本机路径，可以用第一个参数指定。
+- `mutate.py`、`stress.sh`、`bench.sh`（及 `zz_bench_*_test.go.txt`）：8.2–8.4。
+- 这里的 Go 测试源文件都以 `.go.txt` 结尾：它们只通过 build overlay 编进 `routeros` 包，不在原地编译；用 `.go` 的话会被当成仓库里的包，`go vet ./...` 会失败。
 - `dev_round.sh`、`devcheck/`：实机的一轮和它用的工具（假上游、API 前面的 TCP 代理、查询、`remove` 计时）。按这个测试网络写的，地址写在里面；交换机的账号通过 `ROS_USER`、`ROS_PASS` 给；核对路由器状态的小工具没有收进来，通过 `ROSCHECK` 指定。芯片探测、真实站点、整进程压测用的是上一份记录 `repro/` 里的脚本。
 
 `evidence/`

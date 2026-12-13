@@ -6,7 +6,9 @@
 # Builds the routeros test binary of the base commit (in a temporary git
 # worktree) and of the work tree, then runs the two alternately and prints
 # the median of every benchmark. Nothing is added to the repository: the
-# comparison benchmarks are compiled in through a build overlay.
+# comparison benchmarks are compiled in through a build overlay. Their
+# sources here end in .go.txt so that the go tool does not take this
+# directory for a package of the repository.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 repo=${1:-/home/telgateway/test_mosdns/mosdns-routeros}
@@ -18,13 +20,13 @@ trap 'git -C "$repo" worktree remove "$tmp/base" >/dev/null 2>&1 || true; rm -rf
 pkg=plugin/executable/routeros
 git -C "$repo" worktree add --detach "$tmp/base" "$base" >/dev/null
 cat >"$tmp/ov-base.json" <<J
-{"Replace": {"$tmp/base/$pkg/zz_bench_exec_test.go": "$here/zz_bench_exec_test.go",
-             "$tmp/base/$pkg/zz_bench_cmp_test.go": "$here/zz_bench_cmp_test.go",
-             "$tmp/base/$pkg/zz_bench_wait_test.go": "$here/zz_bench_wait_before_test.go"}}
+{"Replace": {"$tmp/base/$pkg/zz_bench_exec_test.go": "$here/zz_bench_exec_test.go.txt",
+             "$tmp/base/$pkg/zz_bench_cmp_test.go": "$here/zz_bench_cmp_test.go.txt",
+             "$tmp/base/$pkg/zz_bench_wait_test.go": "$here/zz_bench_wait_before_test.go.txt"}}
 J
 cat >"$tmp/ov-new.json" <<J
-{"Replace": {"$repo/$pkg/zz_bench_cmp_test.go": "$here/zz_bench_cmp_test.go",
-             "$repo/$pkg/zz_bench_wait_test.go": "$here/zz_bench_wait_after_test.go"}}
+{"Replace": {"$repo/$pkg/zz_bench_cmp_test.go": "$here/zz_bench_cmp_test.go.txt",
+             "$repo/$pkg/zz_bench_wait_test.go": "$here/zz_bench_wait_after_test.go.txt"}}
 J
 (cd "$tmp/base" && go test -overlay "$tmp/ov-base.json" -c -o "$tmp/before.test" "./$pkg/")
 (cd "$repo" && go test -overlay "$tmp/ov-new.json" -c -o "$tmp/after.test" "./$pkg/")

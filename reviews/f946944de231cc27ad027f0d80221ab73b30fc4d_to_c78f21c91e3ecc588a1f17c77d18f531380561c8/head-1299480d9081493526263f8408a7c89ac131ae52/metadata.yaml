@@ -182,7 +182,7 @@ attachments:
     - repro/review/                    # the review's reproductions, for c78f21c and for the fixed code
     - repro/mutate.py
     - repro/stress.sh
-    - repro/bench.sh                   # with zz_bench_*.go
+    - repro/bench.sh                   # with zz_bench_*_test.go.txt
     - repro/dev_round.sh
     - repro/devcheck/                  # main.go, go.mod, go.sum
   evidence:
