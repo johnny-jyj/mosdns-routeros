@@ -1,0 +1,44 @@
+=== RUN   TestReviewF1_BurstBeyondTimeoutKillsConnection
+    zz_review_repro_test.go:321: burst=150 commit=22ms timeout=2s
+    zz_review_repro_test.go:322: burst answered after 2.002s; 63 of 150 answers were released by the wait timeout (route not confirmed)
+    zz_review_repro_test.go:324: API connections opened: 2 (1 = no reconnect)
+    zz_review_repro_test.go:325: log: 'connection lost' x1, 'add route failed' x63, 'did not confirm route within timeout' x1
+    zz_review_repro_test.go:334:   add route failed x21: context deadline exceeded
+    zz_review_repro_test.go:334:   add route failed x42: routeros: add returned no !done
+    zz_review_repro_test.go:336: pool settled after 4.432s: synced=150 offline=0 inflight=0; router routes=150, adds seen by router=150
+--- PASS: TestReviewF1_BurstBeyondTimeoutKillsConnection (4.43s)
+=== RUN   TestReviewF1_SameBurstWithoutTeardown
+    zz_review_repro_test.go:379: burst answered after 2.002s; 63 of 150 answers were released by the wait timeout (route not confirmed)
+    zz_review_repro_test.go:381: API connections opened: 1; 'connection lost' x0, 'add route failed' x0
+    zz_review_repro_test.go:383: all 150 routes on the router and synced after 3.426s
+--- PASS: TestReviewF1_SameBurstWithoutTeardown (3.43s)
+=== RUN   TestReviewF1_Control_BurstWithinTimeout
+    zz_review_repro_test.go:403: burst=60: connections=1 routes=60 synced=60 'connection lost' x0
+--- PASS: TestReviewF1_Control_BurstWithinTimeout (1.37s)
+=== RUN   TestReviewF2_SyncBlocksColdQueriesPastTimeoutAndContext
+    zz_review_repro_test.go:447: pool hit during the sync: answered in 7µs
+    zz_review_repro_test.go:455: new IP during the sync: answered after 1.501s (wait limit timeout+hw_delay = 50ms, query deadline = 100ms, sync took 1.5s)
+--- PASS: TestReviewF2_SyncBlocksColdQueriesPastTimeoutAndContext (1.50s)
+=== RUN   TestReviewF2b_WaitIgnoresQueryContext
+    zz_review_repro_test.go:475: query context expired after 50ms; Exec returned after 1.001s with err=<nil>
+--- PASS: TestReviewF2b_WaitIgnoresQueryContext (1.00s)
+=== RUN   TestReviewF3_LocalCloseTurnsInflightCommandsIntoSuccess
+    zz_review_repro_test.go:528: router has 10 routes; none was removed or changed (routes on router: 10)
+    zz_review_repro_test.go:529: ListRoutes   -> 3 routes, err=<nil>
+    zz_review_repro_test.go:530: RemoveRoutes -> err=<nil>
+    zz_review_repro_test.go:531: SetRoute     -> err=<nil>
+--- PASS: TestReviewF3_LocalCloseTurnsInflightCommandsIntoSuccess (0.40s)
+=== RUN   TestReviewF4_AnyAnswerAddressBecomesARoute
+    zz_review_repro_test.go:558: answer 0.0.0.0          -> route installed: true (via 192.168.88.254)
+    zz_review_repro_test.go:558: answer 127.0.0.1        -> route installed: true (via 192.168.88.254)
+    zz_review_repro_test.go:558: answer 169.254.1.1      -> route installed: true (via 192.168.88.254)
+    zz_review_repro_test.go:558: answer 224.0.0.251      -> route installed: true (via 192.168.88.254)
+    zz_review_repro_test.go:558: answer 255.255.255.255  -> route installed: true (via 192.168.88.254)
+    zz_review_repro_test.go:558: answer 192.168.88.254   -> route installed: true (via 192.168.88.254)
+    zz_review_repro_test.go:558: answer 192.168.88.1     -> route installed: true (via 192.168.88.254)
+--- PASS: TestReviewF4_AnyAnswerAddressBecomesARoute (0.00s)
+=== RUN   TestReviewF5_StaleIDSurvivesFailedReAdd
+    zz_review_repro_test.go:584: sync err="some operations failed"; entry state=2 (2=offline) id=1 (was 1, route no longer exists)
+--- PASS: TestReviewF5_StaleIDSurvivesFailedReAdd (0.00s)
+PASS
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros	12.143s

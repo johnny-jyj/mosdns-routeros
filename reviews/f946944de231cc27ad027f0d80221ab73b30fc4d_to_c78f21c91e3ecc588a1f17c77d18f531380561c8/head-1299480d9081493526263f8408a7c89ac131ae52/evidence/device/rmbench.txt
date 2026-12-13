@@ -1,0 +1,4 @@
+n=256: add 30.4 ms/route; remove in commands of 256: 1 commands, total 6.46s = 25.2 ms/route; one command min 6457 median 6457 max 6457 ms
+n=256: add 31.4 ms/route; remove in commands of 64: 4 commands, total 6.56s = 25.6 ms/route; one command min 1497 median 1623 max 1864 ms
+n=256: add 31.4 ms/route; remove in commands of 16: 16 commands, total 6.67s = 26.1 ms/route; one command min 340 median 386 max 702 ms
+n=256: add 31.2 ms/route; remove in commands of 1: 256 commands, total 7.41s = 28.9 ms/route; one command min 18 median 22 max 178 ms

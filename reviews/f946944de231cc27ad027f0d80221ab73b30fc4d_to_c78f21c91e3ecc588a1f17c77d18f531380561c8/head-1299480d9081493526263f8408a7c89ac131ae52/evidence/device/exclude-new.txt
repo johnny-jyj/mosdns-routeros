@@ -1,0 +1,22 @@
+== exclude-new: mosdns-new scenario=exclude timeout=2s 
+  router before: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+  routeros plugin ready	{"address": "192.168.88.1:8728", "gateway": "192.168.8.1", "static": 0, "exclude": 3, "timeout": "2s", "command_timeout": "10m0s", "remove_timeout_per_route": "200ms", "wait": true, "wait_timeout": "2s", "hw_delay": "100ms", "on_exit": "clean"}
+  lit-0-0-0-0.x.dev.test                       0.7 ms rcode=0 answers=[0.0.0.0] err=<nil>
+  lit-127-0-0-1.x.dev.test                     0.3 ms rcode=0 answers=[127.0.0.1] err=<nil>
+  lit-169-254-1-1.x.dev.test                   0.3 ms rcode=0 answers=[169.254.1.1] err=<nil>
+  lit-224-0-0-251.x.dev.test                   0.2 ms rcode=0 answers=[224.0.0.251] err=<nil>
+  lit-255-255-255-255.x.dev.test               0.2 ms rcode=0 answers=[255.255.255.255] err=<nil>
+  lit-10-1-2-3.x.dev.test                      0.2 ms rcode=0 answers=[10.1.2.3] err=<nil>
+  lit-172-16-5-5.x.dev.test                    0.2 ms rcode=0 answers=[172.16.5.5] err=<nil>
+  lit-192-168-88-1.x.dev.test                  0.3 ms rcode=0 answers=[192.168.88.1] err=<nil>
+  lit-0-0-0-0.i5000.x.dev.test               167.7 ms rcode=0 answers=[0.0.0.0 198.18.19.136] err=<nil>
+  i5001.x.dev.test                           124.1 ms rcode=0 answers=[198.18.19.137] err=<nil>
+  lit-198-19-0-7.x.dev.test                  124.3 ms rcode=0 answers=[198.19.0.7] err=<nil>
+  i5002.x.dev.test                           121.6 ms rcode=0 answers=[198.18.19.138] err=<nil>
+  pool: dynamic=4 synced=4; on the router: 4
+  routes: dst-address=198.18.19.136/32 dst-address=198.18.19.137/32 dst-address=198.18.19.138/32 dst-address=198.19.0.7/32 
+  exit took 0.26s
+  log: connection lost x0, add route failed x0, sync lines x1, answered before confirmed x0, answered during reconciliation x0, no route written x1, removing routes x0, clean shutdown x1, DATA RACE x0, panic x0
+          1 WARN	udp	read err	{"error": "read udp 127.0.0.1:5353: use of closed network connection"}
+          1 WARN	ros	no route written for an answer address	{"ip": "0.0.0.0", "reason": "reserved address", "qname": "lit-0-0-0-0.x.dev.test."}
+  router after:  default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 

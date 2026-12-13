@@ -1,0 +1,120 @@
+goos: linux
+goarch: amd64
+pkg: github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+BenchmarkLearnSyncedHit-16          	50658788	         6.357 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16                 	60661544	         5.390 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCmpExecMiss-16             	  124687	      3002 ns/op	    1765 B/op	      20 allocs/op
+BenchmarkCmpClientAdd-16            	   10000	     31113 ns/op	    7416 B/op	     194 allocs/op
+BenchmarkCmpClientAddParallel-16    	   27314	     13163 ns/op	    7432 B/op	     195 allocs/op
+BenchmarkExecHit1-16                	12764037	        28.11 ns/op	      24 B/op	       1 allocs/op
+BenchmarkExecHit4-16                	 2950777	       118.0 ns/op	     168 B/op	       3 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+BenchmarkLearnSyncedHit-16          	47825868	         6.545 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16                 	58926447	         5.461 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCmpExecMiss-16             	  121396	      2891 ns/op	    1766 B/op	      20 allocs/op
+BenchmarkCmpClientAdd-16            	   10000	     30458 ns/op	    7417 B/op	     194 allocs/op
+BenchmarkCmpClientAddParallel-16    	   26892	     13248 ns/op	    7432 B/op	     195 allocs/op
+BenchmarkExecHit1-16                	13052815	        28.89 ns/op	      24 B/op	       1 allocs/op
+BenchmarkExecHit4-16                	 3038673	       117.1 ns/op	     168 B/op	       3 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+BenchmarkLearnSyncedHit-16          	49338452	         6.493 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16                 	57569437	         5.409 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCmpExecMiss-16             	  116804	      2916 ns/op	    1724 B/op	      20 allocs/op
+BenchmarkCmpClientAdd-16            	   10000	     30398 ns/op	    7416 B/op	     194 allocs/op
+BenchmarkCmpClientAddParallel-16    	   27256	     12927 ns/op	    7433 B/op	     195 allocs/op
+BenchmarkExecHit1-16                	13554954	        28.19 ns/op	      24 B/op	       1 allocs/op
+BenchmarkExecHit4-16                	 2962308	       118.6 ns/op	     168 B/op	       3 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+BenchmarkLearnSyncedHit-16          	55338343	         6.494 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16                 	66720400	         5.386 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCmpExecMiss-16             	  121680	      2892 ns/op	    1774 B/op	      20 allocs/op
+BenchmarkCmpClientAdd-16            	   10000	     31423 ns/op	    7416 B/op	     194 allocs/op
+BenchmarkCmpClientAddParallel-16    	   28184	     13021 ns/op	    7433 B/op	     195 allocs/op
+BenchmarkExecHit1-16                	12033721	        27.57 ns/op	      24 B/op	       1 allocs/op
+BenchmarkExecHit4-16                	 3099279	       118.9 ns/op	     168 B/op	       3 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+BenchmarkLearnSyncedHit-16          	55425238	         6.445 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16                 	66546672	         5.415 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCmpExecMiss-16             	  121030	      2855 ns/op	    1776 B/op	      20 allocs/op
+BenchmarkCmpClientAdd-16            	   10000	     30574 ns/op	    7416 B/op	     194 allocs/op
+BenchmarkCmpClientAddParallel-16    	   26924	     13021 ns/op	    7431 B/op	     195 allocs/op
+BenchmarkExecHit1-16                	12705001	        28.26 ns/op	      24 B/op	       1 allocs/op
+BenchmarkExecHit4-16                	 2980513	       117.2 ns/op	     168 B/op	       3 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+BenchmarkLearnSyncedHit-16          	50614260	         6.544 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16                 	66552958	         5.552 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCmpExecMiss-16             	  121548	      2899 ns/op	    1766 B/op	      20 allocs/op
+BenchmarkCmpClientAdd-16            	   10000	     30478 ns/op	    7416 B/op	     194 allocs/op
+BenchmarkCmpClientAddParallel-16    	   27398	     13342 ns/op	    7432 B/op	     195 allocs/op
+BenchmarkExecHit1-16                	12298658	        27.91 ns/op	      24 B/op	       1 allocs/op
+BenchmarkExecHit4-16                	 3277630	       114.9 ns/op	     168 B/op	       3 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+BenchmarkLearnSyncedHit-16          	54341943	         6.574 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16                 	63945262	         5.448 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCmpExecMiss-16             	  126560	      2804 ns/op	    1759 B/op	      20 allocs/op
+BenchmarkCmpClientAdd-16            	   11902	     30524 ns/op	    7416 B/op	     194 allocs/op
+BenchmarkCmpClientAddParallel-16    	   27717	     13040 ns/op	    7433 B/op	     195 allocs/op
+BenchmarkExecHit1-16                	12654592	        28.09 ns/op	      24 B/op	       1 allocs/op
+BenchmarkExecHit4-16                	 3118316	       119.1 ns/op	     168 B/op	       3 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+BenchmarkLearnSyncedHit-16          	50582826	         6.581 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16                 	66439369	         5.460 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCmpExecMiss-16             	  129878	      2845 ns/op	    1745 B/op	      20 allocs/op
+BenchmarkCmpClientAdd-16            	   10000	     30289 ns/op	    7417 B/op	     194 allocs/op
+BenchmarkCmpClientAddParallel-16    	   27498	     12811 ns/op	    7431 B/op	     195 allocs/op
+BenchmarkExecHit1-16                	12959222	        27.90 ns/op	      24 B/op	       1 allocs/op
+BenchmarkExecHit4-16                	 2892645	       118.0 ns/op	     168 B/op	       3 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+BenchmarkLearnSyncedHit-16          	55075395	         6.519 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16                 	60890234	         5.504 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCmpExecMiss-16             	  124296	      2946 ns/op	    1768 B/op	      20 allocs/op
+BenchmarkCmpClientAdd-16            	   12114	     29809 ns/op	    7417 B/op	     194 allocs/op
+BenchmarkCmpClientAddParallel-16    	   27372	     12956 ns/op	    7432 B/op	     195 allocs/op
+BenchmarkExecHit1-16                	12005430	        28.07 ns/op	      24 B/op	       1 allocs/op
+BenchmarkExecHit4-16                	 3097944	       118.6 ns/op	     168 B/op	       3 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+BenchmarkLearnSyncedHit-16          	55001121	         6.507 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16                 	65985540	         5.513 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCmpExecMiss-16             	  124754	      2840 ns/op	    1767 B/op	      20 allocs/op
+BenchmarkCmpClientAdd-16            	   10000	     30392 ns/op	    7416 B/op	     194 allocs/op
+BenchmarkCmpClientAddParallel-16    	   26961	     12824 ns/op	    7432 B/op	     195 allocs/op
+BenchmarkExecHit1-16                	13057236	        28.62 ns/op	      24 B/op	       1 allocs/op
+BenchmarkExecHit4-16                	 2976360	       120.5 ns/op	     168 B/op	       3 allocs/op
+PASS

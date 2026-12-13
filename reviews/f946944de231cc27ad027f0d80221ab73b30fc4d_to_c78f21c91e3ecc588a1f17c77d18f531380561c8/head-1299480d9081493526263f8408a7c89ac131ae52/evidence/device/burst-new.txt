@@ -1,0 +1,14 @@
+== burst-new: mosdns-new scenario=burst timeout=2s 
+  router before: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+  routeros plugin ready	{"address": "192.168.88.1:8728", "gateway": "192.168.8.1", "static": 0, "exclude": 3, "timeout": "2s", "command_timeout": "10m0s", "remove_timeout_per_route": "200ms", "wait": true, "wait_timeout": "2s", "hw_delay": "100ms", "on_exit": "clean"}
+  burst1: 300 names, wall 2.12s; answer ms min 515 p50 2104 p90 2105 max 2120; over 2.5s: 0; failed or wrong: 0
+  pool: 300 synced after 2.85s more
+  all 300 routes confirmed 4.98s after the burst started; on the router: 300
+  flush of 300 routes took 7.33s; on the router: 0
+  burst2: 300 names, wall 2.12s; answer ms min 561 p50 2103 p90 2103 max 2117; over 2.5s: 0; failed or wrong: 0
+  pool: 300 synced after 2.85s more
+  exit took 7.58s
+  log: connection lost x0, add route failed x0, sync lines x2, answered before confirmed x2, answered during reconciliation x0, no route written x0, removing routes x4, clean shutdown x1, DATA RACE x0, panic x0
+          2 WARN	ros	routeros did not confirm route within wait_timeout; answering anyway	{"wait_timeout": "2s", "hw_delay": "100ms"}
+          1 WARN	udp	read err	{"error": "read udp 127.0.0.1:5353: use of closed network connection"}
+  router after:  default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 

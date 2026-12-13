@@ -1,0 +1,7 @@
+$ for t in linux/arm64 linux/mipsle linux/arm windows/amd64 darwin/arm64 freebsd/amd64; do GOOS=${t%/*} GOARCH=${t#*/} go build -o /dev/null .; done   # at 1299480
+cross linux/arm64 ok
+cross linux/mipsle ok
+cross linux/arm ok
+cross windows/amd64 ok
+cross darwin/arm64 ok
+cross freebsd/amd64 ok

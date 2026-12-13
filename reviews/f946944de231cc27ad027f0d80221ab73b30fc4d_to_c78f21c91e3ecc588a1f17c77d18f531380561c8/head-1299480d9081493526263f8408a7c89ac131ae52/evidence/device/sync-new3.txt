@@ -1,0 +1,22 @@
+== sync-new3: mosdns-new scenario=sync timeout=2s 
+  router before: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+  routeros plugin ready	{"address": "127.0.0.1:18728", "gateway": "192.168.8.1", "static": 0, "exclude": 3, "timeout": "2s", "command_timeout": "10m0s", "remove_timeout_per_route": "200ms", "wait": true, "wait_timeout": "2s", "hw_delay": "100ms", "on_exit": "clean"}
+  warm: 20 names, wall 0.62s; answer ms min 222 p50 541 p90 621 max 621; over 2.5s: 0; failed or wrong: 0
+  pool: 20 synced after 0.02s more
+  proxy: cut 1 connection(s)
+  offline: 300 names, wall 8.01s; answer ms min 0 p50 2 p90 3 max 8005; over 2.5s: 3; failed or wrong: 3
+  proxy: allowed
+  reconnected 7.02s after the proxy came back; the reconciliation now adds 300 routes
+  pool hit during the reconciliation: hit.i3000.again.dev.test                     0.7 ms rcode=0 answers=[198.18.11.184] err=<nil>
+  during: 30 names, wall 2.10s; answer ms min 2100 p50 2101 p90 2101 max 2101; over 2.5s: 0; failed or wrong: 0
+  !! pool not settled: dynamic=347 synced=347 inflight=0 offline=0 (wanted 350 synced)
+  on the router: 347
+  exit took 8.33s
+  log: connection lost x1, add route failed x0, sync lines x2, answered before confirmed x0, answered during reconciliation x1, no route written x0, removing routes x2, clean shutdown x1, DATA RACE x0, panic x0
+          1 WARN	udp	read err	{"error": "read udp 127.0.0.1:5353: use of closed network connection"}
+          1 WARN	ros	routeros sync repaired	{"router": 20, "pool": 317, "adopted": 20, "set": 0, "added": 297, "removed": 0}
+          1 WARN	ros	routeros reconnect failed	{"error": "EOF", "retry_in": "8s"}
+          1 WARN	ros	routeros reconnect failed	{"error": "EOF", "retry_in": "4s"}
+          1 WARN	ros	routeros reconnect failed	{"error": "EOF", "retry_in": "2s"}
+          1 WARN	ros	routeros reconciliation still running after wait_timeout; answering before the route is written	{"wait_timeout": "2s", "hw_delay": "100ms"}
+  router after:  default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 

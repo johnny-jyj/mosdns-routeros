@@ -1,0 +1,21 @@
+== sync-new2: mosdns-new scenario=sync timeout=2s 
+  router before: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+  routeros plugin ready	{"address": "127.0.0.1:18728", "gateway": "192.168.8.1", "static": 0, "exclude": 3, "timeout": "2s", "command_timeout": "10m0s", "remove_timeout_per_route": "200ms", "wait": true, "wait_timeout": "2s", "hw_delay": "100ms", "on_exit": "clean"}
+  warm: 20 names, wall 0.47s; answer ms min 294 p50 424 p90 458 max 465; over 2.5s: 0; failed or wrong: 0
+  pool: 20 synced after 0.02s more
+  proxy: cut 1 connection(s)
+  offline: 300 names, wall 0.02s; answer ms min 1 p50 18 p90 19 max 19; over 2.5s: 0; failed or wrong: 0
+  proxy: allowed
+  reconnected 0.97s after the proxy came back; the reconciliation now adds 300 routes
+  pool hit during the reconciliation: hit.i3000.again.dev.test                     0.5 ms rcode=0 answers=[198.18.11.184] err=<nil>
+  during: 30 names, wall 2.10s; answer ms min 2101 p50 2102 p90 2102 max 2102; over 2.5s: 0; failed or wrong: 0
+  pool: 350 synced after 7.21s more
+  on the router: 350
+  exit took 8.58s
+  log: connection lost x1, add route failed x0, sync lines x2, answered before confirmed x0, answered during reconciliation x1, no route written x0, removing routes x2, clean shutdown x1, DATA RACE x0, panic x0
+          1 WARN	udp	read err	{"error": "read udp 127.0.0.1:5353: use of closed network connection"}
+          1 WARN	ros	routeros sync repaired	{"router": 20, "pool": 320, "adopted": 20, "set": 0, "added": 300, "removed": 0}
+          1 WARN	ros	routeros reconciliation still running after wait_timeout; answering before the route is written	{"wait_timeout": "2s", "hw_delay": "100ms"}
+          1 WARN	ros	routeros api offline; route queued until reconnect	{"ip": "198.18.12.176"}
+          1 WARN	ros	routeros api connection lost, reconnecting	{"error": "EOF"}
+  router after:  default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 

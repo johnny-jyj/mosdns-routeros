@@ -1,0 +1,193 @@
+schema_version: 2
+project: mosdns-routeros
+repository: ../../..
+review_notes:
+  - ../../../../notes/routeros-prefer-probe-code-review.md   # the review
+  - ../../../../notes/routeros-code-review-fix.md            # the fix, as it went
+previous_record: ../../f946944de231cc27ad027f0d80221ab73b30fc4d_to_3fc294163a9c2ef9b688f5098d74695bf12fe863/head-bb125e9659a8d5fa90ce71854a87dfa48ff2f683
+closes: previous_record known_impact routes-added-by-the-reconnect-sync
+
+review:
+  range_expression: f946944de231cc27ad027f0d80221ab73b30fc4d^..c78f21c91e3ecc588a1f17c77d18f531380561c8
+  first_inclusive: f946944de231cc27ad027f0d80221ab73b30fc4d
+  reviewed_head: c78f21c91e3ecc588a1f17c77d18f531380561c8
+  reviewed: 2026-12-13
+  excluded_paths:
+    - third_party/**            # read for its behaviour, not changed
+  focus:
+    - plugin/executable/routeros
+    - plugin/executable/prefer_probe   # no finding
+
+findings:
+  - id: 1
+    title: a burst of new addresses closes the API connection
+    severity: medium-high
+    trigger: wait:true and more new addresses at once than timeout / commit time (about 90 with the defaults)
+    cause: every command was timed from its own start, so adds queued behind others on the router ran into timeout
+    fix: the router counts as dead when it has sent nothing for timeout while a command waits; command_timeout as the backstop
+    verified: [unit, device]
+  - id: 2
+    title: a query with a new address is held for the whole reconciliation
+    severity: medium
+    trigger: wait:true and a reconciliation in progress (after every reconnect)
+    cause: the query waited for the pool's barrier before its wait limit was started, ignoring its context
+    fix: the query tries the barrier; behind a reconciliation the write goes to a goroutine and the response waits under the usual limit and its context
+    verified: [unit, device]
+  - id: 3
+    title: commands in flight report success when this side closes the connection
+    severity: medium
+    cause: go-routeros ends them with a nil error and a partial reply; only AddRoute checked for !done
+    fix: a reply without !done is an error for every command (runTimeout)
+    verified: [unit]
+  - id: 4
+    title: every A record becomes a /32
+    severity: medium
+    fix: reserved addresses are never routed; option exclude, by default the RFC 1918 networks
+    verified: [unit, device]
+  - id: 5
+    title: a failed re-add in a reconciliation leaves a stale .id on the entry
+    severity: low
+    fix: the id is cleared when the entry is queued for the re-add (and where a set found the route gone)
+    verified: [unit]
+
+also_changed:
+  - id: timeout-split
+    summary: timeout is the router's side only; wait_timeout (default 2s) limits the DNS wait
+  - id: slow-remove
+    summary: a remove names at most 64 routes (was 500); its allowance is routes x remove_timeout_per_route and is lent to the commands in flight with it; progress is logged
+  - id: sync-hold
+    summary: routes written by a reconciliation are held for hw_delay and it ends when the last has settled
+  - id: static-before-barrier
+    summary: an address covered by a static route is recognised before anything is locked or queued
+  - id: remove-missing-id
+    summary: RouterOS stops a remove at the first id that does not exist; such a command is redone id by id and "gone" is not an error
+    found_by: device check
+  - id: init-test
+    summary: Init is covered by a test that checks where every option ends up
+
+resolution:
+  status: closed
+  fix_commit: 1299480d9081493526263f8408a7c89ac131ae52
+  implementation_diff_command: git diff c78f21c 1299480 | sha256sum
+  implementation_diff_sha256: e6311018492896efa865e9fc7e3ac8a91d114189e32ada858529bfdf40971a2c
+  changed_paths:
+    - plugin/executable/routeros/client.go
+    - plugin/executable/routeros/client_test.go
+    - plugin/executable/routeros/loader.go
+    - plugin/executable/routeros/pool.go
+    - plugin/executable/routeros/pool_test.go
+    - plugin/executable/routeros/routeros.go
+    - plugin/executable/routeros/routeros_test.go
+    - README.md
+  findings: 5
+  fixed_findings: 5
+  unresolved_findings: 0
+  new_options:
+    - {name: wait_timeout, default: 2s, applies_to: "wait: true", rule: "wait_timeout + hw_delay < 5s"}
+    - {name: command_timeout, default: 10m, rule: "not less than timeout"}
+    - {name: remove_timeout_per_route, default: 200ms}
+    - {name: exclude, default: "10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16", none: "[]"}
+  requires_configuration_change: false
+  default_behaviour_changes:
+    - answers in the RFC 1918 networks get no route; such routes left by an older version are removed at startup
+    - timeout no longer limits how long a response is held; a configuration with another timeout than 2s and no wait_timeout now waits 2s (warning at startup)
+
+verification:
+  date: 2026-12-13
+  go: go1.27.3 linux/amd64
+  new_tests: 28
+  new_benchmarks: 2
+  go_vet_all: passed
+  go_test_race_all: passed
+  routeros_race_runs: 30
+  routeros_race_gomaxprocs_1: 5
+  routeros_race_gomaxprocs_2: 5
+  routeros_race_single_cpu: 3
+  routeros_plain_runs: 30
+  mutations: 47
+  mutations_caught: 47
+  review_reproductions_before: {reproduced: 6, controls_passed: 2}
+  review_reproductions_after: {reproduced: 0, controls_passed: 2}
+  benchmarks_median_of_10_alternating:
+    FastHit_ns: {before: 5.45, after: 5.46, allocs: 0}
+    LearnSyncedHit_ns: {before: 6.45, after: 6.46, allocs: 0}
+    ExecHit1_ns: {before: 28.50, after: 27.66, allocs: 1}
+    ExecHit4_ns: {before: 115.85, after: 115.60, allocs: 3}
+    ExecMiss_ns: {before: 2884.5, after: 2899.0, allocs: 20}
+    ClientAdd_ns: {before: 30504, after: 29839}
+  device:
+    switch: CRS504-4XQ, RouterOS 7.23.8
+    binary_before: {commit: c78f21c, sha256_prefix: 339b5561}
+    binary_after: {built_from: the work tree that became 1299480, sha256_prefix: 22997b88}
+    burst_of_300_new_addresses:
+      before: {connection_lost: 2, add_route_failed: 544, all_routes_confirmed_s: 5.80}
+      after: {connection_lost: 0, add_route_failed: 0, all_routes_confirmed_s: 4.98}
+    queries_with_new_addresses_during_a_reconciliation_of_300_routes:
+      before: {queries: 30, answered_within_8s: 0}
+      after: {runs: 7, queries_per_run: 30, answer_ms: 2100-2102, failed: 0}
+    excluded_answers: {answers: 8, routes_written: 0, answer_ms: 0.2-0.7}
+    remove_256_routes_ms_per_route: {one_command: 25.2, commands_of_64: 25.6, commands_of_16: 26.1, one_by_one: 28.9}
+    remove_with_a_missing_id: removes the ids before it, traps, leaves the ids after it
+    exit_cleanup_of_6400_routes_s: {before: 168.6, after: 163.8}
+    chip_probe_answers_released_early: {single_names: "0 of 150", bursts_3s_apart: "0 of 1000", gateway_change: "0 of 60"}
+    real_hosts_failed_connections: {one_at_a_time: "0 of 22", all_at_once: 0, routes_in_place: 0}
+    whole_process_qps_pool_hits: {before: 159157-160591, after: 158789-161104}
+    cold_lookup_ms_median: {before: 123, after: 123}
+    race_build: {data_races: 0, panics: 0, scenarios: [burst and flush, reconnect and reconciliation, eviction and exit with 6400 routes]}
+    routeros_default_route_before_and_after: 0.0.0.0/0 via 192.168.5.1
+    routeros_test_comment: mosdns-tmp-analyze
+    routeros_test_routes_after_cleanup: 0
+    ipv4_hosts_before_and_after: 16
+
+known_impact:
+  - id: exit-and-flush-wait-for-queued-adds
+    status: expected
+    summary: they wait for the adds in flight to be answered; before, adds queued for more than 2s were cut off and the routes then stayed on the router
+  - id: reconciliation-ends-hw-delay-later
+    status: expected
+    summary: by at most hw_delay, if it wrote a dynamic route
+  - id: slow-remove-not-reproduced-on-device
+    status: note
+    summary: on the switch RouterOS goes on answering adds while it removes 64 routes, so the code before the fix did not lose the connection in that test either; the fix does not rely on that
+  - id: wait-false-queue-during-long-reconciliation
+    status: not_handled
+    summary: the queue of 1024 can fill up and routes are then dropped; the mode is hardly used
+  - id: goroutines-during-reconciliation
+    status: known_limit
+    summary: one per query with a new address, until the reconciliation ends
+  - id: list-allowance-fixed
+    status: not_handled
+    summary: the list command is still allowed 30s of silence, a constant
+
+not_covered:
+  - findings 3 and 5 and the hold of reconciliation routes on the device
+  - another switch model or RouterOS version
+  - tables of more than 6400 routes
+  - a command that is never answered while others are, on the device
+
+not_handled_review_observations:
+  - AAAA warning not lowered to debug
+  - startupDiag skipped by a flush is not made up for
+  - two instances with the same tag remove each other's routes
+  - a read-only command slower than timeout, alone in flight, still closes the connection
+
+attachments:
+  repro:
+    - repro/review/                    # the review's reproductions, for c78f21c and for the fixed code
+    - repro/mutate.py
+    - repro/stress.sh
+    - repro/bench.sh                   # with zz_bench_*.go
+    - repro/dev_round.sh
+    - repro/devcheck/                  # main.go, go.mod, go.sum
+  evidence:
+    - evidence/review-repro-before.txt
+    - evidence/review-repro-after.txt
+    - evidence/mutation-run.txt
+    - evidence/unit-stress.txt
+    - evidence/bench-before.txt
+    - evidence/bench-after.txt
+    - evidence/bench-summary.txt
+    - evidence/cross-compile.txt
+    - evidence/device/                 # the output of every round and the mosdns logs
+
+archived_at: 2026-12-14T04:20:00+08:00

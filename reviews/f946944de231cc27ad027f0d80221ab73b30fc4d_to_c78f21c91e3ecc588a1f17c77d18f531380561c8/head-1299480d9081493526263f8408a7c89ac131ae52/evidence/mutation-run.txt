@@ -1,0 +1,96 @@
+ 1 caught  F1 watchdog times each command from its own start (the reviewed defect)
+            by TestCmdWatchdogRemaining, TestCommandGivenUpAtWaitLimit, TestCommandGivenUpTimeoutAfterLastData, TestCommandsQueuedPastTimeoutKeepConnection, TestWaitModeBurstQueuedPastTimeoutKeepsConnection, TestWaitTimeoutIsIndependentOfRouterTimeout
+ 2 caught  F1 data received before the command counts as progress
+            by TestCmdWatchdogRemaining
+ 3 caught  F1 watchdog never gives up while it has ever seen data
+            by TestCmdWatchdogRemaining, TestCommandGivenUpTimeoutAfterLastData
+ 4 caught  F1 no limit for a command that is never answered
+            by TestCmdWatchdogRemaining
+ 5 caught  F1 giving up does not close the connection
+            by TestCommandTimeoutCoversBlockedSendAndQueuedWriter
+ 6 caught  F1 the connection's reads are not recorded
+            by TestCommandGivenUpAtWaitLimit, TestCommandGivenUpTimeoutAfterLastData, TestCommandsQueuedPastTimeoutKeepConnection, TestWaitModeBurstQueuedPastTimeoutKeepsConnection, TestWaitTimeoutIsIndependentOfRouterTimeout
+ 7 caught  F3 a reply without !done is success (the reviewed defect)
+            by TestCloseFailsCommandsInFlight, TestLocalCloseFailsCommandsInFlight
+ 8 caught  F2 the query waits for the reconciliation itself (the reviewed defect)
+            by TestTryBeginLearnDoesNotWaitForSync, TestWaitModeAnswersWhileSyncRuns
+ 9 caught  F2 the wait for the reconciliation has no limit
+            by TestWaitModeAnswersWhileSyncRuns
+10 caught  F2 a query that meets a reconciliation is answered and its route dropped
+            by TestFlushAndCloseBehindSync, TestSilentRouterMidBurstRecovers, TestSyncHoldsItsRoutesForHWDelay, TestWaitModeAnswersWhileSyncRuns, TestWaitModeHonoursQueryContext, TestWaitModeSyncBarrierUnderContention, TestWaitModeWaitsOutShortSync
+11 caught  F2 after the reconciliation the response does not wait for its routes
+            by TestWaitModeSyncBarrierUnderContention, TestWaitModeWaitsOutShortSync
+12 caught  F2 the route is written across the reconciliation
+            by TestFlushAndCloseBehindSync, TestSyncHoldsItsRoutesForHWDelay, TestWaitModeAnswersWhileSyncRuns, TestWaitModeHonoursQueryContext, TestWaitModeSyncBarrierUnderContention, TestWaitModeWaitsOutShortSync
+13 caught  F2b the wait for the routes ignores the query's context (the reviewed defect)
+            by TestWaitModeHonoursQueryContext
+14 caught  F2b the wait for the reconciliation ignores the query's context
+            by TestWaitModeHonoursQueryContext
+15 caught  F2b the end of the query's context fails the query
+            by TestWaitModeHonoursQueryContext
+16 caught  F4 every address is routable (the reviewed defect)
+            by TestAdoptSkipsUnroutable, TestExecWritesNoRouteForUnroutableAnswers, TestRoutable
+17 caught  F4 the exclude list is ignored
+            by TestAdoptSkipsUnroutable, TestExecWritesNoRouteForUnroutableAnswers, TestRoutable
+18 caught  F4 loopback is routable
+            by TestAdoptSkipsUnroutable, TestExecWritesNoRouteForUnroutableAnswers, TestParseGateway, TestRoutable
+19 caught  F4 multicast is routable
+            by TestAdoptSkipsUnroutable, TestExecWritesNoRouteForUnroutableAnswers, TestParseGateway, TestRoutable
+20 caught  F4 broadcast is routable
+            by TestExecWritesNoRouteForUnroutableAnswers, TestParseGateway, TestRoutable
+21 caught  F4 an answer with an unroutable address is dropped whole
+            by TestExecWritesNoRouteForUnroutableAnswers
+22 caught  F4 an unroutable address fails the query
+            by TestExecWritesNoRouteForUnroutableAnswers, TestStaticCoveredAnswerIsNotHeldBySync
+23 caught  F4 the warning is not rate limited
+            by TestExecWritesNoRouteForUnroutableAnswers
+24 caught  F4 unroutable leftovers are adopted at startup
+            by TestAdoptSkipsUnroutable
+25 caught  F5 the stale id survives a failed re-add (the reviewed defect)
+            by TestSyncForgetsIDOfRouteGoneFromRouter
+26 caught  F5 the stale id survives a set that found the route gone
+            by TestSyncForgetsIDOfRouteGoneFromRouter
+27 caught  T wait_timeout follows timeout when it is not written
+            by TestParseTiming
+28 caught  T the response waits for the router's timeout, not wait_timeout
+            by TestInitWiresConfiguration
+29 caught  T a hold of the whole query time is accepted
+            by TestInitWiresConfiguration, TestParseTiming
+30 caught  T wait_timeout of the query time is accepted
+            by TestParseTiming
+31 caught  T no notice when timeout alone used to set the hold
+            by TestParseTiming
+32 caught  T command_timeout below timeout is accepted
+            by TestInitWiresConfiguration, TestParseTiming
+33 caught  T command_timeout is not used
+            by panic/timeout: FAIL
+34 caught  S a slow command does not lend its allowance (the remaining case of finding 1)
+            by TestCommandsBehindSlowRemoveKeepConnection
+35 caught  S an allowance stays lent after its command returned
+            by TestCommandsBehindSlowRemoveKeepConnection, TestSilentRouterMidBurstRecovers
+36 caught  S a remove gets timeout however many routes it names
+            by TestCommandsBehindSlowRemoveKeepConnection
+37 caught  S remove_timeout_per_route is not used
+            by TestCommandsBehindSlowRemoveKeepConnection
+38 caught  S a remove is one command however many routes it names
+            by TestRemoveRoutesInSmallCommands
+39 caught  R a route already gone leaves the rest of its command on the router
+            by TestRemoveRoutesWithOneAlreadyGone
+40 caught  R a single route already gone is an error
+            by TestRemoveRoutesWithOneAlreadyGone
+41 caught  H a route the sync adds is a pool hit at once
+            by TestSyncHoldsItsRoutesForHWDelay
+42 caught  H a route the sync sets is a pool hit at once
+            by TestSyncHoldsItsRoutesForHWDelay
+43 caught  H the sync returns before its routes have settled
+            by TestSyncHoldsItsRoutesForHWDelay
+44 caught  X an answer covered by a static route waits for the reconciliation
+            by TestStaticCoveredAnswerIsNotHeldBySync
+45 caught  X nothing is excluded by default
+            by TestExecWritesNoRouteForUnroutableAnswers, TestInitWiresConfiguration, TestParseExclude
+46 caught  X an empty exclude list means the default
+            by TestExecWritesNoRouteForUnroutableAnswers, TestInitWiresConfiguration, TestParseExclude
+47 caught  X 172.16.0.0/12 is missing from the default
+            by TestExecWritesNoRouteForUnroutableAnswers, TestParseExclude
+
+47 mutations, 0 not caught

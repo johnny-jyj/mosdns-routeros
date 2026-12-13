@@ -1,0 +1,18 @@
+== burst-before: mosdns-final scenario=burst timeout=2s 
+  router before: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+  routeros plugin ready	{"address": "192.168.88.1:8728", "gateway": "192.168.8.1", "static": 0, "wait": true, "hw_delay": "100ms", "on_exit": "clean"}
+  burst1: 300 names, wall 2.07s; answer ms min 746 p50 2004 p90 2005 max 2069; over 2.5s: 0; failed or wrong: 0
+  pool: 300 synced after 3.73s more
+  all 300 routes confirmed 5.80s after the burst started; on the router: 300
+  flush of 300 routes took 7.29s; on the router: 0
+  burst2: 300 names, wall 2.09s; answer ms min 517 p50 2003 p90 2004 max 2085; over 2.5s: 0; failed or wrong: 0
+  pool: 300 synced after 3.72s more
+  exit took 7.32s
+  log: connection lost x2, add route failed x544, sync lines x4, answered before confirmed x0, answered during reconciliation x0, no route written x0, removing routes x0, clean shutdown x1, DATA RACE x0, panic x0
+          2 WARN	ros	routeros api connection lost, reconnecting	{"error": "read loop ended"}
+          1 WARN	udp	read err	{"error": "read udp 127.0.0.1:5353: use of closed network connection"}
+          1 WARN	ros.l3hw	l3hw monitor failed	{"error": "routeros: not connected"}
+          1 WARN	ros	add route failed	{"ip": "198.18.8.9", "gateway": "192.168.8.1", "error": "routeros: add returned no !done"}
+          1 WARN	ros	add route failed	{"ip": "198.18.8.99", "gateway": "192.168.8.1", "error": "routeros: add returned no !done"}
+          1 WARN	ros	add route failed	{"ip": "198.18.8.98", "gateway": "192.168.8.1", "error": "routeros: add returned no !done"}
+  router after:  default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 

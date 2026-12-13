@@ -1,0 +1,32 @@
+2026-12-13T19:22:22.668Z	INFO	main config loaded	{"file": "/home/telgateway/test_mosdns/notes/repro/code-review/fix/runs/chip-page-new.yaml"}
+2026-12-13T19:22:22.668Z	INFO	loading plugin	{"tag": "ros", "type": "routeros"}
+2026-12-13T19:22:22.875Z	INFO	ros	routeros sync ok	{"router": 0, "pool": 0, "adopted": 0, "set": 0, "added": 0, "removed": 0}
+2026-12-13T19:22:22.875Z	INFO	ros	routeros plugin ready	{"address": "192.168.88.1:8728", "gateway": "192.168.8.1", "static": 0, "exclude": 3, "timeout": "2s", "command_timeout": "10m0s", "remove_timeout_per_route": "200ms", "wait": true, "wait_timeout": "2s", "hw_delay": "100ms", "on_exit": "clean"}
+2026-12-13T19:22:22.876Z	INFO	loading plugin	{"tag": "fwd", "type": "forward"}
+2026-12-13T19:22:22.876Z	INFO	loading plugin	{"tag": "main", "type": "sequence"}
+2026-12-13T19:22:22.876Z	INFO	loading plugin	{"tag": "udp", "type": "udp_server"}
+2026-12-13T19:22:22.876Z	INFO	udp	udp server started	{"addr": "127.0.0.1:5353"}
+2026-12-13T19:22:22.876Z	INFO	all plugins are loaded
+2026-12-13T19:22:22.930Z	INFO	ros.l3hw	switch chip	{"switch": "switch1", "type": "Marvell-98DX4310", "l3-hw-offloading": "true"}
+2026-12-13T19:22:22.930Z	INFO	ros.l3hw	switch chip	{"switch": "switch2", "type": "Atheros-8227", "l3-hw-offloading": "false"}
+2026-12-13T19:22:23.215Z	INFO	ros.l3hw	gateway interface offload ok	{"gateway": "192.168.8.1", "interface": "vlan8", "l3hw": "yes"}
+2026-12-13T19:22:23.221Z	INFO	ros.l3hw	l3hw-settings/print	{"values": "autorestart=false fasttrack-hw=true hw-supports-fasttrack=true icmp-reply-on-error=true ipv6-hw=false"}
+2026-12-13T19:22:23.227Z	INFO	ros.l3hw	l3hw-settings/advanced/print	{"values": "neigh-discovery-burst-delay=300ms neigh-discovery-burst-limit=64 neigh-discovery-interval=1m37s neigh-dump-retries=3 neigh-keepalive-interval=15s partial-offload-chunk=1024 route-index-delay-max=0ms route-index-delay-min=0ms route-queue-limit-high=256 route-queue-limit-low=0 shwp-reset-counter=128"}
+2026-12-13T19:22:23.233Z	INFO	ros.l3hw	l3hw monitor	{"values": "fasttrack-hw-min-speed=0 fasttrack-ipv4-conns=0 ipv4-hosts=16 ipv4-routes-cpu=34 ipv4-routes-hw=1 ipv4-routes-total=36 ipv4-shortest-hw-prefix=0 nexthop-cap=8192 nexthop-usage=88 route-queue-size=0 vxlan-mtu-packet-drop=0"}
+2026-12-13T19:25:01.144Z	WARN	signal received	{"signal": "interrupt"}
+2026-12-13T19:25:01.144Z	INFO	starting shutdown sequences
+2026-12-13T19:25:01.144Z	INFO	closing plugin	{"tag": "udp"}
+2026-12-13T19:25:01.144Z	WARN	udp	read err	{"error": "read udp 127.0.0.1:5353: use of closed network connection"}
+2026-12-13T19:25:01.144Z	INFO	closing plugin	{"tag": "ros"}
+2026-12-13T19:25:06.936Z	INFO	ros	routeros removing routes	{"removed": 256, "total": 1641}
+2026-12-13T19:25:12.884Z	INFO	ros	routeros removing routes	{"removed": 512, "total": 1641}
+2026-12-13T19:25:18.405Z	INFO	ros	routeros removing routes	{"removed": 704, "total": 1641}
+2026-12-13T19:25:24.721Z	INFO	ros	routeros removing routes	{"removed": 960, "total": 1641}
+2026-12-13T19:25:29.994Z	INFO	ros	routeros removing routes	{"removed": 1152, "total": 1641}
+2026-12-13T19:25:35.195Z	INFO	ros	routeros removing routes	{"removed": 1344, "total": 1641}
+2026-12-13T19:25:41.896Z	INFO	ros	routeros removing routes	{"removed": 1600, "total": 1641}
+2026-12-13T19:25:42.841Z	INFO	ros	routeros removing routes	{"removed": 1641, "total": 1641}
+2026-12-13T19:25:42.865Z	INFO	ros	routeros routes cleaned up	{"removed": 1641}
+2026-12-13T19:25:42.866Z	INFO	closing plugin	{"tag": "fwd"}
+2026-12-13T19:25:42.866Z	INFO	closing plugin	{"tag": "main"}
+2026-12-13T19:25:42.866Z	INFO	all plugins were closed

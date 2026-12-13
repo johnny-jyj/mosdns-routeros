@@ -1,0 +1,12 @@
+load-new-3 qtype=A n=300000 c=32 wall=1.87s qps=160469
+  latency us: p50=166 p90=345 p99=601 max=2047
+  replies=300000 with_answers=300000 empty=0 timeouts=0 errors=0 rcodes=map[0:300000]
+  server cpu: 10.78s total, 35.93 ms per 1000 queries
+load-new-3 qtype=A n=300000 c=32 wall=1.88s qps=159870
+  latency us: p50=166 p90=346 p99=614 max=1736
+  replies=300000 with_answers=300000 empty=0 timeouts=0 errors=0 rcodes=map[0:300000]
+  server cpu: 10.83s total, 36.10 ms per 1000 queries
+load-new-3 qtype=A n=300000 c=32 wall=1.87s qps=160554
+  latency us: p50=165 p90=345 p99=612 max=1393
+  replies=300000 with_answers=300000 empty=0 timeouts=0 errors=0 rcodes=map[0:300000]
+  server cpu: 10.81s total, 36.03 ms per 1000 queries

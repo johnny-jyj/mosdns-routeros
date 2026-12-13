@@ -1,0 +1,12 @@
+== evict64-before: mosdns-final scenario=evict64 timeout=2s 
+  router before: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+  routeros plugin ready	{"address": "192.168.88.1:8728", "gateway": "192.168.8.1", "static": 0, "wait": true, "hw_delay": "100ms", "on_exit": "clean"}
+  fill: 6400 names, wall 124.87s; answer ms min 145 p50 309 p90 374 max 590; over 2.5s: 0; failed or wrong: 0; datagrams the kernel dropped at a full socket meanwhile: 0
+  pool: 6400 synced after 0.03s more
+  evicting: 640 names, wall 17.10s; answer ms min 190 p50 419 p90 501 max 609; over 2.5s: 0; failed or wrong: 0; datagrams the kernel dropped at a full socket meanwhile: 0
+  after 20.14s: pool dynamic=6400 synced=6400 inflight=0 offline=0; on the router: 6466
+  exit took 168.57s
+  log: connection lost x0, add route failed x0, sync lines x1, answered before confirmed x0, answered during reconciliation x0, no route written x0, removing routes x0, clean shutdown x1, DATA RACE x0, panic x0
+          2 WARN	ros	max_routes reached; evicting least recently used dynamic routes	{"max_routes": 6400, "evicted": 64}
+          1 WARN	udp	read err	{"error": "read udp 127.0.0.1:5353: use of closed network connection"}
+  router after:  default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 

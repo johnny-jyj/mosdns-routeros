@@ -1,0 +1,9 @@
+median of 10 runs each, the two binaries run alternately
+benchmark                                before                    after           range before          range after
+LearnSyncedHit                6.45 ns, 0 allocs        6.46 ns, 0 allocs              6.31-6.58            6.37-6.56
+FastHit                       5.45 ns, 0 allocs        5.46 ns, 0 allocs              5.34-5.61            5.35-5.50
+CmpExecMiss               2884.50 ns, 20 allocs    2899.00 ns, 20 allocs        2811.00-2934.00      2827.00-2956.00
+CmpClientAdd            30504.00 ns, 194 allocs  29839.00 ns, 190 allocs      29434.00-31252.00    29175.00-30411.00
+CmpClientAddParallel    13029.00 ns, 195 allocs  13044.50 ns, 191 allocs      12769.00-13276.00    12752.00-13203.00
+ExecHit1                     28.50 ns, 1 allocs       27.66 ns, 1 allocs            28.06-29.30          26.82-28.41
+ExecHit4                    115.85 ns, 3 allocs      115.60 ns, 3 allocs          113.20-119.30        114.30-117.90

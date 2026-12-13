@@ -1,0 +1,9 @@
+== seq-before: mosdns-final scenario=seq timeout=2s 
+  router before: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+  routeros plugin ready	{"address": "192.168.88.1:8728", "gateway": "192.168.8.1", "static": 0, "wait": true, "hw_delay": "100ms", "on_exit": "clean"}
+  seq: 60 names, wall 7.46s; answer ms min 122 p50 123 p90 126 max 167; over 2.5s: 0; failed or wrong: 0
+  again: 60 names, wall 0.01s; answer ms min 0 p50 0 p90 0 max 1; over 2.5s: 0; failed or wrong: 0
+  exit took 1.52s
+  log: connection lost x0, add route failed x0, sync lines x1, answered before confirmed x0, answered during reconciliation x0, no route written x0, removing routes x0, clean shutdown x1, DATA RACE x0, panic x0
+          1 WARN	udp	read err	{"error": "read udp 127.0.0.1:5353: use of closed network connection"}
+  router after:  default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 

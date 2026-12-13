@@ -1,0 +1,109 @@
+go version go1.27.3 linux/amd64
+c78f21c91e3ecc588a1f17c77d18f531380561c8
+
+$ gofmt -l plugin/executable/routeros plugin/executable/prefer_probe
+(end)
+
+$ go vet ./...
+exit=0
+
+$ go test -race -count=1 ./...
+?   	github.com/IrineSistiana/mosdns/v5	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/coremain	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/mlog	[no test files]
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/cache	1.254s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/concurrent_lru	1.013s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/concurrent_map	1.023s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/dnsutils	1.013s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/hosts	1.013s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/list	1.011s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/lru	1.013s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/matcher/domain	1.012s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/matcher/netlist	1.011s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/nftset_utils	1.013s
+?   	github.com/IrineSistiana/mosdns/v5/pkg/pool	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/pkg/query_context	[no test files]
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/rate_limiter	1.012s [no tests to run]
+?   	github.com/IrineSistiana/mosdns/v5/pkg/safe_close	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/pkg/server	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/pkg/server_handler	[no test files]
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/upstream	1.210s
+?   	github.com/IrineSistiana/mosdns/v5/pkg/upstream/bootstrap	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/pkg/upstream/doh	[no test files]
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/upstream/transport	1.601s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/utils	1.012s
+ok  	github.com/IrineSistiana/mosdns/v5/pkg/zone_file	1.010s
+ok  	github.com/IrineSistiana/mosdns/v5/plugin	1.018s
+?   	github.com/IrineSistiana/mosdns/v5/plugin/data_provider	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/data_provider/domain_set	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/data_provider/ip_set	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/executable/arbitrary	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/executable/black_hole	[no test files]
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/cache	1.040s
+?   	github.com/IrineSistiana/mosdns/v5/plugin/executable/debug_print	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/executable/drop_resp	[no test files]
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/dual_selector	2.029s
+?   	github.com/IrineSistiana/mosdns/v5/plugin/executable/ecs_handler	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/executable/forward	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/executable/forward_edns0opt	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/executable/hosts	[no test files]
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/ipset	1.014s
+?   	github.com/IrineSistiana/mosdns/v5/plugin/executable/metrics_collector	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/executable/nftset	[no test files]
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/prefer_probe	21.443s
+?   	github.com/IrineSistiana/mosdns/v5/plugin/executable/query_summary	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/executable/rate_limiter	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/executable/redirect	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/executable/reverse_lookup	[no test files]
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros	11.992s
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/sequence	1.026s
+?   	github.com/IrineSistiana/mosdns/v5/plugin/executable/sequence/fallback	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/executable/sleep	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/executable/ttl	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/mark	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/matcher/base_domain	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/matcher/base_int	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/matcher/base_ip	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/matcher/client_ip	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/matcher/cname	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/matcher/env	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/matcher/has_resp	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/matcher/has_wanted_ans	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/matcher/ptr_ip	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/matcher/qclass	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/matcher/qname	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/matcher/qtype	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/matcher/random	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/matcher/rcode	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/matcher/resp_ip	[no test files]
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/matcher/string_exp	1.014s
+?   	github.com/IrineSistiana/mosdns/v5/plugin/server/http_server	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/server/quic_server	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/server/server_utils	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/server/tcp_server	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/server/udp_server	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/tools	[no test files]
+exit=0
+
+$ go test -race -count=30 ./plugin/executable/routeros/
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros	334.784s
+exit=0
+
+# GOMAXPROCS=1
+$ go test -race -count=5 ./plugin/executable/routeros/
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros	57.129s
+exit=0
+
+# GOMAXPROCS=2
+$ go test -race -count=5 ./plugin/executable/routeros/
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros	57.477s
+exit=0
+
+$ taskset -c 0 go test -race -count=3 ./plugin/executable/routeros/
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros	34.125s
+exit=0
+
+$ go test -count=30 ./plugin/executable/routeros/
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros	330.630s
+exit=0
+

@@ -1,0 +1,4 @@
+19:25:45.523 selftest 198.18.0.1 without a route: old=6 new=0 other=0 sent=40 err=""
+19:25:45.961 calibration 198.18.4.0: dns=127.1ms ready=0.2ms old=0; next 300ms: 309 replies from 192.168.8.1, 0 from 192.168.5.1
+19:26:45.777 SUMMARY chip-set-new mode=set: answers 60, released before every address was in the chip: 0 (0.00%); addresses 90, not in the chip at release: 0 (0.00%); probe timeouts 0; failures 0
+19:26:45.777 SUMMARY chip-set-new time still missing at release, per answer: p50 0.2 p90 0.2 p99 0.3 max 0.3 ms; dns p50 148.0 p90 159.0 max 181.1 ms

@@ -1,0 +1,7 @@
+19:20:51.093 selftest 198.18.0.1 without a route: old=6 new=0 other=0 sent=40 err=""
+19:20:51.531 calibration 198.18.4.0: dns=126.6ms ready=0.1ms old=0; next 300ms: 309 replies from 192.168.8.1, 0 from 192.168.5.1
+19:21:14.285 single   50 done
+19:21:37.396 single  100 done
+19:22:00.401 single  150 done
+19:22:00.702 SUMMARY chip-single-new mode=single: answers 150, released before every address was in the chip: 0 (0.00%); addresses 275, not in the chip at release: 0 (0.00%); probe timeouts 0; failures 0
+19:22:00.702 SUMMARY chip-single-new time still missing at release, per answer: p50 0.2 p90 0.3 p99 0.4 max 0.5 ms; dns p50 148.4 p90 198.6 max 249.3 ms

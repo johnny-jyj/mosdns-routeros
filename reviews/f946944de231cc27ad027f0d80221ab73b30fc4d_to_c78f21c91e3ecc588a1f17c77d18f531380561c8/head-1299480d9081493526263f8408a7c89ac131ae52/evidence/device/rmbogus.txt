@@ -1,0 +1,3 @@
+remove of [*80033DED, *FFFFFF0 (no such route), *80033DEF] -> err=from RouterOS device: no such item (4)
+still on the router: first=false middle(*80033DEE)=true last=true
+cleaned up
