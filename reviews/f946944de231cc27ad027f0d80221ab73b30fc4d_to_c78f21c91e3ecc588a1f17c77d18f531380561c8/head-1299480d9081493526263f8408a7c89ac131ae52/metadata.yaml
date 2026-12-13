@@ -156,8 +156,14 @@ known_impact:
     status: known_limit
     summary: one per query with a new address, until the reconciliation ends
   - id: list-allowance-fixed
-    status: not_handled
-    summary: the list command is still allowed 30s of silence, a constant
+    status: deferred
+    summary: >-
+      the list command of a reconciliation (/ip/route/print ?comment=...,
+      sent to the switch) is still allowed 30s of silence, a constant from
+      624eb2f. Left as it is on purpose: nothing measured here says what the
+      value should be (tables of up to 6400 routes, the list was not timed).
+      To be measured and either changed or made an option with the health
+      check of the second stage (health_interval).
 
 not_covered:
   - findings 3 and 5 and the hold of reconciliation routes on the device
