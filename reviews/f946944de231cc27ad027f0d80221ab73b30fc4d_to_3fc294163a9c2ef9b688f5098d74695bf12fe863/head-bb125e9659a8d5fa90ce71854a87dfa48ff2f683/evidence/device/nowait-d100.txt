@@ -1,0 +1,8 @@
+14:33:05.448 selftest 198.18.0.1 without a route: old=6 new=0 other=0 sent=40 err=""
+14:33:06.653 page   0: wall 1204 ms, dns max    6 ms, addresses not in the chip at release 58/58, longest 1188.8 ms
+14:33:09.527 page   1: wall 1374 ms, dns max    6 ms, addresses not in the chip at release 58/58, longest 1358.7 ms
+14:33:12.191 page   2: wall 1163 ms, dns max    6 ms, addresses not in the chip at release 58/58, longest 1147.9 ms
+14:33:14.845 page   3: wall 1152 ms, dns max    6 ms, addresses not in the chip at release 58/58, longest 1136.0 ms
+14:33:17.715 page   4: wall 1370 ms, dns max    5 ms, addresses not in the chip at release 58/58, longest 1355.3 ms
+14:33:19.216 SUMMARY nowait-d100 mode=page: answers 125, released before every address was in the chip: 125 (100.00%); addresses 290, not in the chip at release: 290 (100.00%); probe timeouts 0; failures 0
+14:33:19.216 SUMMARY nowait-d100 time still missing at release, per answer: p50 521.6 p90 1107.8 p99 1355.3 max 1358.7 ms; dns p50 4.1 p90 5.6 max 6.0 ms

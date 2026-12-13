@@ -1,0 +1,158 @@
+== set-d0: mosdns-after hw_delay=0 gw=192.168.8.1 wait=true conflict=replace
+  router before: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+  routeros plugin ready	{"address": "192.168.88.1:8728", "gateway": "192.168.8.1", "static": 0, "wait": true, "hw_delay": "0s", "on_exit": "clean"}
+  12:41:48.091 selftest 198.18.0.1 without a route: old=6 new=0 other=0 sent=40 err=""
+  12:43:12.199 SUMMARY set-d0 mode=set: answers 150, released before every address was in the chip: 150 (100.00%); addresses 225, not in the chip at release: 161 (71.56%); probe timeouts 0; failures 0
+  12:43:12.199 SUMMARY set-d0 time still missing at release, per answer: p50 13.5 p90 18.3 p99 57.4 max 65.3 ms; dns p50 47.4 p90 59.7 max 174.8 ms
+  mosdns: 1 clean shutdown line(s), warnings: 12, DATA RACE 0, panics 0
+    2026-12-13T12:41:48.528Z	WARN	ros	gateway conflict	{"ip": "198.19.173.176", "existing": "192.168.6.1", "requested": "192.168.8.1", "policy": "replace"}
+    2026-12-13T12:41:58.668Z	WARN	ros	gateway conflict	{"ip": "198.19.173.203", "existing": "192.168.6.1", "requested": "192.168.8.1", "policy": "replace"}
+    2026-12-13T12:42:08.835Z	WARN	ros	gateway conflict	{"ip": "198.19.173.230", "existing": "192.168.6.1", "requested": "192.168.8.1", "policy": "replace"}
+    2026-12-13T12:42:18.898Z	WARN	ros	gateway conflict	{"ip": "198.19.174.1", "existing": "192.168.6.1", "requested": "192.168.8.1", "policy": "replace"}
+    2026-12-13T12:42:28.909Z	WARN	ros	gateway conflict	{"ip": "198.19.174.28", "existing": "192.168.6.1", "requested": "192.168.8.1", "policy": "replace"}
+  router after:  active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== set-default: mosdns-after hw_delay=none gw=192.168.8.1 wait=true conflict=replace
+  router before: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+  routeros plugin ready	{"address": "192.168.88.1:8728", "gateway": "192.168.8.1", "static": 0, "wait": true, "hw_delay": "200ms", "on_exit": "clean"}
+  12:43:20.382 selftest 198.18.0.1 without a route: old=6 new=0 other=0 sent=40 err=""
+  12:45:42.233 SUMMARY set-default mode=set: answers 150, released before every address was in the chip: 0 (0.00%); addresses 225, not in the chip at release: 0 (0.00%); probe timeouts 0; failures 0
+  12:45:42.233 SUMMARY set-default time still missing at release, per answer: p50 0.2 p90 0.2 p99 0.3 max 0.4 ms; dns p50 248.3 p90 254.2 max 384.9 ms
+  mosdns: 1 clean shutdown line(s), warnings: 17, DATA RACE 0, panics 0
+    2026-12-13T12:43:21.014Z	WARN	ros	gateway conflict	{"ip": "198.19.177.152", "existing": "192.168.6.1", "requested": "192.168.8.1", "policy": "replace"}
+    2026-12-13T12:43:31.387Z	WARN	ros	gateway conflict	{"ip": "198.19.177.168", "existing": "192.168.6.1", "requested": "192.168.8.1", "policy": "replace"}
+    2026-12-13T12:43:41.736Z	WARN	ros	gateway conflict	{"ip": "198.19.177.185", "existing": "192.168.6.1", "requested": "192.168.8.1", "policy": "replace"}
+    2026-12-13T12:43:52.229Z	WARN	ros	gateway conflict	{"ip": "198.19.177.201", "existing": "192.168.6.1", "requested": "192.168.8.1", "policy": "replace"}
+    2026-12-13T12:44:02.602Z	WARN	ros	gateway conflict	{"ip": "198.19.177.218", "existing": "192.168.6.1", "requested": "192.168.8.1", "policy": "replace"}
+  router after:  active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== nowait-default: mosdns-after hw_delay=none gw=192.168.8.1 wait=false conflict=keep
+  router before: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+  routeros plugin ready	{"address": "192.168.88.1:8728", "gateway": "192.168.8.1", "static": 0, "wait": false, "hw_delay": "0s", "on_exit": "clean"}
+  12:45:50.409 selftest 198.18.0.1 without a route: old=6 new=0 other=0 sent=40 err=""
+  12:46:03.651 SUMMARY nowait-default mode=page: answers 125, released before every address was in the chip: 125 (100.00%); addresses 290, not in the chip at release: 290 (100.00%); probe timeouts 0; failures 0
+  12:46:03.651 SUMMARY nowait-default time still missing at release, per answer: p50 515.3 p90 1039.6 p99 1143.6 max 1237.8 ms; dns p50 3.7 p90 5.3 max 6.2 ms
+  mosdns: 1 clean shutdown line(s), warnings: 2, DATA RACE 0, panics 0
+    2026-12-13T12:46:08.638Z	WARN	udp	read err	{"error": "read udp 127.0.0.1:5353: use of closed network connection"}
+  router after:  active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== nowait-d200: mosdns-after hw_delay=200ms gw=192.168.8.1 wait=false conflict=keep
+  router before: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+  routeros plugin ready	{"address": "192.168.88.1:8728", "gateway": "192.168.8.1", "static": 0, "wait": false, "hw_delay": "0s", "on_exit": "clean"}
+  12:46:10.856 selftest 198.18.0.1 without a route: old=6 new=0 other=0 sent=40 err=""
+  12:46:24.612 SUMMARY nowait-d200 mode=page: answers 125, released before every address was in the chip: 125 (100.00%); addresses 290, not in the chip at release: 290 (100.00%); probe timeouts 0; failures 0
+  12:46:24.612 SUMMARY nowait-d200 time still missing at release, per answer: p50 521.5 p90 1123.9 p99 1479.4 max 1499.6 ms; dns p50 3.8 p90 5.3 max 6.2 ms
+  mosdns: 1 clean shutdown line(s), warnings: 3, DATA RACE 0, panics 0
+    2026-12-13T12:46:09.306Z	WARN	ros	hw_delay is ignored with wait: false: no response is held	{"hw_delay": "200ms"}
+    2026-12-13T12:46:24.615Z	WARN	udp	read err	{"error": "read udp 127.0.0.1:5353: use of closed network connection"}
+  router after:  active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== nowait-before: mosdns-before hw_delay=none gw=192.168.8.1 wait=false conflict=keep
+  router before: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+  routeros plugin ready	{"address": "192.168.88.1:8728", "gateway": "192.168.8.1", "static": 0, "wait": false, "on_exit": "clean"}
+  12:46:31.898 selftest 198.18.0.1 without a route: old=6 new=0 other=0 sent=40 err=""
+  12:46:45.743 SUMMARY nowait-before mode=page: answers 125, released before every address was in the chip: 125 (100.00%); addresses 290, not in the chip at release: 290 (100.00%); probe timeouts 0; failures 0
+  12:46:45.743 SUMMARY nowait-before time still missing at release, per answer: p50 598.4 p90 1144.5 p99 1362.4 max 1421.7 ms; dns p50 3.7 p90 5.4 max 6.3 ms
+  mosdns: 1 clean shutdown line(s), warnings: 2, DATA RACE 0, panics 0
+    2026-12-13T12:46:50.722Z	WARN	udp	read err	{"error": "read udp 127.0.0.1:5353: use of closed network connection"}
+  router after:  active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-before-9: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 1497 ms
+  [1 burst] dns max 817  dns median 652  conn max 267  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-after-9: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "200ms"
+  [1 burst] burst wall 1782 ms
+  [1 burst] dns max 1021  dns median 857  conn max 285  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-before-10: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 1488 ms
+  [1 burst] dns max 869  dns median 690  conn max 268  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-after-10: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "200ms"
+  [1 burst] burst wall 1670 ms
+  [1 burst] dns max 1048  dns median 875  conn max 259  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-before-11: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 1422 ms
+  [1 burst] dns max 951  dns median 772  conn max 253  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-after-11: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "200ms"
+  [1 burst] burst wall 1756 ms
+  [1 burst] dns max 1044  dns median 864  conn max 281  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-before-12: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 1486 ms
+  [1 burst] dns max 917  dns median 754  conn max 254  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-after-12: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "200ms"
+  [1 burst] burst wall 1686 ms
+  [1 burst] dns max 975  dns median 833  conn max 271  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-before-13: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 1465 ms
+  [1 burst]    775      5     13      0    0  4    - 101.226.28.198  qingyun.huawei.com ERR TimeoutError
+  [1 burst] dns max 813  dns median 648  conn max 269  errors 1
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-after-13: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "200ms"
+  [1 burst] burst wall 1687 ms
+  [1 burst] dns max 1091  dns median 948  conn max 270  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-before-14: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 1782 ms
+  [1 burst] dns max 815  dns median 658  conn max 360  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-after-14: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "200ms"
+  [1 burst] burst wall 2028 ms
+  [1 burst] dns max 1021  dns median 861  conn max 356  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-before-15: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 1514 ms
+  [1 burst] dns max 797  dns median 646  conn max 273  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-after-15: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "200ms"
+  [1 burst] burst wall 1719 ms
+  [1 burst] dns max 1098  dns median 968  conn max 262  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-before-16: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 8899 ms
+  [1 burst]    842     39      0      0 None  4    - 171.15.136.21   metrics-drcn.dt.hicloud.com ERR TimeoutError
+  [1 burst] dns max 842  dns median 676  conn max 258  errors 1
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-after-16: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "200ms"
+  [1 burst] burst wall 1714 ms
+  [1 burst] dns max 993  dns median 827  conn max 273  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-before-17: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 1467 ms
+  [1 burst] dns max 837  dns median 673  conn max 259  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-after-17: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "200ms"
+  [1 burst] burst wall 1697 ms
+  [1 burst] dns max 1008  dns median 859  conn max 267  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-before-18: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 8891 ms
+  [1 burst]    836     37      0      0 None  4    - 171.15.136.21   metrics-drcn.dt.hicloud.com ERR TimeoutError
+  [1 burst] dns max 836  dns median 679  conn max 260  errors 1
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-after-18: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "200ms"
+  [1 burst] burst wall 1800 ms
+  [1 burst] dns max 1011  dns median 833  conn max 297  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+BATCH4 DONE

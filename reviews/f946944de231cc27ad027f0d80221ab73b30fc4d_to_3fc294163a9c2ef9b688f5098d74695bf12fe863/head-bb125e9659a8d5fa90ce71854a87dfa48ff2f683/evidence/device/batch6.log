@@ -1,0 +1,146 @@
+== tool-single-d0: mosdns-after hw_delay=0  "wait": true, "hw_delay": "0s"
+  13:42:14.075 without a route, 198.18.7.208 is answered by [192.168.5.1 (6)]
+  13:42:14.429 with a route (dns 26 ms), 192.168.8.1 answered 309 of about 300 probes in 300ms
+  13:42:32.591 100 names done
+  13:42:50.871 200 names done
+  
+  mode single: 200 answers, 366 addresses
+  answers released before every address was forwarded by 192.168.8.1: 200 (100.00%)
+  time still missing at release, per answer: median 14.7 ms, p99 60.9 ms, largest 62.9 ms
+  dns time: median 48 ms, largest 249 ms
+  hwdelay-check exit 0
+  mosdns: 1 clean shutdown line(s)
+  router after: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== tool-burst-d0: mosdns-after hw_delay=0  "wait": true, "hw_delay": "0s"
+  13:43:02.674 without a route, 198.18.15.160 is answered by [192.168.5.1 (6)]
+  13:43:03.032 with a route (dns 30 ms), 192.168.8.1 answered 308 of about 300 probes in 300ms
+  13:44:16.641 20 bursts done
+  
+  mode burst: 750 answers, 1740 addresses
+  answers released before every address was forwarded by 192.168.8.1: 78 (10.40%)
+  time still missing at release, per answer: median 0.2 ms, p99 41.0 ms, largest 97.8 ms
+  bursts with such an answer: 24 of 30; with one that missed more than 50 ms: 2, more than 100 ms: 0
+  dns time: median 607 ms, largest 916 ms
+  hwdelay-check exit 0
+  mosdns: 1 clean shutdown line(s)
+  router after: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== tool-single-default: mosdns-after hw_delay=none  "wait": true, "hw_delay": "100ms"
+  13:45:31.171 without a route, 198.18.31.64 is answered by [192.168.5.1 (6)]
+  13:45:31.606 with a route (dns 125 ms), 192.168.8.1 answered 308 of about 300 probes in 300ms
+  13:45:58.242 100 names done
+  13:46:24.484 200 names done
+  13:46:50.766 300 names done
+  13:47:17.057 400 names done
+  
+  mode single: 400 answers, 734 addresses
+  answers released before every address was forwarded by 192.168.8.1: 0 (0.00%)
+  time still missing at release, per answer: median 0.2 ms, p99 0.3 ms, largest 0.4 ms
+  dns time: median 149 ms, largest 397 ms
+  hwdelay-check exit 0
+  mosdns: 1 clean shutdown line(s)
+  router after: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== tool-burst-default: mosdns-after hw_delay=none  "wait": true, "hw_delay": "100ms"
+  13:47:37.375 without a route, 198.18.46.224 is answered by [192.168.5.1 (6)]
+  13:47:37.816 with a route (dns 131 ms), 192.168.8.1 answered 308 of about 300 probes in 300ms
+  13:48:53.054 20 bursts done
+  13:50:11.007 40 bursts done
+  13:51:29.054 60 bursts done
+  13:52:47.050 80 bursts done
+  13:54:05.154 100 bursts done
+  13:55:23.120 120 bursts done
+  13:56:41.192 140 bursts done
+  13:57:59.069 160 bursts done
+  13:59:17.053 180 bursts done
+  14:00:35.087 200 bursts done
+  
+  mode burst: 5000 answers, 11600 addresses
+  answers released before every address was forwarded by 192.168.8.1: 0 (0.00%)
+  time still missing at release, per answer: median 0.2 ms, p99 0.4 ms, largest 0.8 ms
+  bursts with such an answer: 0 of 200; with one that missed more than 50 ms: 0, more than 100 ms: 0
+  dns time: median 693 ms, largest 1085 ms
+  hwdelay-check exit 0
+  mosdns: 1 clean shutdown line(s)
+  router after: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== seq6-d100-1: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "100ms"
+  [1 seq] seq wall 16541 ms
+  [1 seq] cold 20  cold errors 0  errors 0  cold dns median 151  cold dns max 410
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== seq6-d100-2: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "100ms"
+  [1 seq] seq wall 16298 ms
+  [1 seq] cold 19  cold errors 0  errors 0  cold dns median 147  cold dns max 209
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== seq6-d100-3: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "100ms"
+  [1 seq] seq wall 15840 ms
+  [1 seq] cold 19  cold errors 0  errors 0  cold dns median 149  cold dns max 203
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== seq6-d100-4: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "100ms"
+  [1 seq] seq wall 15836 ms
+  [1 seq] cold 19  cold errors 0  errors 0  cold dns median 147  cold dns max 199
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== seq6-d100-5: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "100ms"
+  [1 seq] seq wall 15751 ms
+  [1 seq] cold 19  cold errors 0  errors 0  cold dns median 148  cold dns max 207
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== seq6-d100-6: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "100ms"
+  [1 seq] seq wall 15833 ms
+  [1 seq] cold 19  cold errors 0  errors 0  cold dns median 147  cold dns max 198
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-d100-1: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "100ms"
+  [1 burst] burst wall 1554 ms
+  [1 burst] dns max 928  dns median 752  conn max 257  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-d100-2: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "100ms"
+  [1 burst] burst wall 1661 ms
+  [1 burst] dns max 940  dns median 792  conn max 269  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-d100-3: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "100ms"
+  [1 burst] burst wall 1541 ms
+  [1 burst] dns max 934  dns median 789  conn max 260  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-d100-4: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "100ms"
+  [1 burst] burst wall 1892 ms
+  [1 burst] dns max 973  dns median 745  conn max 342  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-d100-5: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "100ms"
+  [1 burst] burst wall 1611 ms
+  [1 burst] dns max 914  dns median 748  conn max 270  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-d100-6: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "100ms"
+  [1 burst] burst wall 1624 ms
+  [1 burst] dns max 1076  dns median 849  conn max 275  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-d100-7: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "100ms"
+  [1 burst] burst wall 3383 ms
+  [1 burst] dns max 945  dns median 751  conn max 259  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-d100-8: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "100ms"
+  [1 burst] burst wall 1548 ms
+  [1 burst]      5      0      0      0 None  0    - None            carrier.huawei.com ERR no-A
+  [1 burst] dns max 942  dns median 756  conn max 255  errors 1
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-d100-9: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "100ms"
+  [1 burst] burst wall 8972 ms
+  [1 burst]    937      5     17      0    0  4    - 61.170.56.93    bsupport.huawei.com ERR TimeoutError
+  [1 burst] dns max 970  dns median 790  conn max 1102  errors 1
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-d100-10: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "100ms"
+  [1 burst] burst wall 5492 ms
+  [1 burst] dns max 919  dns median 741  conn max 1183  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+BATCH6 DONE

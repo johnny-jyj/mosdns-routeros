@@ -1,0 +1,12 @@
+load-d100-8 qtype=A n=500000 c=32 wall=3.13s qps=159942
+  latency us: p50=166 p90=347 p99=604 max=1809
+  replies=500000 with_answers=500000 empty=0 timeouts=0 errors=0 rcodes=map[0:500000]
+  server cpu: 18.00s total, 36.00 ms per 1000 queries
+load-d100-8 qtype=A n=500000 c=32 wall=3.14s qps=159207
+  latency us: p50=167 p90=348 p99=608 max=1588
+  replies=500000 with_answers=500000 empty=0 timeouts=0 errors=0 rcodes=map[0:500000]
+  server cpu: 18.02s total, 36.04 ms per 1000 queries
+load-d100-8 qtype=A n=500000 c=32 wall=3.14s qps=159057
+  latency us: p50=167 p90=349 p99=610 max=1415
+  replies=500000 with_answers=500000 empty=0 timeouts=0 errors=0 rcodes=map[0:500000]
+  server cpu: 18.12s total, 36.24 ms per 1000 queries

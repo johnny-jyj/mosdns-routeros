@@ -1,0 +1,29 @@
+burst start 14:13:14 hosts 25
+burst wall 1492 ms
+   dns   conn    tls   ttfb  rtx  n   st ip              host
+   838      4     19     10    0  4  200 61.170.56.91    developer.huawei.com
+   837     35     87     40    0  4  404 36.99.98.35     metrics-drcn.dt.hicloud.com
+   835      5      9      6    0  4  403 101.226.28.204  www.huawei.com
+   812      5     21    370    0  4  301 61.170.56.93    bsupport.huawei.com
+   810      5     18    333    0  4  301 61.170.56.86    consumer-img.huawei.com
+   810      6     18    348    0  4  301 101.226.28.198  consumer-res.huawei.com
+   810      5     13    185    0  4  301 114.80.73.62    carrier.huawei.com
+   809      5     10      9    0  4  302 101.226.28.198  consumer.huawei.com
+   806      6     17     12    0  4  200 101.226.28.191  qingyun.huawei.com
+   747     30     63     39    0  3  302 49.4.37.143     id1.cloud.huawei.com
+   663      4     10      5    0  2  302 180.163.117.53  e.huawei.com
+   660     26     34     31    0  2  404 116.205.76.13   sgw-cn.c.huawei.com
+   659      5     11      7    0  2  200 61.170.82.99    www.huaweicloud.com
+   659     29     34     33    0  2  200 49.4.19.27      www.vmall.com
+   604     11     14    129    0  2  404 117.66.54.140   consumer-tkb.huawei.com
+   602     24     31     29    0  2  200 49.4.45.140     m.vmall.com
+   601    173    355    175    0  2  403 80.158.38.48    metrics2.data.hicloud.com
+   552     11     31    209    0  2  301 114.230.213.77  career.huawei.com
+   551     32     40     45    0  2  200 49.4.46.170     cloud.huawei.com
+   490     27     36     40    0  2  200 121.36.119.11   appgallery.huawei.com
+   484     32     67     42    0  1  200 45.249.213.163  r.huaweistatic.com
+   415    265    534    269    0  1  404 159.138.203.215 metrics5.data.hicloud.com
+   346     32     37     37    0  1  200 116.205.76.136  celia.consumer.huawei.com
+   343     73    150     75    0  1  404 94.74.88.100    metrics-dra.dt.dbankcloud.com
+   342     72    150     74    0  1  404 94.74.88.100    metrics-dra.dt.hicloud.com
+dns max 838  dns median 659  conn max 265  errors 0

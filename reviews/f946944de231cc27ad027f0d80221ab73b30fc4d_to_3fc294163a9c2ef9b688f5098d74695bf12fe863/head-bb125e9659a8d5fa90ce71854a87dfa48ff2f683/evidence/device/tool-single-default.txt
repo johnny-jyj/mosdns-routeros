@@ -1,0 +1,11 @@
+13:45:31.171 without a route, 198.18.31.64 is answered by [192.168.5.1 (6)]
+13:45:31.606 with a route (dns 125 ms), 192.168.8.1 answered 308 of about 300 probes in 300ms
+13:45:58.242 100 names done
+13:46:24.484 200 names done
+13:46:50.766 300 names done
+13:47:17.057 400 names done
+
+mode single: 400 answers, 734 addresses
+answers released before every address was forwarded by 192.168.8.1: 0 (0.00%)
+time still missing at release, per answer: median 0.2 ms, p99 0.3 ms, largest 0.4 ms
+dns time: median 149 ms, largest 397 ms

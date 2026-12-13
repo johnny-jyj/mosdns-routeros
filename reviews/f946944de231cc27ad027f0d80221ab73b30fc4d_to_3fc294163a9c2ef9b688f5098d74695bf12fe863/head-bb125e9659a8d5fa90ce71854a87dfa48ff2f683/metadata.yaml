@@ -1,0 +1,241 @@
+schema_version: 2
+kind: incident_fix
+project: mosdns-routeros
+repository: ../../..
+investigation_notes:
+  - ../../../../notes/routeros-wait-hardware-window.md      # the open issue
+  - ../../../../notes/routeros-l3hw-window-findings.md      # the cause
+  - ../../../../notes/routeros-chip-after-add.md            # how long the chip takes, sampled
+  - ../../../../notes/routeros-chip-after-add-rerun.md      # the same, every route of every batch
+  - ../../../../notes/routeros-chip-batches.md              # the same, smaller batches added in turn
+  - ../../../../notes/routeros-hw-delay-fix.md              # this fix
+previous_record: ../../f946944de231cc27ad027f0d80221ab73b30fc4d_to_e17523868dcff10bfcab810800f21743ca946b3c/head-8f977c7599cda6b5f8c04cee3b12d6edbdbf715a
+closes: previous_record known_impact failed-connections-right-after-cold-burst
+
+incident:
+  title: wait:true releases a DNS answer before the switch chip forwards by the new route; the first connection to a new address is moved to another path midway
+  severity: high
+  first_observed: 2026-12-05
+  symptom: >-
+    A client that connects as soon as it has the A record of a new name gets
+    its TCP connection, and then the TLS handshake times out, the connection
+    is reset, or the request is never answered. The same address works a
+    moment later and whenever its route already exists.
+  trigger:
+    - a switch with L3 hardware offloading whose default route is in the chip
+    - a route gateway that is another exit than the default route
+    - wait:true, and a client that connects within some tens of milliseconds of the answer
+    - an address that has no route yet
+  root_cause: >-
+    The plugin treated the API reply to /ip/route/add (or set) as the moment
+    the route is usable: the entry became synced and the answer was
+    released. On the switch the reply only means that the route is in
+    RouterOS's table. The chip installs the /32 some tens of milliseconds
+    later and until then forwards the destination by the route it has, in
+    hardware, so the new route is not consulted. The packets of a connection
+    opened in between change their exit when the /32 arrives.
+  introduced_by: the first version of the routeros plugin; wait:true has always waited for the API reply only
+  missed_because:
+    - the device checks were cold bursts of 25 names, where RouterOS answers the queued adds in batches and most routes are in the chip by then
+    - the README measured the gap (26-43 ms) but assumed the CPU forwards meanwhile
+    - the fake backend of the unit tests has no state between confirmed and forwarding
+    - handshakes to nearby servers finish before the path changes
+
+defect_range:
+  range_expression: f946944de231cc27ad027f0d80221ab73b30fc4d^..3fc294163a9c2ef9b688f5098d74695bf12fe863
+  first_inclusive: f946944de231cc27ad027f0d80221ab73b30fc4d   # the whole history of this fork
+  last_defective_head: 3fc294163a9c2ef9b688f5098d74695bf12fe863
+  focus: plugin/executable/routeros/pool.go
+
+resolution:
+  status: fixed
+  fix_commit: bb125e9659a8d5fa90ce71854a87dfa48ff2f683
+  implementation_diff_command: git diff 3fc2941 bb125e9 | sha256sum
+  implementation_diff_sha256: 2c8e4734377803bd09ce7c57010db70d4734fc1b37e9c0a001a88a6b2e5c3c84
+  changed_paths:
+    - plugin/executable/routeros/pool.go
+    - plugin/executable/routeros/pool_test.go
+    - plugin/executable/routeros/routeros.go
+    - plugin/executable/routeros/routeros_test.go
+    - README.md
+  new_option: {name: hw_delay, default: 100ms, off: "0", applies_to: "wait: true"}
+  requires_configuration_change: false
+  regression_test: TestHWDelayHoldsFlightAfterAdd
+  open_issues: 0
+  known_limits: 2                      # bursts that follow each other for minutes; very large tables
+  adjacent_issues_not_handled: 1       # routes added by the reconnect sync are not held
+
+reproduction:   # 2026-12-13, CRS504-4XQ, RouterOS 7.23.8; "need" is the time from the release of an answer to its last address being forwarded by the new gateway
+  unit:
+    how: mutation 1 of repro/mutate.py removes the hold from the fixed code
+    failing_tests: 8
+  device_probe_hw_delay_0:   # script repro/chip_round.sh, tool repro/chipcheck
+    single_names: {answers: 3100, released_early: 3100, need_ms_median: 15, need_ms_p99: 59, need_ms_max: 77}
+    bursts_3s_apart: {bursts: 280, answers: 7000, released_early: 849, bursts_with_one: 231, need_ms_p99: 35, need_ms_max: 98}
+    bursts_back_to_back: {bursts: 350, answers: 8750, released_early: 1208, bursts_with_one: 308, bursts_over_100ms: 4, need_ms_max: 147}
+    set_changing_the_gateway: {answers: 150, released_early: 150, need_ms_max: 65}
+    of_these_with_the_binary_before_the_fix: {single_answers: 100, bursts_back_to_back: 10}
+  device_real_hosts_before:   # script repro/real_round.sh; 25 hosts, cold pool, connect on the A answer
+    gateway_192_168_6_1:
+      one_host_at_a_time: {rounds: 5, rounds_with_a_failure: 5, cold_connections: 96, failed: 45}
+      all_at_once: {rounds: 26, rounds_with_a_failure: 7, cold_connections: 650, failed: 7}
+      all_at_once_routes_in_place: {rounds: 8, connections: 200, failed: 0}
+    gateway_192_168_8_1:
+      one_host_at_a_time: {rounds: 2, rounds_with_a_failure: 2, cold_connections: 38, failed: 13}
+      all_at_once: {rounds: 3, rounds_with_a_failure: 2, cold_connections: 75, failed: 3}
+
+verification:
+  date: 2026-12-13
+  go_version: go1.27.3
+  binary_sha256_before: 56b8f636d0bf2e9f91e0763ef884351ac5c1557a89359fb9a877cb3210230824
+  binary_sha256_fix: 339b5561b57603f89549ba0aa6d567632e4e61e1405413efae2686c998259c02   # built from the working tree before the commit; the same files as the commit
+  go_build_and_vet_all: passed
+  go_test_race_all: passed
+  new_tests: 12
+  changed_tests: 3
+  package_race_repetitions: 30
+  package_normal_repetitions: 60
+  package_race_gomaxprocs_1_and_2_repetitions: 10
+  package_race_single_cpu_repetitions: 5
+  ci_go_version_run: not run
+  mutations_tried: 16
+  mutations_detected: 16
+  benchmark_hot_path_ns:   # before / after, median of 10 alternating runs, 0 allocations both
+    fast_hit: [5.324, 5.338]
+    learn_synced_hit: [6.348, 6.318]
+  whole_process_pool_hits:   # before / after, 4 process starts each, 3 runs of 500k queries, 32 sockets
+    qps_median: [160098, 160029]
+    p50_us: [166, 165]
+    p99_us: [608, 607]
+    cpu_ms_per_1000: [35.93, 35.99]
+  dns_time_of_a_new_name_ms:   # median; hw_delay 0 / 100ms / 200ms
+    single_name: [51, 149, 249]
+    burst_back_to_back: [614, 727, 800]
+    burst_3s_apart: [592, 693, null]
+  device_probe_released_early:
+    hw_delay_50ms:
+      single_names: {answers: 300, released_early: 2, need_ms_max: 7}
+    hw_delay_100ms:   # the default
+      single_names: {answers: 1900, released_early: 0}
+      bursts_3s_apart: {bursts: 200, answers: 5000, released_early: 0}
+      bursts_back_to_back: {bursts: 60, bursts_with_one: 1, need_ms_max: 12}
+      set_changing_the_gateway: {answers: 150, released_early: 0}
+    hw_delay_200ms:
+      single_names: {answers: 600, released_early: 0}
+      bursts_back_to_back: {bursts: 200, answers: 5000, released_early: 0}
+      set_changing_the_gateway: {answers: 150, released_early: 0}
+  device_real_hosts:
+    hw_delay_100ms_gateway_192_168_6_1:
+      one_host_at_a_time: {rounds: 6, cold_connections: 115, failed: 0}
+      all_at_once: {rounds: 18, rounds_with_a_failure: 1, cold_connections: 449, failed: 1}   # a response that never came after TCP and TLS had completed; see known_impact
+    hw_delay_200ms_gateway_192_168_6_1:
+      one_host_at_a_time: {rounds: 7, cold_connections: 134, failed: 0}
+      all_at_once: {rounds: 18, cold_connections: 450, failed: 0}
+      all_at_once_routes_in_place: {rounds: 8, connections: 200, failed: 0}
+    hw_delay_200ms_gateway_192_168_8_1:
+      one_host_at_a_time: {rounds: 2, cold_connections: 38, failed: 0}
+      all_at_once: {rounds: 3, cold_connections: 75, failed: 0}
+  device_wait_false_dns_ms_median: {before: 3.7, fix: 4.1}
+  device_flush_and_shutdown_during_bursts: {flushes: 2, flush_errors: 0, routes_left: 0, clean_shutdown: true}
+  device_race_build: {data_races: 0, panics: 0, bursts: 25, single_names: 150, released_early: 0}
+  routeros_default_route_before_and_after: 0.0.0.0/0 via 192.168.5.1
+  routeros_test_comment: mosdns-tmp-analyze
+  routeros_test_routes_after_cleanup: 0
+  routeros_l3hw_settings_changed: false
+
+default_value:
+  chosen: 100ms
+  basis: the largest need in the two everyday cases, 77 ms for single names and 98 ms for bursts 3 s apart
+  not_covered: bursts that follow each other without a pause for minutes (up to 147 ms, 4 of 350 bursts over 100 ms)
+  history: set to 200ms first, from the back-to-back bursts; changed to 100ms after the bursts 3 s apart were measured. Rounds labelled after/default in evidence/ were made with the 200ms default.
+  how_to_measure_elsewhere: measuring-hw-delay.md
+
+rejected_alternatives:
+  - sleep hw_delay in exec after its flights closed          # a query for the same address arriving meanwhile takes the fast path
+  - sleep hw_delay in Apply after every write                # four addresses would wait four times
+  - one hold for the whole batch                             # an address written first waits for the later adds
+  - probe the chip from the plugin                           # needs the topology, the hop count and a gateway that does not rate limit ICMP
+  - poll l3hw-settings/monitor                               # a global counter only, and polling slows the adds down
+  - block the destination in the firewall until the route is in  # not "routes only"
+
+known_impact:
+  - id: first-lookup-of-a-new-address-takes-hw-delay-longer
+    status: expected
+    summary: with wait:true a new address costs 100 ms more on its first lookup; pool hits and cache hits are unchanged
+  - id: response-held-for-timeout-plus-hw-delay
+    status: expected
+    summary: the upper bound of the hold is timeout + hw_delay instead of timeout
+  - id: bursts-without-a-pause
+    status: known_limit
+    summary: >-
+      when bursts of new names follow each other for minutes, about 1 in 80
+      still has one or two answers released early (by 5 to 47 ms with the
+      default). hw_delay 200ms had none in 200 such bursts.
+  - id: very-large-tables
+    status: known_limit
+    summary: not measured through mosdns beyond 12300 routes; an earlier serial test of 30000 routes had one route at 212 ms
+  - id: one-timeout-with-the-default-not-attributed-to-routing
+    status: not_explained
+    summary: >-
+      one of 449 cold connections in bursts with the default timed out after
+      TCP and TLS had completed. Other requests to the same backend took 0.9
+      to 4.6 s in that round and the next and then completed, and another
+      host on the same address answered in 9 ms in the same burst, so it
+      looks like a slow server. No packet capture; a route that took more
+      than 100 ms is not excluded.
+  - id: one-slow-handshake-with-200ms
+    status: not_explained
+    summary: one connection to the same backend took 5 s for TLS and then completed
+  - id: routes-added-by-the-reconnect-sync
+    status: not_handled
+    summary: routes that Sync adds after a reconnect are not held; their answers were released while the API was offline
+  - id: held-entries-are-not-evictable
+    status: expected
+    summary: like entries being written; only matters when max_routes is tiny
+  - id: upstream-formerr-on-duplicate-a
+    status: not_handled
+    summary: unchanged from the earlier records; seen once here (no A record, nothing connected)
+
+not_covered:
+  - another switch model or RouterOS version
+  - tables of more than 12300 routes through mosdns
+  - real hosts through 192.168.8.1 with the 100ms default
+  - bursts 3 s apart with 200ms
+  - runs of hours
+  - the CI toolchain (Go 1.26)
+  - a real browser
+
+attachments:
+  docs:
+    - measuring-hw-delay.md
+  repro:
+    - repro/chipcheck/                 # main.go, go.mod, go.sum
+    - repro/chipcheck-portable/        # main.go, names.go, go.mod, go.sum
+    - repro/chip_round.sh
+    - repro/tool_round.sh
+    - repro/real_round.sh
+    - repro/lifecycle_round.sh
+    - repro/load_round.sh
+    - repro/seq_hosts.py
+    - repro/burst_hosts.py
+    - repro/burst_hosts_ip.py
+    - repro/waterfall.py
+    - repro/huawei_hosts.txt
+    - repro/analyze.py
+    - repro/real_summary.py
+    - repro/mutate.py
+    - repro/stress.sh
+    - repro/batches/                   # batch1.sh .. batch7.sh
+  evidence:
+    - evidence/chip-summary.txt
+    - evidence/real-summary.txt
+    - evidence/mutation-run.txt
+    - evidence/unit-stress.txt
+    - evidence/bench-before.txt
+    - evidence/bench-after.txt
+    - evidence/bench-summary.txt
+    - evidence/load-rounds.txt
+    - evidence/load-summary.txt
+    - evidence/device/                 # the output of every round, answers.csv.gz, batch1.log .. batch7.log
+
+archived_at: 2026-12-13T22:50:00+08:00

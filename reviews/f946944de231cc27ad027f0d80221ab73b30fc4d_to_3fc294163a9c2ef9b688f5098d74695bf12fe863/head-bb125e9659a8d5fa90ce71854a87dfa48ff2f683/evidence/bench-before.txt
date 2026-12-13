@@ -1,0 +1,70 @@
+goos: linux
+goarch: amd64
+pkg: github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+BenchmarkLearnSyncedHit-16    	188283603	         6.359 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16           	224007162	         5.320 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+BenchmarkLearnSyncedHit-16    	188478088	         6.347 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16           	225091156	         5.327 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+BenchmarkLearnSyncedHit-16    	187149159	         6.371 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16           	225241204	         8.138 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+BenchmarkLearnSyncedHit-16    	189580083	         6.370 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16           	223994151	         5.325 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+BenchmarkLearnSyncedHit-16    	189380930	         6.322 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16           	224513140	         5.321 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+BenchmarkLearnSyncedHit-16    	188758443	         6.374 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16           	224290028	         5.322 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+BenchmarkLearnSyncedHit-16    	189452904	         6.331 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16           	224837116	         5.320 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+BenchmarkLearnSyncedHit-16    	189455068	         6.321 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16           	225593275	         5.322 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+BenchmarkLearnSyncedHit-16    	188631573	         6.349 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16           	223869228	         5.345 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros
+cpu: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+BenchmarkLearnSyncedHit-16    	188755294	         6.338 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFastHit-16           	224622471	         5.331 ns/op	       0 B/op	       0 allocs/op
+PASS

@@ -1,0 +1,29 @@
+burst start 12:29:29 hosts 25
+burst wall 3339 ms
+   dns   conn    tls   ttfb  rtx  n   st host
+  1020      5     11     11    0  4  200 developer.huawei.com
+  1017      4      8      5    0  4  302 www.huawei.com
+   994     33     74     40    0  4  404 metrics-drcn.dt.hicloud.com
+   973      5     17    306    0  4  301 bsupport.huawei.com
+   973      3      6    151    0  4  301 carrier.huawei.com
+   972      4     18    363    0  4  301 consumer-res.huawei.com
+   972      4     18    392    0  4  301 consumer-img.huawei.com
+   971      4     10     11    0  4  302 consumer.huawei.com
+   969     95     46     11    0  4  200 qingyun.huawei.com
+   956     21     51     25    0  3  302 id1.cloud.huawei.com
+   888     25     31     28    0  2  200 www.vmall.com
+   888      4     79     18    0  2  200 www.huaweicloud.com
+   832      8     46    224    0  2  301 career.huawei.com
+   828    245   2012    246    0  2  403 metrics2.data.hicloud.com
+   827     26     34     31    0  2  404 sgw-cn.c.huawei.com
+   788      8     18     14    0  2  302 e.huawei.com
+   786     25     33     27    0  2  200 m.vmall.com
+   725     27     33     49    0  2  200 cloud.huawei.com
+   725     11     22     94    0  2  404 consumer-tkb.huawei.com
+   667     25     33     27    0  2  200 appgallery.huawei.com
+   598     29     64     40    0  1  200 r.huaweistatic.com
+   598    242    493    244    0  1  404 metrics5.data.hicloud.com
+   528     73    150     75    0  1  404 metrics-dra.dt.dbankcloud.com
+   527     72    148     74    0  1  404 metrics-dra.dt.hicloud.com
+   366     26     33     31    0  1  200 celia.consumer.huawei.com
+dns max 1020  dns median 832  conn max 245  errors 0

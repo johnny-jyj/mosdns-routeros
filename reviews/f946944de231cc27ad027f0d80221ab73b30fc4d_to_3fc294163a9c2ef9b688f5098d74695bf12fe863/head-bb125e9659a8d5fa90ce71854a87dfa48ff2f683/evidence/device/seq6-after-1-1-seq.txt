@@ -1,0 +1,29 @@
+seq start 12:18:31 hosts 25
+   dns   conn    tls   ttfb  rtx  n   st      ip              host
+   245     28     38     43    0  2  200 cold 121.36.119.11   appgallery.huawei.com
+   348      6     26    350    0  4  301 cold 61.170.56.93    bsupport.huawei.com
+   245     11     31    170    0  2  301 cold 114.230.213.77  career.huawei.com
+   375      4     33    185    0  4  301 cold 180.153.168.61  carrier.huawei.com
+   224     31     34     36    0  1  200 cold 116.205.76.136  celia.consumer.huawei.com
+   246     30     37     45    0  2  200 cold 49.4.46.170     cloud.huawei.com
+     1      6     22    348    0  4  301 warm 101.226.28.198  consumer-img.huawei.com
+     5      4     20    317    0  4  301 warm 61.170.56.93    consumer-res.huawei.com
+   249     11     15     46    0  2  404 cold 117.66.54.140   consumer-tkb.huawei.com
+     5      5     11     12    0  4  302 warm 101.226.28.198  consumer.huawei.com
+   298      6     13     15    0  4  200 cold 61.170.56.88    developer.huawei.com
+   247      4      9      6    0  2  302 cold 180.163.117.53  e.huawei.com
+   269     25     59     33    0  3  302 cold 49.4.18.163     id1.cloud.huawei.com
+   246     26     33     29    0  2  200 cold 49.4.18.198     m.vmall.com
+   222     71    149     74    0  1  404 cold 94.74.88.100    metrics-dra.dt.dbankcloud.com
+     1     69    141     71    0  1  404 warm 94.74.88.100    metrics-dra.dt.hicloud.com
+   291     36     82     39    0  4  404 cold 171.15.136.21   metrics-drcn.dt.hicloud.com
+   257    167    337    166    0  2  403 cold 80.158.38.48    metrics2.data.hicloud.com
+   223    277    559    277    0  1  404 cold 159.138.203.215 metrics5.data.hicloud.com
+     1      6     17     31    0  4  200 warm 101.226.28.198  qingyun.huawei.com
+   226     31     65     41    0  1  200 cold 45.249.213.163  r.huaweistatic.com
+   247     29     35     34    0  2  404 cold 116.205.76.13   sgw-cn.c.huawei.com
+     1      6     10      7    0  4  302 warm 101.226.28.193  www.huawei.com
+   253     20     28     27    0  2  200 cold 150.138.234.105 www.huaweicloud.com
+   247     25     36     28    0  2  200 cold 49.4.19.27      www.vmall.com
+seq wall 17717 ms
+cold 19  cold errors 0  errors 0  cold dns median 247  cold dns max 375

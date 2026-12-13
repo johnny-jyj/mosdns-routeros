@@ -1,0 +1,6 @@
+11:54:02.870 selftest 198.18.0.1 without a route: old=6 new=0 other=0 sent=40 err=""
+11:54:03.222 calibration 198.18.117.48: dns=28.5ms ready=14.1ms old=0; next 300ms: 308 replies from 192.168.8.1, 0 from 192.168.5.1
+11:54:12.035 single   50 done
+11:54:21.186 single  100 done
+11:54:21.287 SUMMARY single-before mode=single: answers 100, released before every address was in the chip: 100 (100.00%); addresses 184, not in the chip at release: 115 (62.50%); probe timeouts 0; failures 0
+11:54:21.287 SUMMARY single-before time still missing at release, per answer: p50 16.9 p90 27.6 p99 55.5 max 55.5 ms; dns p50 48.7 p90 98.0 max 224.0 ms

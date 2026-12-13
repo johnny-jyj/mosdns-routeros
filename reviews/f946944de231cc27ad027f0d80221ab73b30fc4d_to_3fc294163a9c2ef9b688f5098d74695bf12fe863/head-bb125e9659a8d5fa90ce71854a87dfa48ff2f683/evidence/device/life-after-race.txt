@@ -1,0 +1,15 @@
+12:51:51.238 selftest 198.18.0.1 without a route: old=6 new=0 other=0 sent=40 err=""
+12:51:52.243 page   0: wall 1005 ms, dns max  995 ms, addresses not in the chip at release  0/58, longest   0.3 ms
+12:51:53.328 page   1: wall  985 ms, dns max  974 ms, addresses not in the chip at release  0/58, longest   0.4 ms
+12:51:56.436 page   2: wall 3007 ms, dns max    6 ms, addresses not in the chip at release 58/58, longest   0.0 ms
+12:51:57.499 page   3: wall  962 ms, dns max  952 ms, addresses not in the chip at release  0/58, longest   0.3 ms
+12:52:00.608 page   4: wall 3008 ms, dns max    7 ms, addresses not in the chip at release 58/58, longest   0.0 ms
+12:52:00.710 page   5: wall    1 ms, dns max    1 ms, addresses not in the chip at release  0/0, longest   0.0 ms
+12:52:00.812 page   6: wall    1 ms, dns max    0 ms, addresses not in the chip at release  0/0, longest   0.0 ms
+12:52:00.913 page   7: wall    1 ms, dns max    0 ms, addresses not in the chip at release  0/0, longest   0.0 ms
+12:52:01.015 page   8: wall    1 ms, dns max    0 ms, addresses not in the chip at release  0/0, longest   0.0 ms
+12:52:01.116 page   9: wall    1 ms, dns max    0 ms, addresses not in the chip at release  0/0, longest   0.0 ms
+12:52:01.218 page  10: wall    1 ms, dns max    0 ms, addresses not in the chip at release  0/0, longest   0.0 ms
+12:52:01.320 page  11: wall    1 ms, dns max    0 ms, addresses not in the chip at release  0/0, longest   0.0 ms
+12:52:01.421 SUMMARY life-after-race mode=page: answers 125, released before every address was in the chip: 50 (40.00%); addresses 290, not in the chip at release: 0 (0.00%); probe timeouts 116; failures 225
+12:52:01.421 SUMMARY life-after-race time still missing at release, per answer: p50 0.1 p90 0.2 p99 0.4 max 0.4 ms; dns p50 519.5 p90 938.3 max 994.6 ms

@@ -1,0 +1,29 @@
+burst start 12:47:30 hosts 25
+burst wall 1486 ms
+   dns   conn    tls   ttfb  rtx  n   st ip              host
+   917     38     85     44    0  4  404 36.99.98.44     metrics-drcn.dt.hicloud.com
+   894      5     13     10    0  4  200 101.226.28.204  developer.huawei.com
+   891      5      9      9    0  4  302 61.170.56.88    www.huawei.com
+   880      4     27    160    0  4  301 180.153.168.61  carrier.huawei.com
+   879      5     23    347    0  4  301 61.170.56.86    bsupport.huawei.com
+   879      6     10    337    0  4  301 101.226.28.191  consumer-img.huawei.com
+   878      5     16    369    0  4  301 61.170.56.93    consumer-res.huawei.com
+   877      6     10      9    0  4  302 101.226.28.191  consumer.huawei.com
+   876      5     19      9    0  4  200 61.170.56.86    qingyun.huawei.com
+   849     28     61     39    0  3  302 49.4.19.12      id1.cloud.huawei.com
+   754     22     29     29    0  2  200 150.138.234.105 www.huaweicloud.com
+   754     31     40     36    0  2  200 49.4.44.1       www.vmall.com
+   754     27     33     33    0  2  404 116.205.76.4    sgw-cn.c.huawei.com
+   719     10     26    240    0  2  301 114.230.213.77  career.huawei.com
+   715    163    334    166    0  2  403 80.158.2.190    metrics2.data.hicloud.com
+   660      9     17     12    0  2  302 60.163.129.136  e.huawei.com
+   659     30     39     35    0  2  200 49.4.45.140     m.vmall.com
+   611     25     31     59    0  2  200 49.4.46.170     cloud.huawei.com
+   610     12     21    126    0  2  404 117.66.54.140   consumer-tkb.huawei.com
+   539     28     38     35    0  2  200 49.4.34.28      appgallery.huawei.com
+   453    254    515    255    0  1  404 159.138.203.215 metrics5.data.hicloud.com
+   452     30     67     44    0  1  200 45.249.213.163  r.huaweistatic.com
+   368     71    147     73    0  1  404 94.74.88.100    metrics-dra.dt.dbankcloud.com
+   367     72    147     74    0  1  404 94.74.88.100    metrics-dra.dt.hicloud.com
+   188     28     34     31    0  1  200 116.205.76.136  celia.consumer.huawei.com
+dns max 917  dns median 754  conn max 254  errors 0

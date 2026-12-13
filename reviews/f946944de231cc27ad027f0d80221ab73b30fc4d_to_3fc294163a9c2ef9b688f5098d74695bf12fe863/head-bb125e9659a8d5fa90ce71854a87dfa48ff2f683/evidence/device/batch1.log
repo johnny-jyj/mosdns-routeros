@@ -1,0 +1,61 @@
+== single-d50: mosdns-after hw_delay=50ms gw=192.168.8.1
+  router before: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+  routeros plugin ready	{"address": "192.168.88.1:8728", "gateway": "192.168.8.1", "static": 0, "wait": true, "hw_delay": "50ms", "on_exit": "clean"}
+  11:42:18.757 selftest 198.18.0.1 without a route: old=6 new=0 other=0 sent=40 err=""
+  11:42:19.145 calibration 198.18.32.0: dns=78.4ms ready=0.1ms old=0; next 300ms: 308 replies from 192.168.8.1, 0 from 192.168.5.1
+  11:43:23.426 SUMMARY single-d50 mode=single: answers 300, released before every address was in the chip: 2 (0.67%); addresses 550, not in the chip at release: 2 (0.36%); probe timeouts 0; failures 0
+  11:43:23.426 SUMMARY single-d50 time still missing at release, per answer: p50 0.2 p90 0.3 p99 0.6 max 6.6 ms; dns p50 99.1 p90 149.8 max 311.2 ms
+  mosdns: 1 clean shutdown line(s), warnings: 2, DATA RACE 0, panics 0
+    2026-12-13T11:43:23.429Z	WARN	udp	read err	{"error": "read udp 127.0.0.1:5353: use of closed network connection"}
+  router after:  active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== single-default: mosdns-after hw_delay=none gw=192.168.8.1
+  router before: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+  routeros plugin ready	{"address": "192.168.88.1:8728", "gateway": "192.168.8.1", "static": 0, "wait": true, "hw_delay": "100ms", "on_exit": "clean"}
+  11:43:39.652 selftest 198.18.0.1 without a route: old=6 new=0 other=0 sent=40 err=""
+  11:43:40.092 calibration 198.18.48.0: dns=129.0ms ready=0.1ms old=0; next 300ms: 309 replies from 192.168.8.1, 0 from 192.168.5.1
+  11:48:59.733 SUMMARY single-default mode=single: answers 1500, released before every address was in the chip: 0 (0.00%); addresses 2750, not in the chip at release: 0 (0.00%); probe timeouts 0; failures 0
+  11:48:59.733 SUMMARY single-default time still missing at release, per answer: p50 0.2 p90 0.2 p99 0.3 max 0.5 ms; dns p50 148.0 p90 199.8 max 372.5 ms
+  mosdns: 1 clean shutdown line(s), warnings: 2, DATA RACE 0, panics 0
+    2026-12-13T11:50:08.695Z	WARN	udp	read err	{"error": "read udp 127.0.0.1:5353: use of closed network connection"}
+  router after:  active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== page-d0: mosdns-after hw_delay=0 gw=192.168.8.1
+  router before: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+  routeros plugin ready	{"address": "192.168.88.1:8728", "gateway": "192.168.8.1", "static": 0, "wait": true, "hw_delay": "0s", "on_exit": "clean"}
+  11:50:11.219 selftest 198.18.0.1 without a route: old=6 new=0 other=0 sent=40 err=""
+  11:50:11.572 calibration 198.18.80.0: dns=28.7ms ready=14.8ms old=0; next 300ms: 309 replies from 192.168.8.1, 0 from 192.168.5.1
+  11:50:57.161 SUMMARY page-d0 mode=page: answers 1000, released before every address was in the chip: 163 (16.30%); addresses 2320, not in the chip at release: 163 (7.03%); probe timeouts 0; failures 0
+  11:50:57.161 SUMMARY page-d0 time still missing at release, per answer: p50 0.2 p90 9.3 p99 36.6 max 63.1 ms; dns p50 600.9 p90 806.3 max 942.6 ms
+  mosdns: 1 clean shutdown line(s), warnings: 2, DATA RACE 0, panics 0
+    2026-12-13T11:51:39.149Z	WARN	udp	read err	{"error": "read udp 127.0.0.1:5353: use of closed network connection"}
+  router after:  active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== page-d100: mosdns-after hw_delay=100ms gw=192.168.8.1
+  router before: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+  routeros plugin ready	{"address": "192.168.88.1:8728", "gateway": "192.168.8.1", "static": 0, "wait": true, "hw_delay": "100ms", "on_exit": "clean"}
+  11:51:41.539 selftest 198.18.0.1 without a route: old=6 new=0 other=0 sent=40 err=""
+  11:51:41.977 calibration 198.18.96.0: dns=128.1ms ready=0.2ms old=0; next 300ms: 308 replies from 192.168.8.1, 0 from 192.168.5.1
+  11:52:56.920 SUMMARY page-d100 mode=page: answers 1500, released before every address was in the chip: 2 (0.13%); addresses 3480, not in the chip at release: 2 (0.06%); probe timeouts 0; failures 0
+  11:52:56.920 SUMMARY page-d100 time still missing at release, per answer: p50 0.2 p90 0.2 p99 0.4 max 11.5 ms; dns p50 727.2 p90 932.4 max 1066.8 ms
+  mosdns: 1 clean shutdown line(s), warnings: 2, DATA RACE 0, panics 0
+    2026-12-13T11:54:00.436Z	WARN	udp	read err	{"error": "read udp 127.0.0.1:5353: use of closed network connection"}
+  router after:  active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== single-before: mosdns-before hw_delay=none gw=192.168.8.1
+  router before: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+  routeros plugin ready	{"address": "192.168.88.1:8728", "gateway": "192.168.8.1", "static": 0, "wait": true, "on_exit": "clean"}
+  11:54:02.870 selftest 198.18.0.1 without a route: old=6 new=0 other=0 sent=40 err=""
+  11:54:03.222 calibration 198.18.117.48: dns=28.5ms ready=14.1ms old=0; next 300ms: 308 replies from 192.168.8.1, 0 from 192.168.5.1
+  11:54:21.287 SUMMARY single-before mode=single: answers 100, released before every address was in the chip: 100 (100.00%); addresses 184, not in the chip at release: 115 (62.50%); probe timeouts 0; failures 0
+  11:54:21.287 SUMMARY single-before time still missing at release, per answer: p50 16.9 p90 27.6 p99 55.5 max 55.5 ms; dns p50 48.7 p90 98.0 max 224.0 ms
+  mosdns: 1 clean shutdown line(s), warnings: 2, DATA RACE 0, panics 0
+    2026-12-13T11:54:25.742Z	WARN	udp	read err	{"error": "read udp 127.0.0.1:5353: use of closed network connection"}
+  router after:  active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== page-before: mosdns-before hw_delay=none gw=192.168.8.1
+  router before: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+  routeros plugin ready	{"address": "192.168.88.1:8728", "gateway": "192.168.8.1", "static": 0, "wait": true, "on_exit": "clean"}
+  11:54:28.060 selftest 198.18.0.1 without a route: old=6 new=0 other=0 sent=40 err=""
+  11:54:28.413 calibration 198.18.128.0: dns=27.0ms ready=16.2ms old=0; next 300ms: 308 replies from 192.168.8.1, 0 from 192.168.5.1
+  11:54:40.067 SUMMARY page-before mode=page: answers 250, released before every address was in the chip: 37 (14.80%); addresses 580, not in the chip at release: 37 (6.38%); probe timeouts 0; failures 0
+  11:54:40.067 SUMMARY page-before time still missing at release, per answer: p50 0.2 p90 4.6 p99 31.4 max 45.9 ms; dns p50 633.0 p90 831.3 max 967.8 ms
+  mosdns: 1 clean shutdown line(s), warnings: 2, DATA RACE 0, panics 0
+    2026-12-13T11:54:50.316Z	WARN	udp	read err	{"error": "read udp 127.0.0.1:5353: use of closed network connection"}
+  router after:  active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+BATCH1 DONE

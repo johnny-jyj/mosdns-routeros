@@ -1,0 +1,138 @@
+== runs/single-d0-a.jsonl: mode single, 300 answers, 550 addresses
+   released early: 300 answers (100.00%), 342 addresses; with a reply from the old gateway after release: 57
+   need per answer: p50 15.4  p90 27.3  p99 65.5  p99.9 65.7  max 65.7 ms
+   dns: p50 47  p90 98  max 282 ms
+   answers (300) with an answer still needing more than X ms:  >0.5: 300 (100.00%)  >20: 50 (16.67%)  >50: 13 (4.33%)  >75: 0 (0.00%)  >100: 0 (0.00%)  >125: 0 (0.00%)  >150: 0 (0.00%)  >200: 0 (0.00%)  >250: 0 (0.00%)
+   largest: 58.5, 58.9, 62.0, 62.5, 63.8, 65.5, 65.6, 65.7
+== runs/single-d0-long.jsonl: mode single, 2500 answers, 4584 addresses
+   released early: 2500 answers (100.00%), 2680 addresses; with a reply from the old gateway after release: 350
+   need per answer: p50 15.1  p90 27.3  p99 57.9  p99.9 66.6  max 77.0 ms
+   dns: p50 51  p90 106  max 308 ms
+   answers (2500) with an answer still needing more than X ms:  >0.5: 2500 (100.00%)  >20: 468 (18.72%)  >50: 58 (2.32%)  >75: 1 (0.04%)  >100: 0 (0.00%)  >125: 0 (0.00%)  >150: 0 (0.00%)  >200: 0 (0.00%)  >250: 0 (0.00%)
+   largest: 63.2, 63.5, 63.6, 64.8, 65.4, 66.6, 72.2, 77.0
+== runs/single-before.jsonl: mode single, 100 answers, 184 addresses
+   released early: 100 answers (100.00%), 115 addresses; with a reply from the old gateway after release: 19
+   need per answer: p50 16.9  p90 27.6  p99 55.5  p99.9 55.5  max 55.5 ms
+   dns: p50 49  p90 98  max 224 ms
+   answers (100) with an answer still needing more than X ms:  >0.5: 100 (100.00%)  >20: 19 (19.00%)  >50: 2 (2.00%)  >75: 0 (0.00%)  >100: 0 (0.00%)  >125: 0 (0.00%)  >150: 0 (0.00%)  >200: 0 (0.00%)  >250: 0 (0.00%)
+   largest: 28.1, 28.2, 31.5, 33.7, 34.0, 49.7, 50.3, 55.5
+== runs/single-d50.jsonl: mode single, 300 answers, 550 addresses
+   released early: 2 answers (0.67%), 2 addresses; with a reply from the old gateway after release: 2
+   need per answer: p50 0.2  p90 0.3  p99 0.6  p99.9 6.6  max 6.6 ms
+   dns: p50 99  p90 150  max 311 ms
+   answers (300) with an answer still needing more than X ms:  >0.5: 3 (1.00%)  >20: 0 (0.00%)  >50: 0 (0.00%)  >75: 0 (0.00%)  >100: 0 (0.00%)  >125: 0 (0.00%)  >150: 0 (0.00%)  >200: 0 (0.00%)  >250: 0 (0.00%)
+   largest: 0.3, 0.3, 0.3, 0.3, 0.4, 0.6, 1.9, 6.6
+== runs/single-d100-asdefault.jsonl: mode single, 1500 answers, 2750 addresses
+   released early: 0 answers (0.00%), 0 addresses; with a reply from the old gateway after release: 0
+   need per answer: p50 0.2  p90 0.2  p99 0.3  p99.9 0.4  max 0.5 ms
+   dns: p50 148  p90 200  max 372 ms
+   answers (1500) with an answer still needing more than X ms:  >0.5: 0 (0.00%)  >20: 0 (0.00%)  >50: 0 (0.00%)  >75: 0 (0.00%)  >100: 0 (0.00%)  >125: 0 (0.00%)  >150: 0 (0.00%)  >200: 0 (0.00%)  >250: 0 (0.00%)
+   largest: 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.5
+== runs/single-d100-race.jsonl: mode single, 150 answers, 275 addresses
+   released early: 0 answers (0.00%), 0 addresses; with a reply from the old gateway after release: 0
+   need per answer: p50 0.2  p90 0.2  p99 0.3  p99.9 0.3  max 0.3 ms
+   dns: p50 150  p90 211  max 271 ms
+   answers (150) with an answer still needing more than X ms:  >0.5: 0 (0.00%)  >20: 0 (0.00%)  >50: 0 (0.00%)  >75: 0 (0.00%)  >100: 0 (0.00%)  >125: 0 (0.00%)  >150: 0 (0.00%)  >200: 0 (0.00%)  >250: 0 (0.00%)
+   largest: 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3
+== runs/single-default2.jsonl: mode single, 600 answers, 1100 addresses
+   released early: 0 answers (0.00%), 0 addresses; with a reply from the old gateway after release: 0
+   need per answer: p50 0.2  p90 0.2  p99 0.3  p99.9 0.5  max 0.5 ms
+   dns: p50 249  p90 303  max 436 ms
+   answers (600) with an answer still needing more than X ms:  >0.5: 0 (0.00%)  >20: 0 (0.00%)  >50: 0 (0.00%)  >75: 0 (0.00%)  >100: 0 (0.00%)  >125: 0 (0.00%)  >150: 0 (0.00%)  >200: 0 (0.00%)  >250: 0 (0.00%)
+   largest: 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.4, 0.5
+== runs/single-default-race.jsonl: mode single, 150 answers, 275 addresses
+   released early: 0 answers (0.00%), 0 addresses; with a reply from the old gateway after release: 0
+   need per answer: p50 0.2  p90 0.3  p99 0.3  p99.9 0.4  max 0.4 ms
+   dns: p50 249  p90 308  max 426 ms
+   answers (150) with an answer still needing more than X ms:  >0.5: 0 (0.00%)  >20: 0 (0.00%)  >50: 0 (0.00%)  >75: 0 (0.00%)  >100: 0 (0.00%)  >125: 0 (0.00%)  >150: 0 (0.00%)  >200: 0 (0.00%)  >250: 0 (0.00%)
+   largest: 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.4
+== runs/page-d0.jsonl: mode page, 1000 answers, 2320 addresses
+   released early: 163 answers (16.30%), 163 addresses; with a reply from the old gateway after release: 49
+   need per answer: p50 0.2  p90 9.3  p99 36.6  p99.9 63.1  max 63.1 ms
+   dns: p50 601  p90 806  max 943 ms
+   pages (40) with an answer still needing more than X ms:  >0.5: 39 (97.50%)  >20: 23 (57.50%)  >50: 3 (7.50%)  >75: 0 (0.00%)  >100: 0 (0.00%)  >125: 0 (0.00%)  >150: 0 (0.00%)  >200: 0 (0.00%)  >250: 0 (0.00%)
+   largest: 33.9, 36.8, 40.9, 41.8, 48.2, 51.7, 59.9, 63.1
+== runs/page-d0-long.jsonl: mode page, 7500 answers, 17400 addresses
+   released early: 1008 answers (13.44%), 1008 addresses; with a reply from the old gateway after release: 358
+   need per answer: p50 0.2  p90 5.8  p99 33.9  p99.9 88.7  max 146.6 ms
+   dns: p50 614  p90 818  max 1060 ms
+   pages (300) with an answer still needing more than X ms:  >0.5: 259 (86.33%)  >20: 110 (36.67%)  >50: 18 (6.00%)  >75: 7 (2.33%)  >100: 4 (1.33%)  >125: 2 (0.67%)  >150: 0 (0.00%)  >200: 0 (0.00%)  >250: 0 (0.00%)
+   largest: 74.9, 79.0, 88.7, 98.1, 104.5, 121.1, 129.8, 146.6
+== runs/page-before.jsonl: mode page, 250 answers, 580 addresses
+   released early: 37 answers (14.80%), 37 addresses; with a reply from the old gateway after release: 13
+   need per answer: p50 0.2  p90 4.6  p99 31.4  p99.9 45.9  max 45.9 ms
+   dns: p50 633  p90 831  max 968 ms
+   pages (10) with an answer still needing more than X ms:  >0.5: 10 (100.00%)  >20: 5 (50.00%)  >50: 0 (0.00%)  >75: 0 (0.00%)  >100: 0 (0.00%)  >125: 0 (0.00%)  >150: 0 (0.00%)  >200: 0 (0.00%)  >250: 0 (0.00%)
+   largest: 13.8, 17.5, 18.3, 21.5, 22.8, 31.4, 36.2, 45.9
+== runs/page-d0-idle3s.jsonl: mode page, 6250 answers, 14500 addresses
+   released early: 771 answers (12.34%), 771 addresses; with a reply from the old gateway after release: 466
+   need per answer: p50 0.2  p90 4.5  p99 34.3  p99.9 64.9  max 90.0 ms
+   dns: p50 592  p90 776  max 971 ms
+   pages (250) with an answer still needing more than X ms:  >0.5: 207 (82.80%)  >20: 83 (33.20%)  >50: 8 (3.20%)  >75: 1 (0.40%)  >100: 0 (0.00%)  >125: 0 (0.00%)  >150: 0 (0.00%)  >200: 0 (0.00%)  >250: 0 (0.00%)
+   largest: 54.0, 57.4, 61.1, 64.4, 65.0, 65.3, 68.9, 90.0
+== runs/page-d100.jsonl: mode page, 1500 answers, 3480 addresses
+   released early: 2 answers (0.13%), 2 addresses; with a reply from the old gateway after release: 2
+   need per answer: p50 0.2  p90 0.2  p99 0.4  p99.9 11.4  max 11.5 ms
+   dns: p50 727  p90 932  max 1067 ms
+   pages (60) with an answer still needing more than X ms:  >0.5: 1 (1.67%)  >20: 0 (0.00%)  >50: 0 (0.00%)  >75: 0 (0.00%)  >100: 0 (0.00%)  >125: 0 (0.00%)  >150: 0 (0.00%)  >200: 0 (0.00%)  >250: 0 (0.00%)
+   largest: 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.5, 11.5
+== runs/page-d100-race.jsonl: mode page, 625 answers, 1450 addresses
+   released early: 0 answers (0.00%), 0 addresses; with a reply from the old gateway after release: 0
+   need per answer: p50 0.2  p90 0.2  p99 0.4  p99.9 0.5  max 0.5 ms
+   dns: p50 695  p90 878  max 934 ms
+   pages (25) with an answer still needing more than X ms:  >0.5: 1 (4.00%)  >20: 0 (0.00%)  >50: 0 (0.00%)  >75: 0 (0.00%)  >100: 0 (0.00%)  >125: 0 (0.00%)  >150: 0 (0.00%)  >200: 0 (0.00%)  >250: 0 (0.00%)
+   largest: 0.3, 0.4, 0.4, 0.4, 0.4, 0.4, 0.5, 0.5
+== runs/page-default.jsonl: mode page, 5000 answers, 11600 addresses
+   released early: 0 answers (0.00%), 0 addresses; with a reply from the old gateway after release: 0
+   need per answer: p50 0.2  p90 0.2  p99 0.4  p99.9 0.5  max 0.8 ms
+   dns: p50 800  p90 999  max 1222 ms
+   pages (200) with an answer still needing more than X ms:  >0.5: 1 (0.50%)  >20: 0 (0.00%)  >50: 0 (0.00%)  >75: 0 (0.00%)  >100: 0 (0.00%)  >125: 0 (0.00%)  >150: 0 (0.00%)  >200: 0 (0.00%)  >250: 0 (0.00%)
+   largest: 0.4, 0.4, 0.4, 0.5, 0.5, 0.5, 0.5, 0.8
+== runs/page-default-race.jsonl: mode page, 625 answers, 1450 addresses
+   released early: 0 answers (0.00%), 0 addresses; with a reply from the old gateway after release: 0
+   need per answer: p50 0.2  p90 0.3  p99 0.3  p99.9 0.4  max 0.4 ms
+   dns: p50 810  p90 989  max 1125 ms
+   pages (25) with an answer still needing more than X ms:  >0.5: 0 (0.00%)  >20: 0 (0.00%)  >50: 0 (0.00%)  >75: 0 (0.00%)  >100: 0 (0.00%)  >125: 0 (0.00%)  >150: 0 (0.00%)  >200: 0 (0.00%)  >250: 0 (0.00%)
+   largest: 0.3, 0.3, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4
+== runs/set-d0.jsonl: mode set, 150 answers, 225 addresses
+   released early: 150 answers (100.00%), 161 addresses; with a reply from the old gateway after release: 0
+   need per answer: p50 13.5  p90 18.3  p99 57.4  p99.9 65.3  max 65.3 ms
+   dns: p50 47  p90 60  max 175 ms
+   answers (150) with an answer still needing more than X ms:  >0.5: 150 (100.00%)  >20: 11 (7.33%)  >50: 2 (1.33%)  >75: 0 (0.00%)  >100: 0 (0.00%)  >125: 0 (0.00%)  >150: 0 (0.00%)  >200: 0 (0.00%)  >250: 0 (0.00%)
+   largest: 27.2, 34.9, 35.9, 39.7, 39.9, 46.3, 57.4, 65.3
+== runs/set-d100.jsonl: mode set, 150 answers, 225 addresses
+   released early: 0 answers (0.00%), 0 addresses; with a reply from the old gateway after release: 0
+   need per answer: p50 0.2  p90 0.2  p99 0.3  p99.9 0.4  max 0.4 ms
+   dns: p50 148  p90 160  max 314 ms
+   answers (150) with an answer still needing more than X ms:  >0.5: 0 (0.00%)  >20: 0 (0.00%)  >50: 0 (0.00%)  >75: 0 (0.00%)  >100: 0 (0.00%)  >125: 0 (0.00%)  >150: 0 (0.00%)  >200: 0 (0.00%)  >250: 0 (0.00%)
+   largest: 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.4
+== runs/set-default.jsonl: mode set, 150 answers, 225 addresses
+   released early: 0 answers (0.00%), 0 addresses; with a reply from the old gateway after release: 0
+   need per answer: p50 0.2  p90 0.2  p99 0.3  p99.9 0.4  max 0.4 ms
+   dns: p50 248  p90 254  max 385 ms
+   answers (150) with an answer still needing more than X ms:  >0.5: 0 (0.00%)  >20: 0 (0.00%)  >50: 0 (0.00%)  >75: 0 (0.00%)  >100: 0 (0.00%)  >125: 0 (0.00%)  >150: 0 (0.00%)  >200: 0 (0.00%)  >250: 0 (0.00%)
+   largest: 0.2, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.4
+== runs/nowait-before.jsonl: mode page, 125 answers, 290 addresses
+   released early: 125 answers (100.00%), 290 addresses; with a reply from the old gateway after release: 21
+   need per answer: p50 598.4  p90 1144.5  p99 1362.4  p99.9 1421.7  max 1421.7 ms
+   dns: p50 4  p90 5  max 6 ms
+   pages (5) with an answer still needing more than X ms:  >0.5: 5 (100.00%)  >20: 5 (100.00%)  >50: 5 (100.00%)  >75: 5 (100.00%)  >100: 5 (100.00%)  >125: 5 (100.00%)  >150: 5 (100.00%)  >200: 5 (100.00%)  >250: 5 (100.00%)
+   largest: 1094.1, 1135.2, 1297.4, 1315.4, 1421.7
+== runs/nowait-default.jsonl: mode page, 125 answers, 290 addresses
+   released early: 125 answers (100.00%), 290 addresses; with a reply from the old gateway after release: 22
+   need per answer: p50 515.3  p90 1039.6  p99 1143.6  p99.9 1237.8  max 1237.8 ms
+   dns: p50 4  p90 5  max 6 ms
+   pages (5) with an answer still needing more than X ms:  >0.5: 5 (100.00%)  >20: 5 (100.00%)  >50: 5 (100.00%)  >75: 5 (100.00%)  >100: 5 (100.00%)  >125: 5 (100.00%)  >150: 5 (100.00%)  >200: 5 (100.00%)  >250: 5 (100.00%)
+   largest: 1055.9, 1081.8, 1142.0, 1143.6, 1237.8
+== runs/nowait-d200.jsonl: mode page, 125 answers, 290 addresses
+   released early: 125 answers (100.00%), 290 addresses; with a reply from the old gateway after release: 23
+   need per answer: p50 521.5  p90 1123.9  p99 1479.4  p99.9 1499.6  max 1499.6 ms
+   dns: p50 4  p90 5  max 6 ms
+   pages (5) with an answer still needing more than X ms:  >0.5: 5 (100.00%)  >20: 5 (100.00%)  >50: 5 (100.00%)  >75: 5 (100.00%)  >100: 5 (100.00%)  >125: 5 (100.00%)  >150: 5 (100.00%)  >200: 5 (100.00%)  >250: 5 (100.00%)
+   largest: 1110.9, 1123.9, 1125.0, 1315.4, 1499.6
+== runs/nowait-d100.jsonl: mode page, 125 answers, 290 addresses
+   released early: 125 answers (100.00%), 290 addresses; with a reply from the old gateway after release: 18
+   need per answer: p50 521.6  p90 1107.8  p99 1355.3  p99.9 1358.7  max 1358.7 ms
+   dns: p50 4  p90 6  max 6 ms
+   pages (5) with an answer still needing more than X ms:  >0.5: 5 (100.00%)  >20: 5 (100.00%)  >50: 5 (100.00%)  >75: 5 (100.00%)  >100: 5 (100.00%)  >125: 5 (100.00%)  >150: 5 (100.00%)  >200: 5 (100.00%)  >250: 5 (100.00%)
+   largest: 1136.0, 1147.9, 1188.8, 1355.3, 1358.7

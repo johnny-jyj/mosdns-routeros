@@ -1,0 +1,12 @@
+load-before-7 qtype=A n=500000 c=32 wall=3.11s qps=160557
+  latency us: p50=165 p90=347 p99=606 max=1387
+  replies=500000 with_answers=500000 empty=0 timeouts=0 errors=0 rcodes=map[0:500000]
+  server cpu: 17.89s total, 35.78 ms per 1000 queries
+load-before-7 qtype=A n=500000 c=32 wall=3.13s qps=159716
+  latency us: p50=166 p90=347 p99=611 max=1469
+  replies=500000 with_answers=500000 empty=0 timeouts=0 errors=0 rcodes=map[0:500000]
+  server cpu: 17.96s total, 35.92 ms per 1000 queries
+load-before-7 qtype=A n=500000 c=32 wall=3.13s qps=159885
+  latency us: p50=166 p90=347 p99=610 max=1235
+  replies=500000 with_answers=500000 empty=0 timeouts=0 errors=0 rcodes=map[0:500000]
+  server cpu: 17.97s total, 35.94 ms per 1000 queries

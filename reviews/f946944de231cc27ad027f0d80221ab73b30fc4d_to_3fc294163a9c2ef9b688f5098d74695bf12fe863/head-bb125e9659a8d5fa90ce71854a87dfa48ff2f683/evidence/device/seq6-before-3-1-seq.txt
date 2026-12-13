@@ -1,0 +1,29 @@
+seq start 12:20:13 hosts 25
+   dns   conn    tls   ttfb  rtx  n   st      ip              host
+    46     30     38     38    0  2  200 cold 121.36.119.11   appgallery.huawei.com
+    91      6     19    327    0  4  301 cold 101.226.28.191  bsupport.huawei.com
+    48     12      0      0 None  2    - cold 114.230.213.75  career.huawei.com ERR ConnectionResetError
+    91      4     29    150    0  4  301 cold 180.153.168.60  carrier.huawei.com
+    22     26      0      0 None  1    - cold 116.205.76.136  celia.consumer.huawei.com ERR TimeoutError
+    47     32     36     49    0  2  200 cold 49.4.46.170     cloud.huawei.com
+     1      5     19    339    0  4  301 warm 101.226.28.198  consumer-img.huawei.com
+     1      7     23    371    0  4  301 warm 101.226.28.191  consumer-res.huawei.com
+    49     11     15      0    0  2    - cold 117.66.54.140   consumer-tkb.huawei.com ERR TimeoutError
+     1      6     12     10    0  4  302 warm 101.226.28.198  consumer.huawei.com
+    94      4     14     13    0  4  200 cold 61.170.56.88    developer.huawei.com
+    46      3      8      0    0  2    - cold 180.163.117.53  e.huawei.com ERR TimeoutError
+    68     26     58     28    0  3  302 cold 49.4.18.163     id1.cloud.huawei.com
+    45     24     31     29    0  2  200 cold 49.4.45.140     m.vmall.com
+    22     68      0      0 None  1    - cold 94.74.88.100    metrics-dra.dt.dbankcloud.com ERR TimeoutError
+     2     68    141     70    0  1  404 warm 94.74.88.100    metrics-dra.dt.hicloud.com
+    92     35     74     43    0  4  404 cold 36.99.98.44     metrics-drcn.dt.hicloud.com
+    45    167    344    170    0  2  403 cold 80.158.2.190    metrics2.data.hicloud.com
+    23    251      0      0 None  1    - cold 159.138.203.215 metrics5.data.hicloud.com ERR TimeoutError
+     1      6     18     12    0  4  200 warm 101.226.28.191  qingyun.huawei.com
+    22     28      0      0 None  1    - cold 45.249.213.163  r.huaweistatic.com ERR ConnectionResetError
+    45     30      0      0 None  2    - cold 116.205.76.13   sgw-cn.c.huawei.com ERR TimeoutError
+     1      6     10      7    0  4  302 warm 101.226.28.204  www.huawei.com
+    46      4     24      0    0  2    - cold 61.170.82.99    www.huaweicloud.com ERR TimeoutError
+    45     27      0      0 None  2    - cold 49.4.44.1       www.vmall.com ERR TimeoutError
+seq wall 52124 ms
+cold 19  cold errors 10  errors 10  cold dns median 46  cold dns max 94

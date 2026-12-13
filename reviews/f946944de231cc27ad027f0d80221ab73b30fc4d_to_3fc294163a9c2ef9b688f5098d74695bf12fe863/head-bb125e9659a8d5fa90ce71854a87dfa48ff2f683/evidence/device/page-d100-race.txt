@@ -1,0 +1,28 @@
+14:27:58.754 selftest 198.18.0.1 without a route: old=3 new=0 other=0 sent=40 err=""
+14:27:59.665 page   0: wall  910 ms, dns max  900 ms, addresses not in the chip at release  0/58, longest   0.4 ms
+14:28:03.586 page   1: wall  919 ms, dns max  909 ms, addresses not in the chip at release  0/58, longest   0.2 ms
+14:28:07.490 page   2: wall  901 ms, dns max  891 ms, addresses not in the chip at release  0/58, longest   0.4 ms
+14:28:11.387 page   3: wall  895 ms, dns max  885 ms, addresses not in the chip at release  0/58, longest   0.5 ms
+14:28:15.307 page   4: wall  918 ms, dns max  908 ms, addresses not in the chip at release  0/58, longest   0.2 ms
+14:28:19.221 page   5: wall  912 ms, dns max  902 ms, addresses not in the chip at release  0/58, longest   0.4 ms
+14:28:23.120 page   6: wall  896 ms, dns max  886 ms, addresses not in the chip at release  0/58, longest   0.3 ms
+14:28:27.037 page   7: wall  916 ms, dns max  906 ms, addresses not in the chip at release  0/58, longest   0.3 ms
+14:28:30.936 page   8: wall  898 ms, dns max  888 ms, addresses not in the chip at release  0/58, longest   0.3 ms
+14:28:34.876 page   9: wall  938 ms, dns max  927 ms, addresses not in the chip at release  0/58, longest   0.4 ms
+14:28:38.783 page  10: wall  906 ms, dns max  896 ms, addresses not in the chip at release  0/58, longest   0.3 ms
+14:28:42.706 page  11: wall  921 ms, dns max  911 ms, addresses not in the chip at release  0/58, longest   0.4 ms
+14:28:46.596 page  12: wall  888 ms, dns max  878 ms, addresses not in the chip at release  0/58, longest   0.3 ms
+14:28:50.542 page  13: wall  944 ms, dns max  934 ms, addresses not in the chip at release  0/58, longest   0.2 ms
+14:28:54.416 page  14: wall  872 ms, dns max  861 ms, addresses not in the chip at release  0/58, longest   0.3 ms
+14:28:58.307 page  15: wall  889 ms, dns max  878 ms, addresses not in the chip at release  0/58, longest   0.3 ms
+14:29:02.173 page  16: wall  864 ms, dns max  853 ms, addresses not in the chip at release  0/58, longest   0.3 ms
+14:29:06.051 page  17: wall  876 ms, dns max  866 ms, addresses not in the chip at release  0/58, longest   0.3 ms
+14:29:09.926 page  18: wall  874 ms, dns max  864 ms, addresses not in the chip at release  0/58, longest   0.3 ms
+14:29:13.808 page  19: wall  880 ms, dns max  870 ms, addresses not in the chip at release  0/58, longest   0.3 ms
+14:29:17.678 page  20: wall  868 ms, dns max  858 ms, addresses not in the chip at release  0/58, longest   0.3 ms
+14:29:21.572 page  21: wall  892 ms, dns max  882 ms, addresses not in the chip at release  0/58, longest   0.3 ms
+14:29:25.499 page  22: wall  926 ms, dns max  916 ms, addresses not in the chip at release  0/58, longest   0.3 ms
+14:29:29.413 page  23: wall  912 ms, dns max  901 ms, addresses not in the chip at release  0/58, longest   0.5 ms
+14:29:33.303 page  24: wall  888 ms, dns max  878 ms, addresses not in the chip at release  0/58, longest   0.3 ms
+14:29:36.305 SUMMARY page-d100-race mode=page: answers 625, released before every address was in the chip: 0 (0.00%); addresses 1450, not in the chip at release: 0 (0.00%); probe timeouts 0; failures 0
+14:29:36.306 SUMMARY page-d100-race time still missing at release, per answer: p50 0.2 p90 0.2 p99 0.4 max 0.5 ms; dns p50 695.2 p90 878.0 max 933.7 ms

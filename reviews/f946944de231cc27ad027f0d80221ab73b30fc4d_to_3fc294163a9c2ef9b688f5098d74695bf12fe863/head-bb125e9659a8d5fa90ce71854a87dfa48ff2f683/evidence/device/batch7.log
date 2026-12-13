@@ -1,0 +1,85 @@
+== burst6-before-19: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 1492 ms
+  [1 burst] dns max 838  dns median 659  conn max 265  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-d100-11: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "100ms"
+  [1 burst] burst wall 1559 ms
+  [1 burst] dns max 929  dns median 751  conn max 261  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-before-20: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 1524 ms
+  [1 burst]    832      4     18      0    0  4    - 101.226.28.198  consumer-res.huawei.com ERR TimeoutError
+  [1 burst] dns max 865  dns median 710  conn max 280  errors 1
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-d100-12: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "100ms"
+  [1 burst] burst wall 1738 ms
+  [1 burst] dns max 920  dns median 731  conn max 298  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-before-21: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 8940 ms
+  [1 burst]    880     42      0      0 None  4    - 171.15.136.21   metrics-drcn.dt.hicloud.com ERR TimeoutError
+  [1 burst] dns max 880  dns median 728  conn max 275  errors 1
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-d100-13: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "100ms"
+  [1 burst] burst wall 1663 ms
+  [1 burst] dns max 915  dns median 758  conn max 286  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-before-22: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 1498 ms
+  [1 burst] dns max 836  dns median 665  conn max 266  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-d100-14: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "100ms"
+  [1 burst] burst wall 2035 ms
+  [1 burst] dns max 908  dns median 761  conn max 381  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-before-23: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 1515 ms
+  [1 burst] dns max 835  dns median 685  conn max 287  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-d100-15: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "100ms"
+  [1 burst] burst wall 1718 ms
+  [1 burst] dns max 891  dns median 719  conn max 293  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-before-24: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 1377 ms
+  [1 burst]    857      3      8      0    0  4    - 61.170.56.88    www.huawei.com ERR TimeoutError
+  [1 burst] dns max 857  dns median 661  conn max 263  errors 1
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-d100-16: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "100ms"
+  [1 burst] burst wall 1753 ms
+  [1 burst] dns max 1018  dns median 842  conn max 274  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-before-25: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 8879 ms
+  [1 burst]    821     40      0      0 None  4    - 171.15.136.21   metrics-drcn.dt.hicloud.com ERR TimeoutError
+  [1 burst] dns max 833  dns median 630  conn max 282  errors 1
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-d100-17: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "100ms"
+  [1 burst] burst wall 1608 ms
+  [1 burst] dns max 952  dns median 760  conn max 274  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-before-26: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 1460 ms
+  [1 burst] dns max 823  dns median 657  conn max 265  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-d100-18: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "100ms"
+  [1 burst] burst wall 1642 ms
+  [1 burst] dns max 922  dns median 771  conn max 285  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+BATCH7 DONE

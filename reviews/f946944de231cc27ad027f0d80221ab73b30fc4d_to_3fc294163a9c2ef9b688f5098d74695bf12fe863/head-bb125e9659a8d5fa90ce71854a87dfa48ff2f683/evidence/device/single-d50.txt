@@ -1,0 +1,10 @@
+11:42:18.757 selftest 198.18.0.1 without a route: old=6 new=0 other=0 sent=40 err=""
+11:42:19.145 calibration 198.18.32.0: dns=78.4ms ready=0.1ms old=0; next 300ms: 308 replies from 192.168.8.1, 0 from 192.168.5.1
+11:42:29.600 single   50 done
+11:42:40.282 single  100 done
+11:42:51.079 single  150 done
+11:43:01.798 single  200 done
+11:43:12.574 single  250 done
+11:43:23.325 single  300 done
+11:43:23.426 SUMMARY single-d50 mode=single: answers 300, released before every address was in the chip: 2 (0.67%); addresses 550, not in the chip at release: 2 (0.36%); probe timeouts 0; failures 0
+11:43:23.426 SUMMARY single-d50 time still missing at release, per answer: p50 0.2 p90 0.3 p99 0.6 max 6.6 ms; dns p50 99.1 p90 149.8 max 311.2 ms

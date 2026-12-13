@@ -1,0 +1,9 @@
+14:43:20.331 selftest 198.18.0.1 without a route: old=6 new=0 other=0 sent=40 err=""
+14:43:21.171 page   0: wall  840 ms, dns max  830 ms, addresses not in the chip at release  0/58, longest   0.3 ms
+14:43:22.190 page   1: wall  918 ms, dns max  908 ms, addresses not in the chip at release  0/58, longest   0.5 ms
+14:43:23.196 page   2: wall  905 ms, dns max  894 ms, addresses not in the chip at release  0/58, longest   0.3 ms
+14:43:26.304 page   3: wall 3007 ms, dns max    6 ms, addresses not in the chip at release 58/58, longest   0.0 ms
+14:43:27.271 page   4: wall  866 ms, dns max  856 ms, addresses not in the chip at release  0/58, longest   0.3 ms
+14:43:28.317 page   5: wall  946 ms, dns max  936 ms, addresses not in the chip at release  0/58, longest   0.3 ms
+14:43:31.424 page   6: wall 3006 ms, dns max    5 ms, addresses not in the chip at release 58/58, longest   0.0 ms
+14:43:32.442 page   7: wall  917 ms, dns max  907 ms, addresses not in the chip at release  0/58, longest   0.4 ms

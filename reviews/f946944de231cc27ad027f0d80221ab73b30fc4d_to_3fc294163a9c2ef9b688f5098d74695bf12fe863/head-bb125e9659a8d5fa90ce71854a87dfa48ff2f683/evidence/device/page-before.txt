@@ -1,0 +1,14 @@
+11:54:28.060 selftest 198.18.0.1 without a route: old=6 new=0 other=0 sent=40 err=""
+11:54:28.413 calibration 198.18.128.0: dns=27.0ms ready=16.2ms old=0; next 300ms: 308 replies from 192.168.8.1, 0 from 192.168.5.1
+11:54:29.226 page   0: wall  813 ms, dns max  785 ms, addresses not in the chip at release  2/58, longest  17.5 ms
+11:54:30.436 page   1: wall  909 ms, dns max  886 ms, addresses not in the chip at release  2/58, longest  13.0 ms
+11:54:31.569 page   2: wall  832 ms, dns max  804 ms, addresses not in the chip at release  2/58, longest  18.3 ms
+11:54:32.809 page   3: wall  939 ms, dns max  928 ms, addresses not in the chip at release  4/58, longest  31.4 ms
+11:54:33.948 page   4: wall  837 ms, dns max  827 ms, addresses not in the chip at release  6/58, longest  21.5 ms
+11:54:35.096 page   5: wall  846 ms, dns max  831 ms, addresses not in the chip at release  9/58, longest  36.2 ms
+11:54:36.198 page   6: wall  801 ms, dns max  790 ms, addresses not in the chip at release  5/58, longest   3.9 ms
+11:54:37.326 page   7: wall  827 ms, dns max  794 ms, addresses not in the chip at release  1/58, longest  22.8 ms
+11:54:38.616 page   8: wall  991 ms, dns max  968 ms, addresses not in the chip at release  4/58, longest  45.9 ms
+11:54:39.766 page   9: wall  848 ms, dns max  825 ms, addresses not in the chip at release  2/58, longest  13.8 ms
+11:54:40.067 SUMMARY page-before mode=page: answers 250, released before every address was in the chip: 37 (14.80%); addresses 580, not in the chip at release: 37 (6.38%); probe timeouts 0; failures 0
+11:54:40.067 SUMMARY page-before time still missing at release, per answer: p50 0.2 p90 4.6 p99 31.4 max 45.9 ms; dns p50 633.0 p90 831.3 max 967.8 ms

@@ -335,7 +335,7 @@ $ros 执行 ──① API add，RouterOS 提交配置──▶ 路由出现在 /
 - 调小：只在自己量过、最大值明显更小的设备上。
 - `0`：不等。只在不在意新 IP 的第一条连接时用。
 
-上表是这一台交换机、这个 RouterOS 版本的数。换了型号或版本，`hw_delay` 要盖住的时间可能不一样，需要在自己的设备上量。
+上表是这一台交换机、这个 RouterOS 版本的数。换了型号或版本，`hw_delay` 要盖住的时间可能不一样，需要在自己的设备上量。怎么量、量的时候容易错在哪，见 [measuring-hw-delay.md](./reviews/f946944de231cc27ad027f0d80221ab73b30fc4d_to_3fc294163a9c2ef9b688f5098d74695bf12fe863/head-bb125e9659a8d5fa90ce71854a87dfa48ff2f683/measuring-hw-delay.md)。那份文档只讲思路，探测程序要按自己的网络来写；这次修复的完整记录和原始数据在同一个目录下。
 
 ### `wait` 对 DNS 延迟的影响（mosdns 实例实测，`hosts` 插件返回固定 IP，上游耗时为 0）
 

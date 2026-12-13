@@ -1,0 +1,29 @@
+burst start 14:07:01 hosts 25
+burst wall 1548 ms
+   dns   conn    tls   ttfb  rtx  n   st ip              host
+   942     36     80     40    0  4  404 36.99.98.229    metrics-drcn.dt.hicloud.com
+   931      5     10     82    0  4  200 61.170.56.88    developer.huawei.com
+   928      6     10      7    0  4  403 101.226.28.193  www.huawei.com
+   905      6     17    319    0  4  301 101.226.28.198  bsupport.huawei.com
+   903      5     11    463    0  4  301 61.170.56.86    consumer-img.huawei.com
+   903      6     18    332    0  4  301 101.226.28.198  consumer-res.huawei.com
+   902      5     12     12    0  4  302 61.170.56.93    consumer.huawei.com
+   898      6     18     10    0  4  200 101.226.28.191  qingyun.huawei.com
+   822     28     64     39    0  3  302 49.4.37.143     id1.cloud.huawei.com
+   819      5     15     14    0  2  200 61.170.82.99    www.huaweicloud.com
+   819     24     29     27    0  2  200 49.4.19.27      www.vmall.com
+   757    166    338    169    0  2  403 80.158.38.48    metrics2.data.hicloud.com
+   756     31     36     34    0  2  404 116.205.76.4    sgw-cn.c.huawei.com
+   701     28     34     42    0  2  200 49.4.46.170     cloud.huawei.com
+   700      4      8      6    0  2  302 180.163.117.53  e.huawei.com
+   699     28     34     44    0  2  200 49.4.45.140     m.vmall.com
+   638     10     33    170    0  2  301 114.230.213.75  career.huawei.com
+   635     20     28     71    0  2  404 150.138.154.45  consumer-tkb.huawei.com
+   581     24     35     30    0  2  200 121.36.119.11   appgallery.huawei.com
+   507     29     65     41    0  1  200 45.249.213.163  r.huaweistatic.com
+   507    255    520    256    0  1  404 159.138.203.215 metrics5.data.hicloud.com
+   429     73    148     73    0  1  404 94.74.88.100    metrics-dra.dt.dbankcloud.com
+   429     71    144     72    0  1  404 94.74.88.100    metrics-dra.dt.hicloud.com
+   251     24     28     28    0  1  200 116.205.76.136  celia.consumer.huawei.com
+     5      0      0      0 None  0    - None            carrier.huawei.com ERR no-A
+dns max 942  dns median 756  conn max 255  errors 1

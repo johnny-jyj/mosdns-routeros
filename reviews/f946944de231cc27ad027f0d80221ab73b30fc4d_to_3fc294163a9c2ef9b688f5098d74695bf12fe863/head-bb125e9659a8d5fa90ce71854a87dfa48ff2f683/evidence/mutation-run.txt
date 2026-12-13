@@ -1,0 +1,18 @@
+unmodified: exit 0
+mutation 1 a confirmed route is not held at all (the defect being fixed): caught by TestFlightSettledOnEveryExit, TestFlushAndCloseWaitForHWDelay, TestHWDelayHoldsFlightAfterAdd, TestHWDelayHoldsFlightAfterSet, TestHWDelayIsPerIP, TestWaitModeHoldsResponseForHWDelay, TestWaitModeRouteInPlaceWhenExecReturns, TestWaitModeTimeoutDoesNotCutHWDelay
+mutation 2 the entry is marked synced when the router replies, the flight is still held: caught by TestHWDelayHoldsFlightAfterAdd, TestHWDelayHoldsFlightAfterSet, TestWaitModeHoldsResponseForHWDelay, TestWaitModeRouteInPlaceWhenExecReturns
+mutation 3 the hold expires without marking the entry synced: caught by TestFlightSettledOnEveryExit, TestFlushAndCloseWaitForHWDelay, TestHWDelayFlushInsideHold, TestHWDelayHoldsFlightAfterAdd, TestHWDelayHoldsFlightAfterSet, TestHWDelayIsPerIP, TestWaitModeHWDelayStillTimesOut, TestWaitModeHoldsResponseForHWDelay, TestWaitModeRouteInPlaceWhenExecReturns, TestWaitModeTimeoutDoesNotCutHWDelay
+mutation 4 Apply returns without waiting for its holds: caught by TestFlightSettledOnEveryExit, TestFlushAndCloseWaitForHWDelay, TestHWDelayFlushInsideHold, TestHWDelayHoldsFlightAfterAdd, TestHWDelayHoldsFlightAfterSet, TestWaitModeHWDelayStillTimesOut
+mutation 5 the response is released at timeout, cutting the hold short: caught by TestWaitModeHWDelayStillTimesOut, TestWaitModeTimeoutDoesNotCutHWDelay
+mutation 6 a failed add is held as well: caught by TestFlightSettledOnEveryExit
+mutation 7 the hold blocks the batch: the next add waits for it: caught by TestHWDelayIsPerIP
+mutation 8 a set that changed the gateway is not held: caught by TestFlightSettledOnEveryExit, TestHWDelayHoldsFlightAfterSet
+mutation 9 the hold of a re-add after a failed set is not waited for by Apply: caught by TestFlightSettledOnEveryExit
+mutation 10 the hold is a tenth of hw_delay: caught by TestFlightSettledOnEveryExit, TestFlushAndCloseWaitForHWDelay, TestHWDelayHoldsFlightAfterAdd, TestHWDelayHoldsFlightAfterSet, TestHWDelayIsPerIP, TestWaitModeHoldsResponseForHWDelay, TestWaitModeRouteInPlaceWhenExecReturns, TestWaitModeTimeoutDoesNotCutHWDelay
+mutation 11 wait:false gets the hold too: caught by TestAsyncModeWorkerIsNotHeld
+mutation 12 a negative hw_delay is accepted: caught by TestParseHWDelay
+mutation 13 a hw_delay of 5s or more is accepted: caught by TestParseHWDelay
+mutation 14 hw_delay left out means 0: caught by TestHWDelayArgDecoding, TestParseHWDelay
+mutation 15 the expired hold closes the flight twice: caught by panic
+mutation 16 the id of a held route is forgotten: caught by TestHWDelayFlushInsideHold, TestHWDelayHoldsFlightAfterAdd
+16 of 16 caught

@@ -1,0 +1,37 @@
+go version go1.27.3 linux/amd64
+$ gofmt -l plugin/executable/routeros
+exit 0
+$ go vet ./...
+exit 0
+$ go test -race -count=30 ./plugin/executable/routeros/
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros	93.510s
+exit 0
+$ go test -count=60 ./plugin/executable/routeros/
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros	189.660s
+exit 0
+$ env GOMAXPROCS=1 go test -race -count=10 ./plugin/executable/routeros/
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros	32.317s
+exit 0
+$ env GOMAXPROCS=2 go test -race -count=10 ./plugin/executable/routeros/
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros	33.987s
+exit 0
+$ taskset -c 0 go test -race -count=5 ./plugin/executable/routeros/
+ok  	github.com/IrineSistiana/mosdns/v5/plugin/executable/routeros	16.062s
+exit 0
+$ go test -race -count=1 ./...
+?   	github.com/IrineSistiana/mosdns/v5/plugin/server/server_utils	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/server/tcp_server	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/plugin/server/udp_server	[no test files]
+?   	github.com/IrineSistiana/mosdns/v5/tools	[no test files]
+exit 0
+$ env GOOS=linux GOARCH=arm64 go build -o /dev/null .
+exit 0
+$ env GOOS=linux GOARCH=mipsle go build -o /dev/null .
+exit 0
+$ env GOOS=windows GOARCH=amd64 go build -o /dev/null .
+exit 0
+$ env GOOS=darwin GOARCH=arm64 go build -o /dev/null .
+exit 0
+$ env GOOS=freebsd GOARCH=amd64 go build -o /dev/null .
+exit 0
+STRESS DONE

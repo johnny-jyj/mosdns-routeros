@@ -1,0 +1,43 @@
+gw 192.168.6.1 | 25 hosts at once, cold | after: runs 18, runs with a failure 0, connections 450 (cold 450), failed 0, no A record from the resolver 0, completed but connect or TLS over 0.9 s 1, with retransmissions 0, cold dns median 852 max 1098 ms
+     slow:   consumer-res.huawei.com conn 6 tls 5026 (2-2)
+gw 192.168.6.1 | 25 hosts at once, routes in place | after: runs 8, runs with a failure 0, connections 200 (cold 5), failed 0, no A record from the resolver 0, completed but connect or TLS over 0.9 s 0, with retransmissions 0, cold dns median 14 max 23 ms
+gw 192.168.6.1 | 25 hosts at once, cold | before: runs 26, runs with a failure 7, connections 650 (cold 650), failed 7, no A record from the resolver 0, completed but connect or TLS over 0.9 s 1, with retransmissions 0, cold dns median 663 max 951 ms
+     failed: metrics-drcn.dt.hicloud.com:Timeout x4, qingyun.huawei.com:Timeout x1, consumer-res.huawei.com:Timeout x1, www.huawei.com:Timeout x1
+     slow:   metrics5.data.hicloud.com conn 1328 tls 802 (6-6)
+gw 192.168.6.1 | 25 hosts at once, routes in place | before: runs 8, runs with a failure 0, connections 200 (cold 0), failed 0, no A record from the resolver 0, completed but connect or TLS over 0.9 s 0, with retransmissions 0, cold dns median 0 max 0 ms
+gw 192.168.6.1 | 25 hosts at once, cold | d100: runs 18, runs with a failure 1, connections 450 (cold 449), failed 1, no A record from the resolver 1, completed but connect or TLS over 0.9 s 3, with retransmissions 0, cold dns median 759 max 1076 ms
+     failed: bsupport.huawei.com:Timeout x1
+     slow:   metrics2.data.hicloud.com conn 1183 tls 370 (10-10)
+     slow:   metrics5.data.hicloud.com conn 259 tls 2341 (7-7)
+     slow:   metrics-dra.dt.hicloud.com conn 1102 tls 4224 (9-9)
+gw 192.168.8.1 | 25 hosts at once, cold | after: runs 3, runs with a failure 0, connections 75 (cold 75), failed 0, no A record from the resolver 0, completed but connect or TLS over 0.9 s 2, with retransmissions 0, cold dns median 865 max 1024 ms
+     slow:   metrics2.data.hicloud.com conn 245 tls 2012 (2-2)
+     slow:   metrics5.data.hicloud.com conn 1272 tls 527 (3-3)
+gw 192.168.8.1 | 25 hosts at once, routes in place | after: runs 3, runs with a failure 0, connections 75 (cold 0), failed 0, no A record from the resolver 0, completed but connect or TLS over 0.9 s 5, with retransmissions 0, cold dns median 0 max 0 ms
+     slow:   metrics2.data.hicloud.com conn 234 tls 6128 (1-1)
+     slow:   metrics5.data.hicloud.com conn 240 tls 1177 (1-1)
+     slow:   metrics2.data.hicloud.com conn 195 tls 2445 (2-2)
+     slow:   metrics5.data.hicloud.com conn 257 tls 1624 (2-2)
+     slow:   metrics5.data.hicloud.com conn 1262 tls 426 (3-3)
+gw 192.168.8.1 | 25 hosts at once, cold | before: runs 3, runs with a failure 2, connections 75 (cold 75), failed 3, no A record from the resolver 0, completed but connect or TLS over 0.9 s 3, with retransmissions 0, cold dns median 661 max 851 ms
+     failed: metrics-dra.dt.dbankcloud.com:Timeout x1, metrics-dra.dt.hicloud.com:Timeout x1, metrics-drcn.dt.hicloud.com:Timeout x1
+     slow:   metrics5.data.hicloud.com conn 233 tls 1388 (1-1)
+     slow:   metrics2.data.hicloud.com conn 194 tls 1180 (2-2)
+     slow:   metrics5.data.hicloud.com conn 1251 tls 749 (2-2)
+gw 192.168.8.1 | 25 hosts at once, routes in place | before: runs 3, runs with a failure 0, connections 75 (cold 0), failed 0, no A record from the resolver 0, completed but connect or TLS over 0.9 s 4, with retransmissions 0, cold dns median 0 max 0 ms
+     slow:   metrics2.data.hicloud.com conn 175 tls 2243 (1-1)
+     slow:   metrics2.data.hicloud.com conn 2257 tls 619 (2-2)
+     slow:   metrics2.data.hicloud.com conn 1229 tls 2804 (3-3)
+     slow:   metrics5.data.hicloud.com conn 224 tls 3455 (3-3)
+gw 192.168.6.1 | one host at a time, cold | after: runs 7, runs with a failure 0, connections 175 (cold 134), failed 0, no A record from the resolver 0, completed but connect or TLS over 0.9 s 0, with retransmissions 0, cold dns median 247 max 389 ms
+gw 192.168.6.1 | one host at a time, cold | before: runs 5, runs with a failure 5, connections 125 (cold 96), failed 45, no A record from the resolver 0, completed but connect or TLS over 0.9 s 1, with retransmissions 3, cold dns median 48 max 179 ms
+     failed: celia.consumer.huawei.com:Timeout x5, metrics-dra.dt.dbankcloud.com:Timeout x5, r.huaweistatic.com:ConnectionReset x5, metrics5.data.hicloud.com:Timeout x4, appgallery.huawei.com:Timeout x3, career.huawei.com:ConnectionReset x3, metrics2.data.hicloud.com:Timeout x3, sgw-cn.c.huawei.com:Timeout x3, consumer-tkb.huawei.com:ConnectionReset x2, e.huawei.com:Timeout x2, m.vmall.com:Timeout x2, consumer-tkb.huawei.com:Timeout x2, www.huaweicloud.com:Timeout x2, www.vmall.com:Timeout x2, cloud.huawei.com:Timeout x1, www.huaweicloud.com:ConnectionReset x1
+     slow:   metrics5.data.hicloud.com conn 1330 tls 572 (2-2)
+gw 192.168.6.1 | one host at a time, cold | d100: runs 6, runs with a failure 0, connections 150 (cold 115), failed 0, no A record from the resolver 0, completed but connect or TLS over 0.9 s 0, with retransmissions 0, cold dns median 149 max 410 ms
+gw 192.168.8.1 | one host at a time, cold | after: runs 2, runs with a failure 0, connections 50 (cold 38), failed 0, no A record from the resolver 0, completed but connect or TLS over 0.9 s 3, with retransmissions 0, cold dns median 248 max 302 ms
+     slow:   metrics2.data.hicloud.com conn 1278 tls 2613 (1-1)
+     slow:   metrics5.data.hicloud.com conn 228 tls 981 (1-1)
+     slow:   metrics5.data.hicloud.com conn 1269 tls 2140 (2-2)
+gw 192.168.8.1 | one host at a time, cold | before: runs 2, runs with a failure 2, connections 50 (cold 38), failed 13, no A record from the resolver 0, completed but connect or TLS over 0.9 s 1, with retransmissions 0, cold dns median 48 max 196 ms
+     failed: celia.consumer.huawei.com:Timeout x2, metrics-dra.dt.dbankcloud.com:Timeout x2, metrics5.data.hicloud.com:Timeout x2, r.huaweistatic.com:ConnectionReset x2, sgw-cn.c.huawei.com:Timeout x1, appgallery.huawei.com:Timeout x1, cloud.huawei.com:Timeout x1, m.vmall.com:Timeout x1, www.huaweicloud.com:Timeout x1
+     slow:   metrics2.data.hicloud.com conn 1263 tls 1926 (2-2)

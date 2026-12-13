@@ -1,0 +1,298 @@
+== seq6-before-1: mosdns-before hw_delay=none gw6  "wait": true
+  [1 seq]     45     27      0      0 None  2    - cold 49.4.34.28      appgallery.huawei.com ERR TimeoutError
+  [1 seq]     49     10      0      0 None  2    - cold 114.230.213.77  career.huawei.com ERR ConnectionResetError
+  [1 seq]     25     25     31      0    1  1    - cold 116.205.76.136  celia.consumer.huawei.com ERR TimeoutError
+  [1 seq]     48     18      0      0 None  2    - cold 150.138.154.45  consumer-tkb.huawei.com ERR ConnectionResetError
+  [1 seq]     22     69      0      0 None  1    - cold 94.74.88.100    metrics-dra.dt.dbankcloud.com ERR TimeoutError
+  [1 seq]     66    206      0      0 None  2    - cold 80.158.38.48    metrics2.data.hicloud.com ERR TimeoutError
+  [1 seq]     22    265      0      0 None  1    - cold 159.138.203.215 metrics5.data.hicloud.com ERR TimeoutError
+  [1 seq]     23     25      0      0 None  1    - cold 45.249.213.163  r.huaweistatic.com ERR ConnectionResetError
+  [1 seq] seq wall 52050 ms
+  [1 seq] cold 19  cold errors 8  errors 8  cold dns median 49  cold dns max 142
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== seq6-after-1: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "200ms"
+  [1 seq] seq wall 17717 ms
+  [1 seq] cold 19  cold errors 0  errors 0  cold dns median 247  cold dns max 375
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== seq6-before-2: mosdns-before hw_delay=none gw6  "wait": true
+  [1 seq]     45     25     38      0    1  2    - cold 49.4.34.28      appgallery.huawei.com ERR TimeoutError
+  [1 seq]     51      9      0      0 None  2    - cold 114.230.213.77  career.huawei.com ERR ConnectionResetError
+  [1 seq]     23     26      0      0 None  1    - cold 116.205.76.136  celia.consumer.huawei.com ERR TimeoutError
+  [1 seq]     47     11     19      0    0  2    - cold 117.66.54.140   consumer-tkb.huawei.com ERR TimeoutError
+  [1 seq]     23     72      0      0 None  1    - cold 94.74.88.100    metrics-dra.dt.dbankcloud.com ERR TimeoutError
+  [1 seq]     47    228      0      0 None  2    - cold 80.158.2.190    metrics2.data.hicloud.com ERR TimeoutError
+  [1 seq]     23     25      0      0 None  1    - cold 45.249.213.163  r.huaweistatic.com ERR ConnectionResetError
+  [1 seq]     47     23      0      0 None  2    - cold 116.205.76.13   sgw-cn.c.huawei.com ERR TimeoutError
+  [1 seq]     47      3     12      0    0  2    - cold 61.170.82.99    www.huaweicloud.com ERR TimeoutError
+  [1 seq] seq wall 53750 ms
+  [1 seq] cold 19  cold errors 9  errors 9  cold dns median 47  cold dns max 94
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== seq6-after-2: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "200ms"
+  [1 seq] seq wall 17763 ms
+  [1 seq] cold 20  cold errors 0  errors 0  cold dns median 246  cold dns max 336
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== seq6-before-3: mosdns-before hw_delay=none gw6  "wait": true
+  [1 seq]     48     12      0      0 None  2    - cold 114.230.213.75  career.huawei.com ERR ConnectionResetError
+  [1 seq]     22     26      0      0 None  1    - cold 116.205.76.136  celia.consumer.huawei.com ERR TimeoutError
+  [1 seq]     49     11     15      0    0  2    - cold 117.66.54.140   consumer-tkb.huawei.com ERR TimeoutError
+  [1 seq]     46      3      8      0    0  2    - cold 180.163.117.53  e.huawei.com ERR TimeoutError
+  [1 seq]     22     68      0      0 None  1    - cold 94.74.88.100    metrics-dra.dt.dbankcloud.com ERR TimeoutError
+  [1 seq]     23    251      0      0 None  1    - cold 159.138.203.215 metrics5.data.hicloud.com ERR TimeoutError
+  [1 seq]     22     28      0      0 None  1    - cold 45.249.213.163  r.huaweistatic.com ERR ConnectionResetError
+  [1 seq]     45     30      0      0 None  2    - cold 116.205.76.13   sgw-cn.c.huawei.com ERR TimeoutError
+  [1 seq]     46      4     24      0    0  2    - cold 61.170.82.99    www.huaweicloud.com ERR TimeoutError
+  [1 seq]     45     27      0      0 None  2    - cold 49.4.44.1       www.vmall.com ERR TimeoutError
+  [1 seq] seq wall 52124 ms
+  [1 seq] cold 19  cold errors 10  errors 10  cold dns median 46  cold dns max 94
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== seq6-after-3: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "200ms"
+  [1 seq] seq wall 17700 ms
+  [1 seq] cold 19  cold errors 0  errors 0  cold dns median 248  cold dns max 308
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== seq6-before-4: mosdns-before hw_delay=none gw6  "wait": true
+  [1 seq]     45     26      0      0 None  2    - cold 121.36.119.11   appgallery.huawei.com ERR TimeoutError
+  [1 seq]     23     26      0      0 None  1    - cold 116.205.76.136  celia.consumer.huawei.com ERR TimeoutError
+  [1 seq]     46     26      0      0 None  2    - cold 49.4.45.140     m.vmall.com ERR TimeoutError
+  [1 seq]     22     66      0      0 None  1    - cold 94.74.88.100    metrics-dra.dt.dbankcloud.com ERR TimeoutError
+  [1 seq]     44    195      0      0 None  2    - cold 80.158.38.48    metrics2.data.hicloud.com ERR TimeoutError
+  [1 seq]     23    237      0      0 None  1    - cold 159.138.203.215 metrics5.data.hicloud.com ERR TimeoutError
+  [1 seq]     28     28      0      0 None  1    - cold 45.249.213.163  r.huaweistatic.com ERR ConnectionResetError
+  [1 seq]     47     28      0      0 None  2    - cold 116.205.76.13   sgw-cn.c.huawei.com ERR TimeoutError
+  [1 seq]     46     25      0      0 None  2    - cold 49.4.44.1       www.vmall.com ERR TimeoutError
+  [1 seq] seq wall 76010 ms
+  [1 seq] cold 19  cold errors 9  errors 9  cold dns median 46  cold dns max 124
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== seq6-after-4: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "200ms"
+  [1 seq] seq wall 18168 ms
+  [1 seq] cold 19  cold errors 0  errors 0  cold dns median 247  cold dns max 293
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== seq6-after-5: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "200ms"
+  [1 seq] seq wall 17575 ms
+  [1 seq] cold 19  cold errors 0  errors 0  cold dns median 247  cold dns max 312
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== seq6-after-6: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "200ms"
+  [1 seq] seq wall 18771 ms
+  [1 seq] cold 19  cold errors 0  errors 0  cold dns median 250  cold dns max 389
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-before-1: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 1464 ms
+  [1 burst] dns max 837  dns median 617  conn max 271  errors 0
+  [2 again] burst wall 1111 ms
+  [2 again] dns max 4  dns median 1  conn max 273  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-after-1: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "200ms"
+  [1 burst] burst wall 2037 ms
+  [1 burst] dns max 990  dns median 858  conn max 348  errors 0
+  [2 again] burst wall 1044 ms
+  [2 again] dns max 1  dns median 0  conn max 256  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-before-2: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 1861 ms
+  [1 burst] dns max 811  dns median 666  conn max 355  errors 0
+  [2 again] burst wall 1144 ms
+  [2 again] dns max 2  dns median 1  conn max 281  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-after-2: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "200ms"
+  [1 burst] burst wall 6354 ms
+  [1 burst] dns max 1002  dns median 853  conn max 261  errors 0
+  [2 again] burst wall 1207 ms
+  [2 again] dns max 23  dns median 2  conn max 273  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-before-3: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 1479 ms
+  [1 burst] dns max 806  dns median 565  conn max 260  errors 0
+  [2 again] burst wall 1152 ms
+  [2 again] dns max 3  dns median 1  conn max 282  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-after-3: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "200ms"
+  [1 burst] burst wall 1673 ms
+  [1 burst] dns max 1015  dns median 836  conn max 263  errors 0
+  [2 again] burst wall 1456 ms
+  [2 again] dns max 6  dns median 1  conn max 357  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-before-4: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 1561 ms
+  [1 burst] dns max 788  dns median 590  conn max 280  errors 0
+  [2 again] burst wall 1125 ms
+  [2 again] dns max 2  dns median 1  conn max 277  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-after-4: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "200ms"
+  [1 burst] burst wall 1732 ms
+  [1 burst] dns max 968  dns median 741  conn max 256  errors 0
+  [2 again] burst wall 1097 ms
+  [2 again] dns max 3  dns median 0  conn max 267  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-before-5: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 1465 ms
+  [1 burst] dns max 808  dns median 682  conn max 267  errors 0
+  [2 again] burst wall 1158 ms
+  [2 again] dns max 2  dns median 1  conn max 285  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-after-5: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "200ms"
+  [1 burst] burst wall 1677 ms
+  [1 burst] dns max 996  dns median 850  conn max 282  errors 0
+  [2 again] burst wall 1106 ms
+  [2 again] dns max 1  dns median 0  conn max 272  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-before-6: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 2726 ms
+  [1 burst] dns max 767  dns median 627  conn max 1328  errors 0
+  [2 again] burst wall 1074 ms
+  [2 again] dns max 1  dns median 0  conn max 265  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-after-6: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "200ms"
+  [1 burst] burst wall 1679 ms
+  [1 burst] dns max 970  dns median 835  conn max 269  errors 0
+  [2 again] burst wall 1087 ms
+  [2 again] dns max 1  dns median 0  conn max 268  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-before-7: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 1487 ms
+  [1 burst] dns max 814  dns median 639  conn max 263  errors 0
+  [2 again] burst wall 1091 ms
+  [2 again] dns max 1  dns median 0  conn max 268  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-after-7: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "200ms"
+  [1 burst] burst wall 1731 ms
+  [1 burst] dns max 978  dns median 847  conn max 269  errors 0
+  [2 again] burst wall 1081 ms
+  [2 again] dns max 2  dns median 0  conn max 266  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-before-8: mosdns-before hw_delay=none gw6  "wait": true
+  [1 burst] burst wall 1440 ms
+  [1 burst] dns max 797  dns median 617  conn max 257  errors 0
+  [2 again] burst wall 1047 ms
+  [2 again] dns max 1  dns median 0  conn max 258  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst6-after-8: mosdns-after hw_delay=none gw6  "wait": true, "hw_delay": "200ms"
+  [1 burst] burst wall 1716 ms
+  [1 burst] dns max 1027  dns median 878  conn max 275  errors 0
+  [2 again] burst wall 1102 ms
+  [2 again] dns max 2  dns median 1  conn max 271  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== seq8-before-1: mosdns-before hw_delay=none gw8  "wait": true
+  [1 seq]     26     24      0      0 None  1    - cold 116.205.76.136  celia.consumer.huawei.com ERR TimeoutError
+  [1 seq]     26     70      0      0 None  1    - cold 94.74.88.100    metrics-dra.dt.dbankcloud.com ERR TimeoutError
+  [1 seq]     26    260      0      0 None  1    - cold 159.138.203.215 metrics5.data.hicloud.com ERR TimeoutError
+  [1 seq]     27     28      0      0 None  1    - cold 45.249.213.163  r.huaweistatic.com ERR ConnectionResetError
+  [1 seq]     48     25      0      0 None  2    - cold 116.205.76.13   sgw-cn.c.huawei.com ERR TimeoutError
+  [1 seq] seq wall 44960 ms
+  [1 seq] cold 19  cold errors 5  errors 5  cold dns median 48  cold dns max 196
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== seq8-after-1: mosdns-after hw_delay=none gw8  "wait": true, "hw_delay": "200ms"
+  [1 seq] seq wall 21189 ms
+  [1 seq] cold 19  cold errors 0  errors 0  cold dns median 247  cold dns max 296
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== seq8-before-2: mosdns-before hw_delay=none gw8  "wait": true
+  [1 seq]     50     26      0      0 None  2    - cold 121.36.119.11   appgallery.huawei.com ERR TimeoutError
+  [1 seq]     23     26      0      0 None  1    - cold 116.205.76.136  celia.consumer.huawei.com ERR TimeoutError
+  [1 seq]     58     24      0      0 None  2    - cold 49.4.19.250     cloud.huawei.com ERR TimeoutError
+  [1 seq]     45     24      0      0 None  2    - cold 49.4.45.140     m.vmall.com ERR TimeoutError
+  [1 seq]     23     68      0      0 None  1    - cold 94.74.88.100    metrics-dra.dt.dbankcloud.com ERR TimeoutError
+  [1 seq]     23    252      0      0 None  1    - cold 159.138.203.215 metrics5.data.hicloud.com ERR TimeoutError
+  [1 seq]     22     27      0      0 None  1    - cold 45.249.213.163  r.huaweistatic.com ERR ConnectionResetError
+  [1 seq]     47      3      9      0    0  2    - cold 61.170.82.99    www.huaweicloud.com ERR TimeoutError
+  [1 seq] seq wall 63367 ms
+  [1 seq] cold 19  cold errors 8  errors 8  cold dns median 47  cold dns max 105
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== seq8-after-2: mosdns-after hw_delay=none gw8  "wait": true, "hw_delay": "200ms"
+  [1 seq] seq wall 20643 ms
+  [1 seq] cold 19  cold errors 0  errors 0  cold dns median 248  cold dns max 302
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst8-before-1: mosdns-before hw_delay=none gw8  "wait": true
+  [1 burst] burst wall 2247 ms
+  [1 burst] dns max 788  dns median 660  conn max 233  errors 0
+  [2 again] burst wall 2609 ms
+  [2 again] dns max 2  dns median 1  conn max 237  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst8-after-1: mosdns-after hw_delay=none gw8  "wait": true, "hw_delay": "200ms"
+  [1 burst] burst wall 1811 ms
+  [1 burst] dns max 1024  dns median 842  conn max 241  errors 0
+  [2 again] burst wall 6609 ms
+  [2 again] dns max 1  dns median 1  conn max 240  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst8-before-2: mosdns-before hw_delay=none gw8  "wait": true
+  [1 burst] burst wall 8398 ms
+  [1 burst]    312     70      0      0 None  1    - metrics-dra.dt.dbankcloud.com ERR TimeoutError
+  [1 burst]    311     67      0      0 None  1    - metrics-dra.dt.hicloud.com ERR TimeoutError
+  [1 burst] dns max 851  dns median 720  conn max 1251  errors 2
+  [2 again] burst wall 3091 ms
+  [2 again] dns max 1  dns median 1  conn max 2257  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst8-after-2: mosdns-after hw_delay=none gw8  "wait": true, "hw_delay": "200ms"
+  [1 burst] burst wall 3339 ms
+  [1 burst] dns max 1020  dns median 832  conn max 245  errors 0
+  [2 again] burst wall 2845 ms
+  [2 again] dns max 2  dns median 0  conn max 257  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst8-before-3: mosdns-before hw_delay=none gw8  "wait": true
+  [1 burst] burst wall 8850 ms
+  [1 burst]    794     40      0      0 None  4    - metrics-drcn.dt.hicloud.com ERR TimeoutError
+  [1 burst] dns max 794  dns median 661  conn max 235  errors 1
+  [2 again] burst wall 4220 ms
+  [2 again] dns max 2  dns median 0  conn max 1229  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== burst8-after-3: mosdns-after hw_delay=none gw8  "wait": true, "hw_delay": "200ms"
+  [1 burst] burst wall 2978 ms
+  [1 burst] dns max 1022  dns median 865  conn max 1272  errors 0
+  [2 again] burst wall 1909 ms
+  [2 again] dns max 2  dns median 0  conn max 1262  errors 0
+  mosdns: 1 clean shutdown line(s), DATA RACE 0, panics 0
+  router: default->192.168.5.1 == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+REAL DONE
+== page-default: mosdns-after hw_delay=none gw=192.168.8.1
+  router before: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+  routeros plugin ready	{"address": "192.168.88.1:8728", "gateway": "192.168.8.1", "static": 0, "wait": true, "hw_delay": "200ms", "on_exit": "clean"}
+  12:30:06.729 selftest 198.18.0.1 without a route: old=6 new=0 other=0 sent=40 err=""
+  12:30:07.266 calibration 198.19.64.0: dns=227.3ms ready=0.1ms old=0; next 300ms: 308 replies from 192.168.8.1, 0 from 192.168.5.1
+  12:34:31.754 SUMMARY page-default mode=page: answers 5000, released before every address was in the chip: 0 (0.00%); addresses 11600, not in the chip at release: 0 (0.00%); probe timeouts 0; failures 0
+  12:34:31.755 SUMMARY page-default time still missing at release, per answer: p50 0.2 p90 0.2 p99 0.4 max 0.8 ms; dns p50 800.4 p90 998.8 max 1221.8 ms
+  mosdns: 1 clean shutdown line(s), warnings: 2, DATA RACE 0, panics 0
+    2026-12-13T12:34:31.757Z	WARN	udp	read err	{"error": "read udp 127.0.0.1:5353: use of closed network connection"}
+  router after:  active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+== single-default2: mosdns-after hw_delay=none gw=192.168.8.1
+  router before: active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+  routeros plugin ready	{"address": "192.168.88.1:8728", "gateway": "192.168.8.1", "static": 0, "wait": true, "hw_delay": "200ms", "on_exit": "clean"}
+  12:38:06.933 selftest 198.18.0.1 without a route: old=6 new=0 other=0 sent=40 err=""
+  12:38:07.469 calibration 198.19.152.0: dns=226.4ms ready=0.1ms old=0; next 300ms: 308 replies from 192.168.8.1, 0 from 192.168.5.1
+  12:41:15.854 SUMMARY single-default2 mode=single: answers 600, released before every address was in the chip: 0 (0.00%); addresses 1100, not in the chip at release: 0 (0.00%); probe timeouts 0; failures 0
+  12:41:15.854 SUMMARY single-default2 time still missing at release, per answer: p50 0.2 p90 0.2 p99 0.3 max 0.5 ms; dns p50 248.8 p90 302.6 max 436.1 ms
+  mosdns: 1 clean shutdown line(s), warnings: 2, DATA RACE 0, panics 0
+    2026-12-13T12:41:43.938Z	WARN	udp	read err	{"error": "read udp 127.0.0.1:5353: use of closed network connection"}
+  router after:  active=true comment=static default -> OpenWrt via VLAN5 distance=1 dst-address=0.0.0.0/0 gateway=192.168.5.1 routing-table=main static=true == comment-mosdns-jyj == done ret=0 == comment-tmp == done ret=0 
+BATCH3 DONE

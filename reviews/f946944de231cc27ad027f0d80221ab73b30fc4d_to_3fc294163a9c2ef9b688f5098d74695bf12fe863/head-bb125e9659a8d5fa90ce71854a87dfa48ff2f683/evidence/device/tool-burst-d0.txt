@@ -1,0 +1,9 @@
+13:43:02.674 without a route, 198.18.15.160 is answered by [192.168.5.1 (6)]
+13:43:03.032 with a route (dns 30 ms), 192.168.8.1 answered 308 of about 300 probes in 300ms
+13:44:16.641 20 bursts done
+
+mode burst: 750 answers, 1740 addresses
+answers released before every address was forwarded by 192.168.8.1: 78 (10.40%)
+time still missing at release, per answer: median 0.2 ms, p99 41.0 ms, largest 97.8 ms
+bursts with such an answer: 24 of 30; with one that missed more than 50 ms: 2, more than 100 ms: 0
+dns time: median 607 ms, largest 916 ms
